@@ -1,18 +1,32 @@
 ---
-// M0 空工程占位页；正式首页在 M1 按 C 方向实现，本页不作为最终首页。
+import { defaultQuery } from '@wiki-forge/catalog';
+import { CatalogExplorer } from '../features/catalog/CatalogExplorer';
+import { getPreparedSite } from '../lib/prepared';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/catalog.css';
+
+const reader = getPreparedSite();
+const manifest = reader.manifest;
+const initialQuery = defaultQuery();
+const initialPage = reader.query(initialQuery);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>wiki-forge</title>
-  </head>
-  <body>
-    <main>
-      <h1>wiki-forge</h1>
-      <p>M0 工程占位页。正式首页与查询界面在后续里程碑实现。</p>
-    </main>
-  </body>
-</html>
+<SiteLayout site={manifest.site} title={`${manifest.site.name} | Coffee grinders`}>
+  <script is:inline>
+    const parameters = new URLSearchParams(window.location.search);
+    if (['brand', 'archived', 'sort', 'dir', 'page', 'size'].some((key) => parameters.has(key))) {
+      document.documentElement.setAttribute('data-catalog-query-pending', 'true');
+    }
+  </script>
+  <p class="catalog-startup" role="status">
+    Loading results <a href="/">All grinders</a>
+  </p>
+  <CatalogExplorer
+    client:load
+    initialPage={initialPage}
+    initialQuery={initialQuery}
+    category={manifest.category}
+    brands={manifest.brands}
+    databaseUrl={manifest.databaseUrl}
+  />
+</SiteLayout>

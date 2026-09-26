@@ -8,6 +8,7 @@ packages:
 # esbuild 的 postinstall 用于落位平台二进制，放行。
 onlyBuiltDependencies:
   - esbuild
+  - sharp
 
 ignoredBuiltDependencies:
   - better-sqlite3

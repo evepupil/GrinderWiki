@@ -1,0 +1,237 @@
+{
+  "id": "grinders",
+  "schemaVersion": 1,
+  "name": "Coffee Grinders",
+  "groups": [
+    { "key": "basic-information", "label": "Basic information" },
+    { "key": "burrs", "label": "Burrs" },
+    { "key": "grinding", "label": "Grinding" },
+    { "key": "capacity-dimensions", "label": "Capacity & dimensions" },
+    { "key": "electrical", "label": "Electrical" }
+  ],
+  "parameters": [
+    {
+      "key": "grinder_type",
+      "label": "Grinder type",
+      "description": "Drive type used to power the grinder.",
+      "group": "basic-information",
+      "type": "enum",
+      "unit": null,
+      "options": ["electric", "manual"],
+      "sortable": false
+    },
+    {
+      "key": "burr_shape",
+      "label": "Burr shape",
+      "description": "Shape of the grinding burr set.",
+      "group": "burrs",
+      "type": "enum",
+      "unit": null,
+      "options": ["flat", "conical"],
+      "sortable": false
+    },
+    {
+      "key": "burr_diameter",
+      "label": "Burr diameter",
+      "description": "Nominal diameter of the burr set.",
+      "group": "burrs",
+      "type": "number",
+      "unit": "mm",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "burr_material",
+      "label": "Burr material",
+      "description": "Material used to make the burrs.",
+      "group": "burrs",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "burr_model",
+      "label": "Burr model",
+      "description": "Manufacturer's burr model or series name.",
+      "group": "burrs",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "adjustment",
+      "label": "Adjustment",
+      "description": "Mechanism used to adjust grind size.",
+      "group": "grinding",
+      "type": "enum",
+      "unit": null,
+      "options": ["stepped", "stepless"],
+      "sortable": false
+    },
+    {
+      "key": "settings",
+      "label": "Settings",
+      "description": "Stated number or names of grind settings.",
+      "group": "grinding",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "adjustment_resolution",
+      "label": "Adjustment resolution",
+      "description": "Smallest stated grind adjustment increment.",
+      "group": "grinding",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "capacity",
+      "label": "Capacity",
+      "description": "Maximum stated bean hopper capacity.",
+      "group": "capacity-dimensions",
+      "type": "number",
+      "unit": "g",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "weight",
+      "label": "Weight",
+      "description": "Product weight without shipping packaging.",
+      "group": "capacity-dimensions",
+      "type": "number",
+      "unit": "g",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "length",
+      "label": "Length",
+      "description": "Overall product length.",
+      "group": "capacity-dimensions",
+      "type": "number",
+      "unit": "mm",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "width",
+      "label": "Width",
+      "description": "Overall product width.",
+      "group": "capacity-dimensions",
+      "type": "number",
+      "unit": "mm",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "description": "Overall product height.",
+      "group": "capacity-dimensions",
+      "type": "number",
+      "unit": "mm",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "power",
+      "label": "Power",
+      "description": "Rated electrical input power.",
+      "group": "electrical",
+      "type": "number",
+      "unit": "W",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "rpm",
+      "label": "Burr speed",
+      "description": "Stated burr rotation speed.",
+      "group": "electrical",
+      "type": "number",
+      "unit": "rpm",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "grind_speed",
+      "label": "Grind speed",
+      "description": "Stated coffee output per second.",
+      "group": "grinding",
+      "type": "number",
+      "unit": "g/s",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "scale_dosing",
+      "label": "Scale dosing",
+      "description": "Whether the grinder supports dosing by weight.",
+      "group": "grinding",
+      "type": "boolean",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "brew_methods",
+      "label": "Brew methods",
+      "description": "Brewing methods stated as compatible.",
+      "group": "basic-information",
+      "type": "multiselect",
+      "unit": null,
+      "options": ["espresso", "filter", "French press", "AeroPress", "cold brew"],
+      "sortable": false
+    },
+    {
+      "key": "release_year",
+      "label": "Release year",
+      "description": "Year the grinder was first released.",
+      "group": "basic-information",
+      "type": "number",
+      "unit": "year",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "body_material",
+      "label": "Body material",
+      "description": "Primary material stated for the grinder body.",
+      "group": "basic-information",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "description": "Handle design or material stated by the manufacturer.",
+      "group": "basic-information",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "manual_url",
+      "label": "Manual",
+      "description": "URL of the manufacturer's product manual.",
+      "group": "basic-information",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    }
+  ],
+  "listFields": ["burr_diameter", "weight", "capacity", "adjustment"],
+  "requiredFields": ["grinder_type"],
+  "minimumFacts": 5
+}

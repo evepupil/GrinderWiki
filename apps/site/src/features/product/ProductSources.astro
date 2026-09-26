@@ -1,0 +1,82 @@
+---
+import { formatDate } from '@wiki-forge/catalog';
+import type { PublicProduct, SourceEvidence } from '@wiki-forge/catalog';
+
+interface Props {
+  product: PublicProduct;
+  sources: readonly SourceEvidence[];
+  imageSourceNumbers: readonly number[];
+}
+
+const { product, sources, imageSourceNumbers } = Astro.props;
+const imageSourceSet = new Set(imageSourceNumbers);
+const manualValue = product.facts.manual_url?.value;
+const manualUrl =
+  typeof manualValue === 'string' && isHttpUrl(manualValue) ? manualValue : undefined;
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function sourceDomain(value: string): string {
+  try {
+    return new URL(value).hostname;
+  } catch {
+    return value;
+  }
+}
+---
+
+<section aria-labelledby="official-resources-title" class="product-resources">
+  <h2 id="official-resources-title">Official resources</h2>
+  <ul class="product-resources__links">
+    <li>
+      <a href={product.officialUrl}>Official product page</a>
+    </li>
+    {manualUrl !== undefined && (
+      <li>
+        <a href={manualUrl}>Manual</a>
+      </li>
+    )}
+    <li>
+      <a href={`/data/products/${product.slug}.json`}>Product data</a>
+    </li>
+  </ul>
+</section>
+
+<section aria-labelledby="product-sources-title" class="product-sources">
+  <h2 id="product-sources-title">Data sources</h2>
+  <ol class="product-sources__list">
+    {sources.map((source, index) => {
+      const number = index + 1;
+      return (
+        <li
+          class="product-sources__entry"
+          data-source-number={number}
+          id={`source-${number.toString()}`}
+        >
+          <span aria-hidden="true" class="product-sources__number">
+            {number}
+          </span>
+          <div class="product-sources__content">
+            <h3>
+              <a href={source.url}>{source.title}</a>
+            </h3>
+            <p class="product-sources__metadata">
+              <span>{sourceDomain(source.url)}</span>
+              <span>
+                Recorded <time datetime={source.retrievedAt}>{formatDate(source.retrievedAt)}</time>
+              </span>
+              {imageSourceSet.has(number) && <span>Product image</span>}
+            </p>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+</section>

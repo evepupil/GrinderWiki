@@ -1,0 +1,88 @@
+---
+import { sourcesForProduct } from '@wiki-forge/catalog';
+import type { PreparedSiteManifest, PublicProduct, SourceEvidence } from '@wiki-forge/catalog';
+import { getPreparedSite } from '../../lib/prepared';
+import ProductOverview from '../../features/product/ProductOverview';
+import ProductParameterGroups from '../../features/product/ProductParameterGroups';
+import ProductSources from '../../features/product/ProductSources.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/product.css';
+
+export function getStaticPaths() {
+  const reader = getPreparedSite();
+  return reader.listProducts().map((product) => ({
+    params: { slug: product.slug },
+    props: { product, manifest: reader.manifest },
+  }));
+}
+
+interface Props {
+  product: PublicProduct;
+  manifest: PreparedSiteManifest;
+}
+
+const { product, manifest } = Astro.props;
+const sources = sourcesForProduct(product);
+const sourceIdentity = (source: SourceEvidence): string =>
+  JSON.stringify([source.url, source.retrievedAt]);
+const sourceNumberByIdentity = new Map(
+  sources.map((source, index) => [sourceIdentity(source), index + 1]),
+);
+const sourceNumberByParameter: Record<string, number> = {};
+
+for (const definition of manifest.category.parameters) {
+  const source = product.facts[definition.key]?.sources[0];
+  if (source === undefined) continue;
+  const number = sourceNumberByIdentity.get(sourceIdentity(source));
+  if (number !== undefined) sourceNumberByParameter[definition.key] = number;
+}
+
+const sourceNumber = (source: SourceEvidence | null): number | undefined =>
+  source === null ? undefined : sourceNumberByIdentity.get(sourceIdentity(source));
+const imageSourceNumbers = [
+  ...new Set(
+    product.images.flatMap((image) => {
+      const number = sourceNumber(image.source);
+      return number === undefined ? [] : [number];
+    }),
+  ),
+];
+const marketSourceNumber = sourceNumber(product.marketEvidence);
+const availabilitySourceNumber = sourceNumber(product.availabilitySource);
+const title = `${product.brand} ${product.model} specs · ${manifest.site.name}`;
+const brandHref = `/?brand=${encodeURIComponent(product.brand)}`;
+---
+
+<SiteLayout site={manifest.site} title={title}>
+  <article class="product-detail" data-product-detail>
+    <nav aria-label="Breadcrumb" class="product-breadcrumbs">
+      <ol>
+        <li>
+          <a href="/">All grinders</a>
+        </li>
+        <li>
+          <a href={brandHref}>{product.brand}</a>
+        </li>
+        <li aria-current="page">{product.model}</li>
+      </ol>
+    </nav>
+
+    <ProductOverview
+      client:load
+      availabilitySourceNumber={availabilitySourceNumber}
+      category={manifest.category}
+      marketSourceNumber={marketSourceNumber}
+      product={product}
+      sourceNumberByParameter={sourceNumberByParameter}
+    />
+
+    <ProductParameterGroups
+      client:load
+      category={manifest.category}
+      product={product}
+      sourceNumberByParameter={sourceNumberByParameter}
+    />
+
+    <ProductSources imageSourceNumbers={imageSourceNumbers} product={product} sources={sources} />
+  </article>
+</SiteLayout>

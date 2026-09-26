@@ -25,6 +25,7 @@
     "noEmit": true
   },
   "include": [
+    "tests/query-baseline/contracts.ts",
     "tests/query-baseline/browser/driver.ts",
     "tests/query-baseline/browser/main.ts",
     "tests/query-baseline/browser/sqlite-factory.ts"

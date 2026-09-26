@@ -9,17 +9,21 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
+    "wiki": "tsx apps/cli/src/main.ts",
     "format": "prettier --write --no-error-on-unmatched-pattern .prettierrc.json package.json pnpm-workspace.yaml tsconfig.json tsconfig.browser.json eslint.config.mjs vitest.config.ts apps packages tests scripts",
     "format:check": "prettier --check --no-error-on-unmatched-pattern .prettierrc.json package.json pnpm-workspace.yaml tsconfig.json tsconfig.browser.json eslint.config.mjs vitest.config.ts apps packages tests scripts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p tsconfig.browser.json && pnpm --filter @wiki-forge/site run typecheck",
     "test": "vitest run",
-    "build": "pnpm --filter @wiki-forge/site run build",
+    "build": "tsx scripts/build-smoke.ts",
     "baseline:build": "vite build --config tests/query-baseline/browser/vite.config.ts",
     "test:query-baseline": "tsx tests/query-baseline/runner/run.ts",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run baseline:build && pnpm run test:query-baseline"
   },
   "devDependencies": {
+    "@wiki-forge/catalog": "workspace:*",
+    "@wiki-forge/storage": "workspace:*",
+    "@wiki-forge/build": "workspace:*",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@types/better-sqlite3": "9.6.0",
