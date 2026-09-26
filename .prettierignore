@@ -1,0 +1,22 @@
+# 原有设计资料、冻结的生成图表与调研资料不做全量格式化
+docs/
+.fleet/
+.docseek/
+
+# 依赖与构建产物
+node_modules/
+dist/
+.astro/
+coverage/
+
+# 本地产物、缓存与浏览器报告
+artifacts/
+backups/
+.cache/
+.vite/
+test-results/
+playwright-report/
+blob-report/
+
+# 锁文件与自动生成清单
+pnpm-lock.yaml
