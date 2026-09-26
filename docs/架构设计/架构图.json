@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Wiki Forge · 拟定架构",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1380,
+      850
+    ]
+  },
+  "components": [
+    {
+      "id": "intake",
+      "type": "backend",
+      "label": "① 资料入库",
+      "sublabel": "AI 提交 · 本机命令检查",
+      "pos": [
+        60,
+        132
+      ],
+      "size": [
+        236,
+        104
+      ]
+    },
+    {
+      "id": "master_db",
+      "type": "database",
+      "label": "② SQLite 主库",
+      "sublabel": "产品 · 来源 · 原始图片",
+      "pos": [
+        60,
+        382
+      ],
+      "size": [
+        236,
+        104
+      ]
+    },
+    {
+      "id": "site_build",
+      "type": "backend",
+      "label": "③ 网站生成",
+      "sublabel": "公开数据导出 · 页面构建",
+      "pos": [
+        380,
+        382
+      ],
+      "size": [
+        236,
+        104
+      ]
+    },
+    {
+      "id": "sqlite_backup",
+      "type": "database",
+      "label": "④ SQLite 备份",
+      "sublabel": "只备份主库",
+      "pos": [
+        60,
+        632
+      ],
+      "size": [
+        236,
+        104
+      ]
+    },
+    {
+      "id": "static_site",
+      "type": "cloud",
+      "label": "⑤ 网页与图片",
+      "sublabel": "Workers Static Assets",
+      "pos": [
+        730,
+        132
+      ],
+      "size": [
+        236,
+        104
+      ]
+    },
+    {
+      "id": "public_query_db",
+      "type": "database",
+      "label": "⑥ 只读查询库",
+      "sublabel": "Cloudflare R2 · 公开参数",
+      "pos": [
+        730,
+        632
+      ],
+      "size": [
+        236,
+        104
+      ]
+    },
+    {
+      "id": "visitor_ui",
+      "type": "frontend",
+      "label": "⑦ 访客界面",
+      "sublabel": "Astro + React",
+      "pos": [
+        1080,
+        132
+      ],
+      "size": [
+        236,
+        104
+      ]
+    },
+    {
+      "id": "browser_query",
+      "type": "backend",
+      "label": "⑧ 浏览器查询线程",
+      "sublabel": "sqlite-wasm-http",
+      "tag": "同步后端 · 有界缓存",
+      "pos": [
+        1080,
+        632
+      ],
+      "size": [
+        236,
+        104
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "本机 · 原始资料",
+      "wraps": [
+        "intake",
+        "master_db",
+        "site_build",
+        "sqlite_backup"
+      ],
+      "pad": 28
+    },
+    {
+      "kind": "region",
+      "label": "公开文件 · 只读",
+      "wraps": [
+        "static_site",
+        "public_query_db"
+      ],
+      "pad": 28
+    },
+    {
+      "kind": "region",
+      "label": "访客浏览器",
+      "wraps": [
+        "visitor_ui",
+        "browser_query"
+      ],
+      "pad": 28
+    }
+  ],
+  "connections": [
+    {
+      "id": "save_product",
+      "from": "intake",
+      "to": "master_db",
+      "label": "整款入库",
+      "labelDy": 86
+    },
+    {
+      "id": "read_for_build",
+      "from": "master_db",
+      "to": "site_build",
+      "label": "一致读取"
+    },
+    {
+      "id": "backup_master",
+      "from": "master_db",
+      "to": "sqlite_backup",
+      "label": "数据库备份",
+      "labelDy": 86,
+      "variant": "dashed"
+    },
+    {
+      "id": "publish_site",
+      "from": "site_build",
+      "to": "static_site",
+      "label": "发布网页与图片"
+    },
+    {
+      "id": "publish_query",
+      "from": "site_build",
+      "to": "public_query_db",
+      "label": "先上传查询文件"
+    },
+    {
+      "id": "load_page",
+      "from": "static_site",
+      "to": "visitor_ui",
+      "label": "加载网页"
+    },
+    {
+      "id": "run_query",
+      "from": "visitor_ui",
+      "to": "browser_query",
+      "label": "查询条件 · 返回结果",
+      "labelDy": 211
+    },
+    {
+      "id": "range_read",
+      "from": "browser_query",
+      "to": "public_query_db",
+      "label": "HTTP Range 按段读取",
+      "variant": "emphasis"
+    }
+  ]
+}
