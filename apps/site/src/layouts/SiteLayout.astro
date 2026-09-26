@@ -1,5 +1,9 @@
 ---
 import type { SiteConfig } from '@wiki-forge/catalog';
+import { createAccentTheme } from '@wiki-forge/catalog';
+import { SearchBox } from '../features/search/SearchBox';
+import { getPreparedSite } from '../lib/prepared';
+import AdSlot from '../components/site/AdSlot.astro';
 
 // 字体自托管：只加载拉丁常用字重，缺失时回退系统字体。
 import '@fontsource/inter/latin-400.css';
@@ -10,18 +14,40 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
 import '../styles/catalog-components.css';
+import '../styles/search.css';
+import '../styles/site-chrome.css';
 
 interface Props {
   site: SiteConfig;
   title: string;
   description?: string;
+  structuredData?: unknown;
+  image?: string;
+  canonicalPath?: string;
 }
 
-const { site, title, description } = Astro.props;
-
-const accentOverride = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(site.accentColor)
-  ? `--site-accent-light:${site.accentColor}`
+const { site, title, description, structuredData, image, canonicalPath } = Astro.props;
+const manifest = getPreparedSite().manifest;
+const accentTheme = createAccentTheme(site.accentColor);
+const accentStyle = Object.entries(accentTheme)
+  .filter(([name]) => name.startsWith('--site-'))
+  .map(([name, value]) => `${name}:${value}`)
+  .join(';');
+const canonicalUrl = site.origin
+  ? (() => {
+      const path = (canonicalPath ?? Astro.url.pathname).split(/[?#]/, 1)[0] ?? '/';
+      const normalizedPath = `/${path.replace(/^\/+/, '')}`;
+      const url = new URL(normalizedPath, site.origin);
+      url.search = '';
+      url.hash = '';
+      return url.href;
+    })()
   : undefined;
+const socialImage = image ? (site.origin ? new URL(image, site.origin).href : image) : undefined;
+const jsonLd =
+  structuredData === undefined || structuredData === null
+    ? undefined
+    : JSON.stringify(structuredData).replace(/</g, '\\u003c');
 
 const contactEmail = site.contactEmail;
 
@@ -30,7 +56,7 @@ const languageLabel = 'English';
 ---
 
 <!doctype html>
-<html lang={site.locale} style={accentOverride}>
+<html lang={site.locale} style={accentStyle}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -40,6 +66,17 @@ const languageLabel = 'English';
     />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content="website" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {description && <meta property="og:description" content={description} />}
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    {socialImage && <meta name="twitter:image" content={socialImage} />}
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd}></script>}
   </head>
   <body class="flex min-h-dvh flex-col bg-surface text-fg">
     <a href="#main-content" class="skip-link">
@@ -47,14 +84,26 @@ const languageLabel = 'English';
     </a>
 
     <header class="border-b border-border">
-      <div class="mx-auto flex h-(--topbar-height) w-full max-w-(--container-max) items-center justify-between gap-4 px-(--page-gutter)">
-        <a href="/" class="text-product font-semibold text-fg no-underline hover:underline">
-          {site.name}
+      <div class="site-header__inner mx-auto w-full max-w-(--container-max) px-(--page-gutter)">
+        <a href="/" class="site-header__brand">
+          {site.logoUrl ? (
+            <img class="site-header__logo" src={site.logoUrl} alt={site.name} />
+          ) : (
+            site.name
+          )}
         </a>
-        <nav aria-label="Catalog">
-          <a href="/" class="text-body font-medium text-fg no-underline hover:underline">
-            All grinders
-          </a>
+        <SearchBox
+          client:load
+          databaseUrl={manifest.databaseUrl}
+          category={manifest.category}
+          brands={manifest.brands}
+        />
+        <nav aria-label="Catalog" class="site-header__nav">
+          <a href="/">All {manifest.category.productNamePlural ?? 'products'}</a>
+          <a href="/compare/">Compare</a>
+          <a href="/brands/">Brands</a>
+          <a href="/glossary/">Glossary</a>
+          <a href="/rankings/">Rankings</a>
         </nav>
       </div>
     </header>
@@ -65,6 +114,8 @@ const languageLabel = 'English';
     >
       <slot />
     </main>
+
+    <AdSlot site={site} />
 
     <footer class="mt-16 border-t border-border">
       <div class="mx-auto flex w-full max-w-(--container-max) flex-wrap items-center justify-between gap-x-6 gap-y-2 px-(--page-gutter) py-6 text-small text-fg-muted">

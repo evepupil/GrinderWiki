@@ -1,48 +1,53 @@
-import { createQueryPlans, normalizeQuery } from '@wiki-forge/catalog';
+import {
+  createFacetPlans,
+  createProductsBySlugPlan,
+  createQueryPlans,
+  createSuggestionPlan,
+  normalizeQuery,
+  rankSearchSuggestions,
+} from '@wiki-forge/catalog';
 import type {
   CatalogPage,
   CatalogQuery,
   CategoryDefinition,
-  Availability,
-  ProductFact,
-  PublicImage,
+  FacetPlan,
   PublicProduct,
-  SourceEvidence,
-  Unit,
+  SearchSuggestion,
 } from '@wiki-forge/catalog';
 import { createBrowserQueryDriver } from './sqlite/driver.js';
-import type { BrowserQueryDriver, QueryResult, QueryStatement, SqlValue } from './sqlite/types.js';
+import type { BrowserQueryDriver, QueryStatement } from './sqlite/types.js';
+import {
+  mergeFacetCounts,
+  parsePublicProducts,
+  readFacetCounts,
+  readTotal,
+} from './catalog-decode.js';
+import { createCatalogScheduler, SupersededQueryError } from './catalog-scheduler.js';
 
 export interface CatalogClient {
   query(query: CatalogQuery): Promise<CatalogPage>;
+  suggest(
+    text: string,
+    scope?: 'header-search' | 'compare-search',
+  ): Promise<readonly SearchSuggestion[]>;
+  products(slugs: readonly string[]): Promise<readonly PublicProduct[]>;
   close(): Promise<void>;
 }
 
 export interface CatalogClientOptions {
   readonly databaseUrl: string;
   readonly category: CategoryDefinition;
+  readonly brands?: readonly string[];
   readonly driverFactory?: () => BrowserQueryDriver;
 }
 
-export class SupersededQueryError extends Error {
-  constructor() {
-    super('Query was superseded by a newer pending query');
-    this.name = 'SupersededQueryError';
-  }
-}
-
-interface PendingQuery {
-  readonly query: CatalogQuery;
-  readonly resolve: (page: CatalogPage) => void;
-  readonly reject: (error: Error) => void;
-}
+export { SupersededQueryError };
 
 export function createCatalogClient(options: CatalogClientOptions): CatalogClient {
   const driverFactory = options.driverFactory ?? createBrowserQueryDriver;
+  const scheduler = createCatalogScheduler();
   let driver: BrowserQueryDriver | undefined;
   let connectionClosing: Promise<void> | undefined;
-  let activeRequest: Promise<void> | undefined;
-  let waitingRequest: PendingQuery | undefined;
   let closed = false;
   let closePromise: Promise<void> | undefined;
 
@@ -73,7 +78,7 @@ export function createCatalogClient(options: CatalogClientOptions): CatalogClien
     const current = driverFactory();
     driver = current;
     try {
-      await current.open(resolveDatabaseUrl(options.databaseUrl));
+      await current.open(resolveCatalogDatabaseUrl(options.databaseUrl));
       assertOpen();
       return current;
     } catch (error) {
@@ -82,43 +87,108 @@ export function createCatalogClient(options: CatalogClientOptions): CatalogClien
     }
   }
 
-  async function execute(request: PendingQuery): Promise<void> {
+  async function executeQuery(query: CatalogQuery): Promise<CatalogPage> {
     try {
-      const normalized = normalizeQuery(request.query, options.category);
+      const normalized = normalizeQuery(query, options.category);
       const plans = createQueryPlans(normalized, options.category);
       const current = await ensureConnection();
-      let products = readProducts(await current.query(toStatement(plans.products)));
-      const countResult = await current.query(toStatement(plans.count));
-      const total = readTotal(countResult);
+      let products = parsePublicProducts(await current.query(toStatement(plans.products)));
+      const total = readTotal(await current.query(toStatement(plans.count)));
       const page =
         normalized.page > Math.max(1, Math.ceil(total / normalized.pageSize)) ? 1 : normalized.page;
       if (page !== normalized.page) {
         const corrected = createQueryPlans({ ...normalized, page }, options.category);
-        products = readProducts(await current.query(toStatement(corrected.products)));
+        products = parsePublicProducts(await current.query(toStatement(corrected.products)));
       }
-      request.resolve({
+
+      const hasM2Conditions =
+        (normalized.search?.length ?? 0) > 0 ||
+        Object.keys(normalized.ranges ?? {}).length > 0 ||
+        Object.keys(normalized.selections ?? {}).length > 0 ||
+        Object.keys(normalized.flags ?? {}).length > 0;
+      const facetPlans =
+        options.brands !== undefined || hasM2Conditions
+          ? createFacetPlans(normalized, options.category, options.brands ?? [])
+          : [];
+      const facets = await readFacets(current, facetPlans);
+      const suggestions =
+        total === 0 && normalized.search
+          ? await loadSuggestions(current, normalized.search)
+          : undefined;
+
+      return {
         products,
         total,
         page,
         pageSize: normalized.pageSize,
-      });
+        ...(facetPlans.length > 0 ? { facets } : {}),
+        ...(suggestions && suggestions.length > 0 ? { suggestions } : {}),
+      };
     } catch (error) {
       await disposeConnection();
-      request.reject(asError(error));
+      throw asError(error);
     }
   }
 
-  function start(request: PendingQuery): void {
-    const work = execute(request);
-    activeRequest = work;
-    void work.then(() => {
-      if (activeRequest !== work) return;
-      activeRequest = undefined;
-      if (closed || !waitingRequest) return;
-      const next = waitingRequest;
-      waitingRequest = undefined;
-      start(next);
-    });
+  async function readFacets(current: BrowserQueryDriver, plans: readonly FacetPlan[]) {
+    const entries: { readonly key: string; readonly counts: Readonly<Record<string, number>> }[] =
+      [];
+    for (const plan of plans) {
+      const result = await current.query(toStatement(plan));
+      entries.push({ key: plan.key, counts: readFacetCounts(plan.key, result) });
+    }
+    return mergeFacetCounts(entries);
+  }
+
+  async function loadSuggestions(
+    current: BrowserQueryDriver,
+    text: string,
+  ): Promise<readonly SearchSuggestion[]> {
+    const plan = createSuggestionPlan(text, 8, false);
+    const products = parsePublicProducts(await current.query(toStatement(plan)));
+    if (products.length > 0) return rankSuggestions(text, products, 8);
+    const nearPlan = createSuggestionPlan(text, 100, true);
+    const nearProducts = parsePublicProducts(await current.query(toStatement(nearPlan)));
+    return rankSuggestions(text, nearProducts, 5);
+  }
+
+  async function executeSuggestion(text: string): Promise<readonly SearchSuggestion[]> {
+    try {
+      const current = await ensureConnection();
+      const plan = createSuggestionPlan(text, 8, false);
+      const exactProducts = parsePublicProducts(await current.query(toStatement(plan)));
+      if (exactProducts.length > 0) return rankSuggestions(text, exactProducts, 8);
+      const nearPlan = createSuggestionPlan(text, 100, true);
+      const nearProducts = parsePublicProducts(await current.query(toStatement(nearPlan)));
+      return rankSuggestions(text, nearProducts, 5);
+    } catch (error) {
+      await disposeConnection();
+      throw asError(error);
+    }
+  }
+
+  async function executeProducts(slugs: readonly string[]): Promise<readonly PublicProduct[]> {
+    try {
+      const requested = [...new Set(slugs)].slice(0, 4);
+      if (requested.length === 0) return [];
+      const current = await ensureConnection();
+      const plan = createProductsBySlugPlan(requested);
+      const found = parsePublicProducts(await current.query(toStatement(plan)));
+      const bySlug = new Map<string, PublicProduct>();
+      for (const product of found) {
+        if (!requested.includes(product.slug) || bySlug.has(product.slug)) {
+          throw new Error(`Catalog by-slug query returned an unexpected product ${product.slug}`);
+        }
+        bySlug.set(product.slug, product);
+      }
+      return requested.flatMap((slug) => {
+        const product = bySlug.get(slug);
+        return product ? [product] : [];
+      });
+    } catch (error) {
+      await disposeConnection();
+      throw asError(error);
+    }
   }
 
   return {
@@ -127,41 +197,53 @@ export function createCatalogClient(options: CatalogClientOptions): CatalogClien
       if (typeof window === 'undefined') {
         return Promise.reject(new Error('Catalog queries are unavailable during SSR'));
       }
+      return scheduler.schedule('catalog', () => executeQuery(query));
+    },
 
-      return new Promise<CatalogPage>((resolve, reject) => {
-        const request = { query, resolve, reject };
-        if (activeRequest) {
-          waitingRequest?.reject(new SupersededQueryError());
-          waitingRequest = request;
-          return;
-        }
-        start(request);
-      });
+    suggest(text, scope = 'header-search') {
+      if (closed) return Promise.reject(new Error('Catalog client is closed'));
+      if (typeof window === 'undefined') {
+        return Promise.reject(new Error('Catalog queries are unavailable during SSR'));
+      }
+      return scheduler.schedule(scope, () => executeSuggestion(text));
+    },
+
+    products(slugs) {
+      if (closed) return Promise.reject(new Error('Catalog client is closed'));
+      if (typeof window === 'undefined') {
+        return Promise.reject(new Error('Catalog queries are unavailable during SSR'));
+      }
+      return scheduler.schedule('compare-products', () => executeProducts(slugs));
     },
 
     close() {
       if (closePromise) return closePromise;
       closed = true;
-      waitingRequest?.reject(new Error('Catalog client was closed before the query ran'));
-      waitingRequest = undefined;
-      const active = activeRequest;
-      closePromise = Promise.all([disposeConnection(), active ?? Promise.resolve()]).then(
-        () => undefined,
-      );
+      closePromise = Promise.all([scheduler.close(), disposeConnection()]).then(() => undefined);
       return closePromise;
     },
   };
 }
 
-function toStatement(plan: {
-  readonly name: string;
-  readonly sql: string;
-  readonly bindings: readonly SqlValue[];
-}): QueryStatement {
-  return { name: plan.name, sql: plan.sql, bindings: [...plan.bindings] };
+function rankSuggestions(
+  text: string,
+  products: readonly PublicProduct[],
+  limit: number,
+): readonly SearchSuggestion[] {
+  if (text.trim().length > 0) return rankSearchSuggestions(text, products, limit);
+  return products.slice(0, Math.min(limit, 8)).map((product) => ({
+    slug: product.slug,
+    brand: product.brand,
+    model: product.model,
+    imageUrl: product.images[0]?.thumbnailUrl ?? null,
+    match: 'prefix',
+  }));
 }
 
-function resolveDatabaseUrl(databaseUrl: string): string {
+export function resolveCatalogDatabaseUrl(databaseUrl: string): string {
+  if (typeof window === 'undefined') {
+    throw new Error('Catalog database URLs can only be resolved in a browser');
+  }
   const withoutFilePrefix = databaseUrl.replace(/^file:/i, '');
   const resolved = new URL(withoutFilePrefix, window.location.href);
   if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') {
@@ -171,193 +253,12 @@ function resolveDatabaseUrl(databaseUrl: string): string {
   return resolved.href;
 }
 
-function readProducts(result: QueryResult): PublicProduct[] {
-  const documentColumns = result.columns
-    .map((column, index) => (column === 'document' ? index : -1))
-    .filter((index) => index >= 0);
-  if (documentColumns.length !== 1) {
-    throw new Error('Catalog products query must return one document column');
-  }
-  const documentColumn = documentColumns[0];
-  if (documentColumn === undefined) throw new Error('Catalog document column is missing');
-  return result.rows.map((row, index) => parseProductDocument(row[documentColumn], index));
-}
-
-function parseProductDocument(value: SqlValue | undefined, rowIndex: number): PublicProduct {
-  if (typeof value !== 'string') {
-    throw new Error(`Catalog product row ${rowIndex.toString()} has a non-text document`);
-  }
-
-  let document: unknown;
-  try {
-    document = JSON.parse(value) as unknown;
-  } catch (error) {
-    throw new Error(`Catalog product row ${rowIndex.toString()} contains invalid JSON`, {
-      cause: error,
-    });
-  }
-  if (!isRecord(document)) {
-    throw new Error(`Catalog product row ${rowIndex.toString()} is not an object`);
-  }
-
-  const slug = readNonEmptyString(document['slug'], 'slug');
-  const brand = readNonEmptyString(document['brand'], 'brand');
-  const model = readNonEmptyString(document['model'], 'model');
-  const aliases = document['aliases'];
-  if (!isStringArray(aliases)) throw new Error(`Catalog product ${slug} has invalid aliases`);
-  const availability = document['availability'];
-  if (!isAvailability(availability)) {
-    throw new Error(`Catalog product ${slug} has invalid availability`);
-  }
-  const availabilitySource = document['availabilitySource'];
-  const facts = document['facts'];
-  if (!isRecord(facts)) throw new Error(`Catalog product ${slug} has invalid facts`);
-  const parsedFacts = Object.fromEntries(
-    Object.entries(facts).map(([key, fact]) => [key, parseFact(fact, slug, key)]),
-  );
-  const images = document['images'];
-  if (!Array.isArray(images)) throw new Error(`Catalog product ${slug} has invalid images`);
-
-  return {
-    slug,
-    brand,
-    model,
-    aliases: [...aliases],
-    officialUrl: readNonEmptyString(document['officialUrl'], 'officialUrl'),
-    marketEvidence: parseEvidence(document['marketEvidence'], `${slug}.marketEvidence`),
-    availability,
-    availabilitySource:
-      availabilitySource === null
-        ? null
-        : parseEvidence(availabilitySource, `${slug}.availabilitySource`),
-    facts: parsedFacts,
-    images: images.map((image, index) => parseImage(image, `${slug}.images[${index.toString()}]`)),
-  };
-}
-
-function parseFact(value: unknown, slug: string, key: string): ProductFact {
-  const label = `${slug}.facts.${key}`;
-  if (!isRecord(value) || !Array.isArray(value['sources'])) {
-    throw new Error(`Catalog product fact ${label} is malformed`);
-  }
-  const unit = value['unit'];
-  if (!isUnit(unit)) throw new Error(`Catalog product fact ${label} has an invalid unit`);
-  const sources = value['sources'].map((source, index) =>
-    parseEvidence(source, `${label}.sources[${index.toString()}]`),
-  );
-  if (sources.length === 0) throw new Error(`Catalog product fact ${label} has no sources`);
-  return { value: parseParameterValue(value['value'], label), unit, sources };
-}
-
-function parseParameterValue(value: unknown, label: string): ProductFact['value'] {
-  if (typeof value === 'string' || typeof value === 'boolean') return value;
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-  if (isStringArray(value)) return value;
-  if (
-    isRecord(value) &&
-    typeof value['min'] === 'number' &&
-    Number.isFinite(value['min']) &&
-    typeof value['max'] === 'number' &&
-    Number.isFinite(value['max']) &&
-    value['min'] <= value['max']
-  ) {
-    return { min: value['min'], max: value['max'] };
-  }
-  throw new Error(`Catalog product fact ${label} has an invalid value`);
-}
-
-function parseEvidence(value: unknown, label: string): SourceEvidence {
-  if (!isRecord(value)) throw new Error(`Catalog source ${label} is malformed`);
-  const url = readNonEmptyString(value['url'], `${label}.url`);
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(url);
-  } catch (error) {
-    throw new Error(`Catalog source ${label} has an invalid URL`, { cause: error });
-  }
-  if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-    throw new Error(`Catalog source ${label} must use http(s)`);
-  }
-  const retrievedAt = readNonEmptyString(value['retrievedAt'], `${label}.retrievedAt`);
-  if (!Number.isFinite(Date.parse(retrievedAt))) {
-    throw new Error(`Catalog source ${label} has an invalid retrieval date`);
-  }
-  return {
-    url,
-    title: readString(value['title'], `${label}.title`),
-    retrievedAt,
-    excerpt: readString(value['excerpt'], `${label}.excerpt`),
-  };
-}
-
-function parseImage(value: unknown, label: string): PublicImage {
-  if (!isRecord(value)) throw new Error(`Catalog image ${label} is malformed`);
-  const width = value['width'];
-  const height = value['height'];
-  if (typeof width !== 'number' || !Number.isSafeInteger(width) || width <= 0) {
-    throw new Error(`Catalog image ${label} has an invalid width`);
-  }
-  if (typeof height !== 'number' || !Number.isSafeInteger(height) || height <= 0) {
-    throw new Error(`Catalog image ${label} has an invalid height`);
-  }
-  return {
-    url: readNonEmptyString(value['url'], `${label}.url`),
-    thumbnailUrl: readNonEmptyString(value['thumbnailUrl'], `${label}.thumbnailUrl`),
-    width,
-    height,
-    alt: readString(value['alt'], `${label}.alt`),
-    source: parseEvidence(value['source'], `${label}.source`),
-  };
-}
-
-function readTotal(result: QueryResult): number {
-  if (result.rows.length !== 1) throw new Error('Catalog count query must return exactly one row');
-  const row = result.rows[0];
-  if (!row) throw new Error('Catalog count query returned no row');
-  const preferredColumn = result.columns.findIndex(
-    (column) => column === 'total' || column === 'count',
-  );
-  const value = row[preferredColumn >= 0 ? preferredColumn : 0];
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
-    throw new Error('Catalog count query returned an invalid total');
-  }
-  return value;
-}
-
-function readString(value: unknown, label: string): string {
-  if (typeof value !== 'string') throw new Error(`Catalog field ${label} must be text`);
-  return value;
-}
-
-function readNonEmptyString(value: unknown, label: string): string {
-  const text = readString(value, label);
-  if (text.length === 0) throw new Error(`Catalog field ${label} must not be empty`);
-  return text;
-}
-
-function isAvailability(value: unknown): value is Availability {
-  return value === 'available' || value === 'discontinued' || value === 'unknown';
-}
-
-function isUnit(value: unknown): value is Unit {
-  return (
-    value === null ||
-    value === 'mm' ||
-    value === 'g' ||
-    value === 'W' ||
-    value === 'rpm' ||
-    value === 'g/s' ||
-    value === 'count' ||
-    value === 'year'
-  );
-}
-
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((entry: unknown) => typeof entry === 'string');
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+function toStatement(plan: {
+  readonly name: string;
+  readonly sql: string;
+  readonly bindings: readonly (string | number | null)[];
+}): QueryStatement {
+  return { name: plan.name, sql: plan.sql, bindings: [...plan.bindings] };
 }
 
 function asError(error: unknown): Error {

@@ -58,6 +58,32 @@ export function projectProduct(
     availabilitySource: product.availabilitySource
       ? projectSource(product.availabilitySource)
       : null,
+    ...(product.brandInfo === undefined
+      ? {}
+      : {
+          brandInfo:
+            product.brandInfo === null
+              ? null
+              : {
+                  website: product.brandInfo.website,
+                  country: product.brandInfo.country,
+                  source: projectSource(product.brandInfo.source),
+                },
+        }),
+    ...(product.relations === undefined
+      ? {}
+      : {
+          relations:
+            product.relations === null
+              ? null
+              : {
+                  series: product.relations.series,
+                  family: product.relations.family,
+                  previousSlug: product.relations.previousSlug,
+                  variantSlugs: [...product.relations.variantSlugs],
+                  source: projectSource(product.relations.source),
+                },
+        }),
     facts,
     images: images.map((image) => ({
       url: image.url,

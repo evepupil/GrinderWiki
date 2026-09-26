@@ -2,11 +2,13 @@ import type DatabaseConstructor from 'better-sqlite3';
 import { parseProduct } from '@wiki-forge/catalog';
 import type {
   Availability,
+  BrandInfo,
   CategoryDefinition,
   NumericRange,
   ParameterValue,
   ProductFact,
   ProductInput,
+  ProductRelations,
   SourceEvidence,
   StoredImage,
   StoredProduct,
@@ -63,6 +65,17 @@ interface ImageRow {
   readonly title: string;
   readonly retrieved_at: string;
   readonly excerpt: string;
+}
+
+interface ProductMetadataRow {
+  readonly product_slug: string;
+  readonly key: 'brandInfo' | 'relations';
+  readonly value_json: string;
+}
+
+interface ProductMetadata {
+  brandInfo?: BrandInfo | null;
+  relations?: ProductRelations | null;
 }
 
 function decodeJson(value: string): unknown {
@@ -178,7 +191,13 @@ function insertCandidate(
 }
 
 export class CatalogRepository {
-  constructor(private readonly database: Database) {}
+  private readonly hasMetadata: boolean;
+
+  constructor(private readonly database: Database) {
+    const version = database.prepare('PRAGMA user_version').get() as
+      { readonly user_version: number } | undefined;
+    this.hasMetadata = version?.user_version === 2;
+  }
 
   async saveProduct(
     input: ProductInput,
@@ -266,6 +285,17 @@ export class CatalogRepository {
         );
       });
 
+      const metadataUpsert = this.database.prepare(
+        `INSERT INTO product_metadata (product_slug, key, value_json) VALUES (?, ?, ?)
+         ON CONFLICT(product_slug, key) DO UPDATE SET value_json = excluded.value_json`,
+      );
+      if (Object.hasOwn(product, 'brandInfo')) {
+        metadataUpsert.run(product.slug, 'brandInfo', JSON.stringify(product.brandInfo));
+      }
+      if (Object.hasOwn(product, 'relations')) {
+        metadataUpsert.run(product.slug, 'relations', JSON.stringify(product.relations));
+      }
+
       this.database.exec(`
         DELETE FROM sources
         WHERE NOT EXISTS (SELECT 1 FROM product_sources WHERE source_id = sources.id)
@@ -324,6 +354,21 @@ export class CatalogRepository {
          JOIN sources AS s ON s.id = i.source_id
          WHERE i.product_slug = ? ORDER BY i.ordinal`,
       );
+      const productMetadata = new Map<string, ProductMetadata>();
+      if (this.hasMetadata) {
+        const metadataRows = this.database
+          .prepare('SELECT product_slug, key, value_json FROM product_metadata')
+          .all() as ProductMetadataRow[];
+        for (const row of metadataRows) {
+          const metadata = productMetadata.get(row.product_slug) ?? {};
+          if (row.key === 'brandInfo') {
+            metadata.brandInfo = decodeJson(row.value_json) as BrandInfo | null;
+          } else {
+            metadata.relations = decodeJson(row.value_json) as ProductRelations | null;
+          }
+          productMetadata.set(row.product_slug, metadata);
+        }
+      }
 
       return products.map((product): StoredProduct => {
         const linkedSources = productSources.all(product.slug) as ProductSourceRow[];
@@ -391,6 +436,7 @@ export class CatalogRepository {
             key,
             candidates: values,
           })),
+          ...(productMetadata.get(product.slug) ?? {}),
           images,
         };
       });

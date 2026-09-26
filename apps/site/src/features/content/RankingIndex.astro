@@ -1,0 +1,69 @@
+---
+import type { RankingDefinition } from '@wiki-forge/catalog';
+import RankingTitle from './RankingTitle.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getPreparedSite, getSiteContent } from '../../lib/prepared';
+import '../../styles/rankings.css';
+import { productNouns } from '../catalog/product-nouns';
+
+const reader = getPreparedSite();
+const { manifest } = reader;
+const content = getSiteContent();
+const nouns = productNouns(manifest.category);
+const rankingRows = manifest.category.parameters.flatMap((definition) => {
+  if (definition.type !== 'number' || definition.preferredDirection === undefined) return [];
+  const rankings = content.rankings.filter((ranking) => ranking.key === definition.key);
+  return rankings.length === 0 ? [] : [{ definition, rankings }];
+});
+
+function hrefFor(ranking: RankingDefinition): string {
+  return ranking.group === 'all'
+    ? `/rankings/${encodeURIComponent(ranking.key)}/`
+    : `/rankings/${encodeURIComponent(ranking.key)}/${ranking.group}/`;
+}
+
+function scopeLabel(ranking: RankingDefinition): string {
+  if (ranking.group === 'electric') return 'Electric';
+  if (ranking.group === 'manual') return 'Hand';
+  return `All ${nouns.plural}`;
+}
+---
+
+<SiteLayout site={manifest.site} title={`Rankings | ${manifest.site.name}`}>
+  <section aria-labelledby="rankings-title" class="rankings-page" data-ranking>
+    <header class="rankings-page__heading">
+      <h1 id="rankings-title">Rankings</h1>
+    </header>
+    {rankingRows.length === 0 ? (
+      <p class="ranking-empty">No rankings are available.</p>
+    ) : (
+      <div class="ranking-index">
+        {rankingRows.map(({ definition, rankings }) => (
+          <section class="ranking-index__parameter">
+            <h2>{definition.label}</h2>
+            <ul>
+              {rankings.map((ranking) => (
+                <li>
+                  <a href={hrefFor(ranking)}>
+                    <RankingTitle
+                      definition={definition}
+                      direction={ranking.direction}
+                      group={ranking.group}
+                      productName={nouns.singular}
+                      productNamePlural={nouns.plural}
+                    />
+                  </a>
+                  <span>
+                    {ranking.entries.length}{' '}
+                    {ranking.entries.length === 1 ? nouns.singular : nouns.plural}
+                  </span>
+                  <span class="ranking-index__scope">{scopeLabel(ranking)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    )}
+  </section>
+</SiteLayout>

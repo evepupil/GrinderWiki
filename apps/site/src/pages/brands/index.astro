@@ -1,0 +1,15 @@
+---
+import BrandDirectory from '../../features/content/BrandDirectory.astro';
+import { productNouns } from '../../features/catalog/product-nouns';
+import { getPreparedSite, getSiteContent } from '../../lib/prepared';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/content-index.css';
+
+const { manifest } = getPreparedSite();
+const nouns = productNouns(manifest.category);
+const brands = getSiteContent().brands;
+---
+
+<SiteLayout site={manifest.site} title={`Brands | ${manifest.site.name}`}>
+  <BrandDirectory brands={brands} productName={nouns.singular} productNamePlural={nouns.plural} />
+</SiteLayout>

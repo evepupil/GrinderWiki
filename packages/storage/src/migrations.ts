@@ -2,8 +2,17 @@ import type DatabaseConstructor from 'better-sqlite3';
 
 type Database = DatabaseConstructor.Database;
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const APPLICATION_ID = 1_464_225_073;
+
+const PRODUCT_METADATA_SQL = `
+  CREATE TABLE product_metadata (
+    product_slug TEXT NOT NULL REFERENCES products(slug) ON DELETE CASCADE,
+    key TEXT NOT NULL CHECK (key IN ('brandInfo', 'relations')),
+    value_json TEXT NOT NULL,
+    PRIMARY KEY (product_slug, key)
+  );
+`;
 
 const SCHEMA_SQL = `
   CREATE TABLE catalog_metadata (
@@ -33,6 +42,8 @@ const SCHEMA_SQL = `
     official_url TEXT NOT NULL,
     availability TEXT NOT NULL CHECK (availability IN ('available', 'discontinued', 'unknown'))
   );
+
+  ${PRODUCT_METADATA_SQL}
 
   CREATE TABLE product_sources (
     product_slug TEXT NOT NULL REFERENCES products(slug) ON DELETE CASCADE,
@@ -133,6 +144,8 @@ const REQUIRED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
+const METADATA_COLUMNS: readonly string[] = ['product_slug', 'key', 'value_json'];
+
 interface MetadataRow {
   readonly site_id: string;
   readonly schema_version: number;
@@ -161,16 +174,21 @@ export function verifySchema(database: Database, siteId: string): void {
   if (applicationId?.application_id !== APPLICATION_ID) {
     throw new Error('Database has an unsupported SQLite application id');
   }
-  if (userVersion?.user_version !== SCHEMA_VERSION) {
-    throw new Error(`Database schema version must be ${String(SCHEMA_VERSION)}`);
+  const schemaVersion = userVersion?.user_version;
+  if (schemaVersion !== 1 && schemaVersion !== SCHEMA_VERSION) {
+    throw new Error(`Database schema version must be 1 or ${String(SCHEMA_VERSION)}`);
   }
 
   const tables = database.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all() as {
     readonly name: string;
   }[];
   const tableNames = new Set(tables.map((table) => table.name));
+  const requiredColumns =
+    schemaVersion === SCHEMA_VERSION
+      ? { ...REQUIRED_COLUMNS, product_metadata: METADATA_COLUMNS }
+      : REQUIRED_COLUMNS;
 
-  for (const [tableName, columns] of Object.entries(REQUIRED_COLUMNS)) {
+  for (const [tableName, columns] of Object.entries(requiredColumns)) {
     if (!tableNames.has(tableName)) {
       throw new Error(`Database is missing required table: ${tableName}`);
     }
@@ -195,7 +213,54 @@ export function verifySchema(database: Database, siteId: string): void {
   if (metadata.site_id !== siteId) {
     throw new Error(`Database belongs to site "${metadata.site_id}", not "${siteId}"`);
   }
-  if (metadata.schema_version !== SCHEMA_VERSION) {
-    throw new Error(`Database schema version must be ${String(SCHEMA_VERSION)}`);
+  if (metadata.schema_version !== schemaVersion) {
+    throw new Error(
+      `Database metadata version does not match schema version ${String(schemaVersion)}`,
+    );
   }
+
+  const integrity = database.prepare('PRAGMA integrity_check').all() as {
+    readonly integrity_check: string;
+  }[];
+  if (integrity.length !== 1 || integrity[0]?.integrity_check !== 'ok') {
+    throw new Error('SQLite database failed integrity_check');
+  }
+  const foreignKeyViolations = database.prepare('PRAGMA foreign_key_check').all();
+  if (foreignKeyViolations.length > 0) {
+    throw new Error('SQLite database contains foreign key violations');
+  }
+}
+
+export function upgradeSchema(
+  database: Database,
+  siteId: string,
+  beforeMigration?: () => void,
+): void {
+  const userVersion = database.prepare('PRAGMA user_version').get() as
+    { readonly user_version: number } | undefined;
+  if (userVersion?.user_version !== 1) {
+    verifySchema(database, siteId);
+    return;
+  }
+
+  verifySchema(database, siteId);
+  beforeMigration?.();
+  const migrate = database.transaction(() => {
+    database.exec(PRODUCT_METADATA_SQL);
+    database.exec(`
+      ALTER TABLE catalog_metadata RENAME TO catalog_metadata_v1;
+      CREATE TABLE catalog_metadata (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        site_id TEXT NOT NULL,
+        schema_version INTEGER NOT NULL CHECK (schema_version = ${String(SCHEMA_VERSION)})
+      );
+      INSERT INTO catalog_metadata (singleton, site_id, schema_version)
+      SELECT singleton, site_id, ${String(SCHEMA_VERSION)} FROM catalog_metadata_v1;
+      DROP TABLE catalog_metadata_v1;
+    `);
+    database.pragma(`user_version = ${String(SCHEMA_VERSION)}`);
+  });
+
+  migrate.immediate();
+  verifySchema(database, siteId);
 }

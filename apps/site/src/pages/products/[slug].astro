@@ -1,7 +1,9 @@
 ---
-import { sourcesForProduct } from '@wiki-forge/catalog';
+import { brandId, formatFact, sourcesForProduct } from '@wiki-forge/catalog';
+import { buildBreadcrumbStructuredData, buildProductStructuredData } from '@wiki-forge/build/seo';
 import type { PreparedSiteManifest, PublicProduct, SourceEvidence } from '@wiki-forge/catalog';
 import { getPreparedSite } from '../../lib/prepared';
+import ProductEnrichment from '../../features/product/ProductEnrichment';
 import ProductOverview from '../../features/product/ProductOverview';
 import ProductParameterGroups from '../../features/product/ProductParameterGroups';
 import ProductSources from '../../features/product/ProductSources.astro';
@@ -22,7 +24,48 @@ interface Props {
 }
 
 const { product, manifest } = Astro.props;
+const productRoute = `/products/${encodeURIComponent(product.slug)}/`;
+const descriptionFactKeys = [
+  ...manifest.category.listFields,
+  ...manifest.category.parameters.map((definition) => definition.key),
+];
+const descriptionFacts: string[] = [];
+for (const key of new Set(descriptionFactKeys)) {
+  if (descriptionFacts.length === 3) break;
+  const definition = manifest.category.parameters.find((item) => item.key === key);
+  const fact = product.facts[key];
+  if (definition === undefined || fact === undefined || fact.sources.length === 0) continue;
+  descriptionFacts.push(`${definition.label}: ${formatFact(fact, definition).primary}`);
+}
+const description =
+  descriptionFacts.length > 0
+    ? `${product.brand} ${product.model}: ${descriptionFacts.join('; ')}.`
+    : `${product.brand} ${product.model} specifications.`;
+const structuredData = [
+  buildProductStructuredData(product, manifest.site, manifest.category),
+  buildBreadcrumbStructuredData(
+    [
+      {
+        name: `All ${manifest.category.productNamePlural ?? 'products'}`,
+        url: '/',
+      },
+      { name: product.brand, url: `/brands/${encodeURIComponent(brandId(product.brand))}/` },
+      { name: product.model, url: productRoute },
+    ],
+    manifest.site.origin,
+  ),
+];
 const sources = sourcesForProduct(product);
+const relationSource = product.relations?.source;
+if (
+  relationSource !== undefined &&
+  !sources.some(
+    (source) =>
+      source.url === relationSource.url && source.retrievedAt === relationSource.retrievedAt,
+  )
+) {
+  sources.push(relationSource);
+}
 const sourceIdentity = (source: SourceEvidence): string =>
   JSON.stringify([source.url, source.retrievedAt]);
 const sourceNumberByIdentity = new Map(
@@ -50,15 +93,37 @@ const imageSourceNumbers = [
 const marketSourceNumber = sourceNumber(product.marketEvidence);
 const availabilitySourceNumber = sourceNumber(product.availabilitySource);
 const title = `${product.brand} ${product.model} specs · ${manifest.site.name}`;
-const brandHref = `/?brand=${encodeURIComponent(product.brand)}`;
+const allProducts = getPreparedSite().listProducts();
+const productsBySlug = new Map(allProducts.map((item) => [item.slug, item]));
+const relatedProducts = (product.enrichment?.relatedSlugs ?? [])
+  .map((slug) => productsBySlug.get(slug))
+  .filter((item): item is PublicProduct => item !== undefined && item.slug !== product.slug)
+  .slice(0, 3);
+const previousProduct =
+  product.relations?.previousSlug === null || product.relations?.previousSlug === undefined
+    ? undefined
+    : productsBySlug.get(product.relations.previousSlug);
+const variantProducts = (product.relations?.variantSlugs ?? [])
+  .map((slug) => productsBySlug.get(slug))
+  .filter((item): item is PublicProduct => item !== undefined && item.slug !== product.slug);
+const relationSourceNumber =
+  relationSource === undefined ? undefined : (sourceNumber(relationSource) ?? undefined);
+const brandHref = `/brands/${encodeURIComponent(brandId(product.brand))}/`;
 ---
 
-<SiteLayout site={manifest.site} title={title}>
+<SiteLayout
+  site={manifest.site}
+  title={title}
+  description={description}
+  structuredData={structuredData}
+  image={`/share/products/${encodeURIComponent(product.slug)}.png`}
+  canonicalPath={productRoute}
+>
   <article class="product-detail" data-product-detail>
     <nav aria-label="Breadcrumb" class="product-breadcrumbs">
       <ol>
         <li>
-          <a href="/">All grinders</a>
+          <a href="/">All {manifest.category.productNamePlural ?? 'products'}</a>
         </li>
         <li>
           <a href={brandHref}>{product.brand}</a>
@@ -81,6 +146,17 @@ const brandHref = `/?brand=${encodeURIComponent(product.brand)}`;
       category={manifest.category}
       product={product}
       sourceNumberByParameter={sourceNumberByParameter}
+    />
+
+    <ProductEnrichment
+      client:load
+      category={manifest.category}
+      previousProduct={previousProduct}
+      product={product}
+      relatedProducts={relatedProducts}
+      relationSourceNumber={relationSourceNumber}
+      sourceNumberByParameter={sourceNumberByParameter}
+      variantProducts={variantProducts}
     />
 
     <ProductSources imageSourceNumbers={imageSourceNumbers} product={product} sources={sources} />

@@ -1,10 +1,14 @@
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
+import { databaseFilename } from './database-url.js';
+import * as catalog from '@wiki-forge/catalog';
 import { createQueryPlans, normalizeQuery, parseCategory, parseSite } from '@wiki-forge/catalog';
 import type {
   CatalogPage,
   CatalogQuery,
+  CategoryDefinition,
+  FacetCounts,
   PreparedSiteManifest,
   PublicProduct,
 } from '@wiki-forge/catalog';
@@ -15,6 +19,8 @@ export interface PreparedSiteReader {
   listProducts(): PublicProduct[];
   close(): void;
 }
+
+const QUERY_INDEX_NAMES = ['products_lookup_idx', 'parameters_product_key_values_idx'] as const;
 
 export function readPreparedManifest(directory: string): PreparedSiteManifest {
   const manifestPath = path.join(directory, 'manifest.json');
@@ -73,13 +79,9 @@ export function readPreparedManifest(directory: string): PreparedSiteManifest {
 }
 
 export function resolvePreparedDatabasePath(directory: string, databaseUrl: string): string {
-  if (!/^\/data\/catalog-[a-f0-9]{64}\.sqlite$/.test(databaseUrl)) {
-    throw new Error('Prepared database URL is not a safe public data path');
-  }
-
   const siteRoot = path.resolve(directory);
   const publicRoot = path.resolve(siteRoot, 'public');
-  const databasePath = path.resolve(publicRoot, `.${databaseUrl}`);
+  const databasePath = path.resolve(publicRoot, 'data', databaseFilename(databaseUrl));
   if (!isWithin(publicRoot, databasePath)) {
     throw new Error('Prepared database path escapes the public directory');
   }
@@ -122,11 +124,36 @@ export function openPreparedSite(directory: string): PreparedSiteReader {
     throw error;
   };
 
+  let hasProductNames = false;
+  let hasParameterOptions = false;
+  let queryIndexes = new Set<string>();
   try {
     database.pragma('query_only = ON');
     database.prepare('SELECT document FROM products LIMIT 0').all();
     database.prepare('SELECT product_slug FROM parameters LIMIT 0').all();
     database.prepare('SELECT slug FROM products_fts LIMIT 0').all();
+    const indexedTables = new Set(
+      (
+        database
+          .prepare(
+            `SELECT name FROM sqlite_schema
+             WHERE type = 'table' AND name IN ('product_names', 'parameter_options')`,
+          )
+          .all() as { name: string }[]
+      ).map(({ name }) => name),
+    );
+    hasProductNames = indexedTables.has('product_names');
+    hasParameterOptions = indexedTables.has('parameter_options');
+    queryIndexes = new Set(
+      (
+        database
+          .prepare(
+            `SELECT name FROM sqlite_schema
+             WHERE type = 'index' AND name IN (?, ?)`,
+          )
+          .all(...QUERY_INDEX_NAMES) as { name: string }[]
+      ).map(({ name }) => name),
+    );
   } catch (error) {
     return closeAfterError(error);
   }
@@ -136,8 +163,20 @@ export function openPreparedSite(directory: string): PreparedSiteReader {
     query(query) {
       try {
         const normalized = normalizeQuery(query, manifest.category);
+        if (normalized.search && !hasProductNames) {
+          throw new Error('Prepared database does not include the product name search index');
+        }
+        if (
+          (Object.keys(normalized.selections ?? {}).length > 0 ||
+            Object.keys(normalized.flags ?? {}).length > 0) &&
+          !hasParameterOptions
+        ) {
+          throw new Error('Prepared database does not include the parameter options index');
+        }
         const plans = createQueryPlans(normalized, manifest.category);
-        const countRow: unknown = database.prepare(plans.count.sql).get(...plans.count.bindings);
+        const countRow: unknown = database
+          .prepare(withSupportedIndexHints(plans.count.sql, queryIndexes))
+          .get(...plans.count.bindings);
         const total = readTotal(countRow);
         const page =
           normalized.page > Math.max(1, Math.ceil(total / normalized.pageSize))
@@ -148,14 +187,35 @@ export function openPreparedSite(directory: string): PreparedSiteReader {
             ? plans
             : createQueryPlans({ ...normalized, page }, manifest.category);
         const rows: unknown[] = database
-          .prepare(effectivePlans.products.sql)
+          .prepare(withSupportedIndexHints(effectivePlans.products.sql, queryIndexes))
           .all(...effectivePlans.products.bindings);
         const products = rows.map((row) => parseProductDocument(asRecord(row)['document']));
+        let facets: FacetCounts | undefined;
+        if (hasParameterOptions && (!normalized.search || hasProductNames)) {
+          const facetPlans = readFacetPlans(normalized, manifest.category, manifest.brands);
+          const valuesByKey: Record<string, Record<string, number>> = {};
+          for (const plan of facetPlans) {
+            const facetRows: unknown[] = database
+              .prepare(withSupportedIndexHints(plan.sql, queryIndexes))
+              .all(...plan.bindings);
+            const values = (valuesByKey[plan.key] ??= {});
+            for (const facetRow of facetRows) {
+              const record = asRecord(facetRow);
+              const value = record['value'];
+              if (typeof value !== 'string') {
+                throw new Error('Catalog facet query returned an invalid value');
+              }
+              values[value] = readTotal(record);
+            }
+          }
+          facets = valuesByKey;
+        }
         return {
           products,
           total,
           page,
           pageSize: normalized.pageSize,
+          ...(facets === undefined ? {} : { facets }),
         };
       } catch (error) {
         return closeAfterError(error);
@@ -173,6 +233,63 @@ export function openPreparedSite(directory: string): PreparedSiteReader {
     },
     close,
   };
+}
+
+function readFacetPlans(
+  query: CatalogQuery,
+  category: CategoryDefinition,
+  brands: readonly string[],
+): {
+  readonly key: string;
+  readonly sql: string;
+  readonly bindings: readonly (string | number | null)[];
+}[] {
+  const planner: unknown = Reflect.get(catalog, 'createFacetPlans');
+  if (typeof planner !== 'function') {
+    throw new Error('Catalog does not export createFacetPlans');
+  }
+  const result: unknown = Reflect.apply(planner, catalog, [query, category, brands]);
+  if (!isUnknownArray(result)) {
+    throw new Error('Catalog createFacetPlans returned an invalid result');
+  }
+  return result.map(parseFacetPlan);
+}
+
+function parseFacetPlan(value: unknown): {
+  readonly key: string;
+  readonly sql: string;
+  readonly bindings: readonly (string | number | null)[];
+} {
+  const plan = asRecord(value);
+  const key = plan['key'];
+  const sql = plan['sql'];
+  const bindings = plan['bindings'];
+  if (typeof key !== 'string' || typeof sql !== 'string' || !isSqlBindings(bindings)) {
+    throw new Error('Catalog createFacetPlans returned an invalid plan');
+  }
+  return { key, sql, bindings };
+}
+
+function isUnknownArray(value: unknown): value is unknown[] {
+  return Array.isArray(value);
+}
+
+function isSqlBindings(value: unknown): value is readonly (string | number | null)[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (binding: unknown) =>
+        binding === null || typeof binding === 'string' || typeof binding === 'number',
+    )
+  );
+}
+
+function withSupportedIndexHints(sql: string, indexes: ReadonlySet<string>): string {
+  return QUERY_INDEX_NAMES.reduce(
+    (current, indexName) =>
+      indexes.has(indexName) ? current : current.replaceAll(` INDEXED BY ${indexName}`, ''),
+    sql,
+  );
 }
 
 function parseProductDocument(value: unknown): PublicProduct {

@@ -1,9 +1,14 @@
-import type { CategoryDefinition, PublicProduct } from '@wiki-forge/catalog';
+import type { CategoryDefinition, ParameterPosition, PublicProduct } from '@wiki-forge/catalog';
 
 import { FactValue } from '../../components/catalog/FactValue';
 import { ParameterHelp } from '../../components/catalog/ParameterHelp';
+import {
+  isUsableParameterPosition,
+  ParameterMiniScale,
+} from '../../components/catalog/ParameterMiniScale';
 import { ProductGallery } from '../../components/catalog/ProductGallery';
 import { SourcePopover } from '../../components/catalog/SourcePopover';
+import { productNouns } from '../catalog/product-nouns';
 
 interface ProductOverviewProps {
   product: PublicProduct;
@@ -21,6 +26,20 @@ function availabilityLabel(availability: PublicProduct['availability']): string 
   return 'Availability unknown';
 }
 
+function leaderLabel(
+  definition: CategoryDefinition['parameters'][number],
+  position: ParameterPosition,
+): string {
+  const joint = position.equalCount > 1;
+  if (definition.key === 'weight' && definition.preferredDirection === 'lower') {
+    return joint ? 'Joint lightest' : 'Lightest in group';
+  }
+  const direction = definition.preferredDirection === 'lower' ? 'lowest' : 'highest';
+  const title = direction === 'lowest' ? 'Lowest' : 'Highest';
+  const label = definition.label.toLocaleLowerCase('en-US');
+  return joint ? `Joint ${direction} ${label}` : `${title} ${label} in group`;
+}
+
 export default function ProductOverview({
   product,
   category,
@@ -28,8 +47,20 @@ export default function ProductOverview({
   marketSourceNumber,
   availabilitySourceNumber,
 }: ProductOverviewProps) {
+  const nouns = productNouns(category);
   const marketEvidence = product.marketEvidence;
   const availabilitySource = product.availabilitySource;
+  const leaderItems = category.parameters.flatMap((definition) => {
+    const position = product.enrichment?.positions[definition.key];
+    if (
+      !product.enrichment?.leaders.includes(definition.key) ||
+      definition.preferredDirection === undefined ||
+      !isUsableParameterPosition(position)
+    ) {
+      return [];
+    }
+    return [{ definition, position }];
+  });
 
   return (
     <section aria-labelledby="product-title" className="product-overview">
@@ -52,6 +83,15 @@ export default function ProductOverview({
             )}
           </p>
           <h1 id="product-title">{product.model}</h1>
+          {leaderItems.length > 0 && (
+            <div aria-label="Recorded leaders" className="product-overview__leaders">
+              {leaderItems.map(({ definition, position }) => (
+                <span data-product-leader={definition.key} key={definition.key}>
+                  {leaderLabel(definition, position)}
+                </span>
+              ))}
+            </div>
+          )}
           <p className="product-overview__availability" data-availability={product.availability}>
             <span>{availabilityLabel(product.availability)}</span>
             {availabilitySource !== null && availabilitySourceNumber !== undefined && (
@@ -61,6 +101,11 @@ export default function ProductOverview({
                 sources={[availabilitySource]}
               />
             )}
+          </p>
+          <p>
+            <a href={`/compare/?product=${encodeURIComponent(product.slug)}`}>
+              Compare this {nouns.singular}
+            </a>
           </p>
         </div>
       </div>
@@ -77,11 +122,18 @@ export default function ProductOverview({
                 <span>{definition.label}</span>
                 <ParameterHelp definition={definition} />
               </div>
-              <FactValue
-                definition={definition}
-                fact={product.facts[key]}
-                {...(sourceNumber === undefined ? {} : { sourceNumber })}
-              />
+              <div className="catalog-fact-with-scale">
+                <FactValue
+                  definition={definition}
+                  fact={product.facts[key]}
+                  {...(sourceNumber === undefined ? {} : { sourceNumber })}
+                />
+                <ParameterMiniScale
+                  definition={definition}
+                  position={product.enrichment?.positions[key]}
+                  size="detail"
+                />
+              </div>
             </div>
           );
         })}

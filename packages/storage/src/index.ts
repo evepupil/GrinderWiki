@@ -5,7 +5,8 @@ import type DatabaseConstructor from 'better-sqlite3';
 import type { CategoryDefinition, ProductInput, StoredProduct } from '@wiki-forge/catalog';
 import { backupCatalog } from './backup.js';
 import { CatalogRepository } from './repository.js';
-import { initializeSchema, verifySchema } from './migrations.js';
+import { initializeSchema, upgradeSchema, verifySchema } from './migrations.js';
+import { createMigrationBackup } from './migration-backup.js';
 
 export interface OpenCatalogOptions {
   readonly readonly?: boolean;
@@ -126,7 +127,13 @@ export function openCatalog(
     }
 
     if (created) initializeSchema(database, siteId);
-    else verifySchema(database, siteId);
+    else if (readonlyMode) verifySchema(database, siteId);
+    else {
+      const activeDatabase = database;
+      upgradeSchema(activeDatabase, siteId, () => {
+        createMigrationBackup(activeDatabase, canonicalPath, siteId);
+      });
+    }
 
     return new SqliteCatalogStore(database, canonicalPath, siteId, readonlyMode);
   } catch (error) {

@@ -31,6 +31,15 @@ export default defineConfig({
   ...(siteOutput ? { outDir: resolveDirectory(siteOutput) } : {}),
   vite: {
     plugins: [tailwindcss(), sqliteWasmAssetPlugin('_astro')],
-    ssr: { external: ['@wiki-forge/build', '@wiki-forge/build/reader', 'better-sqlite3', 'sharp'] },
+    ssr: {
+      external: [
+        '@wiki-forge/build',
+        '@wiki-forge/build/reader',
+        '@wiki-forge/build/content',
+        '@wiki-forge/build/seo',
+        'better-sqlite3',
+        'sharp',
+      ],
+    },
   },
 });

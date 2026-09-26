@@ -1,0 +1,46 @@
+---
+import type { ParameterDefinition } from '@wiki-forge/catalog';
+import type { RankingDefinition } from '@wiki-forge/catalog';
+
+interface Props {
+  definition: ParameterDefinition;
+  direction: RankingDefinition['direction'];
+  group: RankingDefinition['group'];
+  count?: number;
+  productName?: string;
+  productNamePlural?: string;
+}
+
+const {
+  definition,
+  direction,
+  group,
+  count,
+  productName = 'product',
+  productNamePlural = 'products',
+} = Astro.props;
+const highSide = direction === 'higher';
+const phrases: Readonly<Record<string, readonly [string, string]>> = {
+  weight: ['lighter', 'heavier'],
+  capacity: ['smallest capacity', 'largest capacity'],
+  burr_diameter: ['smallest burrs', 'largest burrs'],
+  grind_speed: ['slowest', 'fastest'],
+  rpm: ['slowest burr speed', 'fastest burr speed'],
+  release_year: ['oldest', 'newest'],
+  height: ['shortest', 'tallest'],
+  width: ['narrowest', 'widest'],
+  length: ['shortest', 'longest'],
+  power: ['lowest power', 'highest power'],
+};
+const phrase =
+  phrases[definition.key]?.[highSide ? 1 : 0] ??
+  `${highSide ? 'highest' : 'lowest'} ${definition.label.toLowerCase()}`;
+const groupLabel = group === 'electric' ? 'electric' : group === 'manual' ? 'hand' : '';
+const countLabel = count === undefined ? '' : `${String(count)} `;
+const groupText = groupLabel.length === 0 ? '' : `${groupLabel} `;
+const noun = count === 1 ? productName : productNamePlural;
+---
+
+{countLabel}
+{phrase} {groupText}
+{noun}

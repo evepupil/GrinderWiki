@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { CategoryDefinition } from '../types.js';
+import { normalizeQuery } from '../query/normalize.js';
 
 const unitSchema = z.enum(['mm', 'g', 'W', 'rpm', 'g/s', 'count', 'year']).nullable();
 
@@ -14,6 +15,43 @@ const parameterSchema = z
     unit: unitSchema,
     options: z.array(z.string().min(1)),
     sortable: z.boolean(),
+    preferredDirection: z.enum(['lower', 'higher']).optional(),
+  })
+  .strict();
+
+const scenarioRangeSchema = z
+  .object({
+    min: z.number().nonnegative().optional(),
+    max: z.number().nonnegative().optional(),
+  })
+  .strict()
+  .refine((range) => range.min !== undefined || range.max !== undefined, {
+    message: 'Scenario ranges must include a boundary',
+  })
+  .refine((range) => range.min === undefined || range.max === undefined || range.min <= range.max, {
+    message: 'Range minimum must not exceed maximum',
+  });
+
+const scenarioQuerySchema = z
+  .object({
+    brands: z.array(z.string().min(1)).max(64).optional(),
+    includeDiscontinued: z.boolean().optional(),
+    sortKey: z.string().optional(),
+    direction: z.enum(['asc', 'desc']).optional(),
+    page: z.number().int().positive().max(1_000_000).optional(),
+    pageSize: z.union([z.literal(6), z.literal(12), z.literal(24), z.literal(48)]).optional(),
+    search: z.string().max(120).optional(),
+    ranges: z.record(z.string(), scenarioRangeSchema).optional(),
+    selections: z.record(z.string(), z.array(z.string().min(1)).max(32)).optional(),
+    flags: z.record(z.string(), z.boolean()).optional(),
+  })
+  .strict();
+
+const scenarioSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+    label: z.string().min(1),
+    query: scenarioQuerySchema,
   })
   .strict();
 
@@ -22,6 +60,14 @@ const categorySchema = z
     id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
     schemaVersion: z.literal(1),
     name: z.string().min(1),
+    productName: z
+      .string()
+      .refine((value) => value.trim().length > 0, { message: 'Must not be empty' })
+      .optional(),
+    productNamePlural: z
+      .string()
+      .refine((value) => value.trim().length > 0, { message: 'Must not be empty' })
+      .optional(),
     groups: z.array(
       z
         .object({
@@ -34,6 +80,7 @@ const categorySchema = z
     listFields: z.array(z.string()),
     requiredFields: z.array(z.string()),
     minimumFacts: z.number().int().nonnegative(),
+    scenarios: z.array(scenarioSchema).optional(),
   })
   .strict()
   .superRefine((category, context) => {
@@ -72,6 +119,13 @@ const categorySchema = z
           code: 'custom',
           path: ['parameters', index, 'sortable'],
           message: 'Only numeric parameters can be sorted',
+        });
+      }
+      if (parameter.preferredDirection !== undefined && parameter.type !== 'number') {
+        context.addIssue({
+          code: 'custom',
+          path: ['parameters', index, 'preferredDirection'],
+          message: 'Preferred direction is only valid for numeric parameters',
         });
       }
       if (parameter.type === 'number' && parameter.unit === null) {
@@ -138,8 +192,92 @@ const categorySchema = z
         }
       });
     }
+
+    const scenarioIds = new Set<string>();
+    for (const [scenarioIndex, scenario] of (category.scenarios ?? []).entries()) {
+      if (scenarioIds.has(scenario.id)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['scenarios', scenarioIndex, 'id'],
+          message: 'Duplicate scenario id',
+        });
+      }
+      scenarioIds.add(scenario.id);
+
+      for (const [key, range] of Object.entries(scenario.query.ranges ?? {})) {
+        const definition = definitions.get(key);
+        if (definition?.type !== 'number') {
+          context.addIssue({
+            code: 'custom',
+            path: ['scenarios', scenarioIndex, 'query', 'ranges', key],
+            message: 'Scenario ranges require a numeric parameter',
+          });
+        } else if (
+          definition.unit === 'year' &&
+          ((range.min !== undefined && !Number.isInteger(range.min)) ||
+            (range.max !== undefined && !Number.isInteger(range.max)))
+        ) {
+          context.addIssue({
+            code: 'custom',
+            path: ['scenarios', scenarioIndex, 'query', 'ranges', key],
+            message: 'Year ranges must use integer boundaries',
+          });
+        }
+      }
+
+      for (const [key, options] of Object.entries(scenario.query.selections ?? {})) {
+        const definition = definitions.get(key);
+        if (definition?.type !== 'enum' && definition?.type !== 'multiselect') {
+          context.addIssue({
+            code: 'custom',
+            path: ['scenarios', scenarioIndex, 'query', 'selections', key],
+            message: 'Scenario selections require an option parameter',
+          });
+          continue;
+        }
+        options.forEach((option, optionIndex) => {
+          if (!definition.options.includes(option)) {
+            context.addIssue({
+              code: 'custom',
+              path: ['scenarios', scenarioIndex, 'query', 'selections', key, optionIndex],
+              message: 'Unknown scenario option',
+            });
+          }
+        });
+      }
+
+      for (const key of Object.keys(scenario.query.flags ?? {})) {
+        if (definitions.get(key)?.type !== 'boolean') {
+          context.addIssue({
+            code: 'custom',
+            path: ['scenarios', scenarioIndex, 'query', 'flags', key],
+            message: 'Scenario flags require a boolean parameter',
+          });
+        }
+      }
+    }
   });
 
 export function parseCategory(input: unknown): CategoryDefinition {
-  return categorySchema.parse(input);
+  const { parameters, scenarios, productName, productNamePlural, ...base } =
+    categorySchema.parse(input);
+  const category: CategoryDefinition = {
+    ...base,
+    ...(productName === undefined ? {} : { productName }),
+    ...(productNamePlural === undefined ? {} : { productNamePlural }),
+    parameters: parameters.map(({ preferredDirection, ...definition }) => ({
+      ...definition,
+      ...(preferredDirection === undefined ? {} : { preferredDirection }),
+    })),
+  };
+  return scenarios === undefined
+    ? category
+    : {
+        ...category,
+        scenarios: scenarios.map((scenario) => ({
+          id: scenario.id,
+          label: scenario.label,
+          query: normalizeQuery(scenario.query, category),
+        })),
+      };
 }

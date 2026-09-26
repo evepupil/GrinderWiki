@@ -15,6 +15,7 @@ coverage/
 artifacts/
 backups/
 .cache/
+.wrangler/
 test-results/
 playwright-report/
 blob-report/

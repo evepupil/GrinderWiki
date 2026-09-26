@@ -1,0 +1,53 @@
+---
+import type { ParameterDefinition, RankingDefinition } from '@wiki-forge/catalog';
+import type { PreparedSiteManifest, ParameterDistribution } from '@wiki-forge/catalog';
+import GlossaryEntry from '../../features/content/GlossaryEntry.astro';
+import { getPreparedSite, getSiteContent } from '../../lib/prepared';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/content-index.css';
+
+export function getStaticPaths() {
+  const { category } = getPreparedSite().manifest;
+  const definitions = category.parameters.filter(
+    (parameter) => parameter.description.trim().length > 0,
+  );
+  const content = getSiteContent();
+  const distributions = content.distributions;
+
+  return definitions.map((definition) => {
+    const distribution = distributions.find(
+      (item) => item.key === definition.key && item.group === 'all',
+    );
+    return {
+      params: { key: definition.key },
+      props: {
+        definition,
+        definitions,
+        distribution,
+        rankings: content.rankings.filter((ranking) => ranking.key === definition.key),
+        manifest: getPreparedSite().manifest,
+      },
+    };
+  });
+}
+
+interface Props {
+  definition: ParameterDefinition;
+  definitions: readonly ParameterDefinition[];
+  distribution?: ParameterDistribution | undefined;
+  rankings: readonly RankingDefinition[];
+  manifest: PreparedSiteManifest;
+}
+
+const { definition, definitions, distribution, rankings, manifest } = Astro.props;
+---
+
+<SiteLayout site={manifest.site} title={`${definition.label} | Glossary | ${manifest.site.name}`}>
+  <GlossaryEntry
+    definition={definition}
+    definitions={definitions}
+    distribution={distribution}
+    rankings={rankings}
+    productNamePlural={manifest.category.productNamePlural ?? 'products'}
+  />
+</SiteLayout>

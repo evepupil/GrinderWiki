@@ -1,0 +1,29 @@
+---
+import { formatFact } from '@wiki-forge/catalog';
+import type { ParameterDefinition, ProductFact } from '@wiki-forge/catalog';
+import { SourcePopover } from '../../components/catalog/SourcePopover';
+
+interface Props {
+  definition: ParameterDefinition;
+  fact: ProductFact | undefined;
+}
+
+const { definition, fact } = Astro.props;
+const formatted = formatFact(fact, definition);
+const sources = fact?.sources ?? [];
+---
+
+<div class="ranking-fact">
+  <div class="ranking-fact__primary">
+    <span class="ranking-fact__value">{formatted.primary}</span>
+    {sources.length > 0 && (
+      <SourcePopover
+        client:visible
+        label={`View source for ${definition.label}`}
+        number={1}
+        sources={sources}
+      />
+    )}
+  </div>
+  {formatted.secondary && <span class="ranking-fact__secondary">{formatted.secondary}</span>}
+</div>

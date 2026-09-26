@@ -10,6 +10,7 @@ import type {
 import { isValidHttpUrl, sourceEvidenceSchema } from './primitives.js';
 
 const nonNegativeNumber = z.number().nonnegative();
+const nonBlankTrimmedString = z.string().trim().min(1);
 
 const numericRangeSchema = z
   .object({
@@ -39,6 +40,46 @@ const unresolvedFactSchema = z
     candidates: z.array(productFactSchema).min(2),
   })
   .strict();
+
+const referencedSlugSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,95}$/);
+
+const brandInfoSchema = z
+  .object({
+    website: z.string().refine(isValidHttpUrl, { message: 'Must be a valid http or https URL' }),
+    country: nonBlankTrimmedString.nullable(),
+    source: sourceEvidenceSchema,
+  })
+  .strict();
+
+const productRelationsSchema = z
+  .object({
+    series: nonBlankTrimmedString.nullable(),
+    family: nonBlankTrimmedString.nullable(),
+    previousSlug: referencedSlugSchema.nullable(),
+    variantSlugs: z.array(referencedSlugSchema),
+    source: sourceEvidenceSchema,
+  })
+  .strict()
+  .superRefine((relations, context) => {
+    const seen = new Set<string>();
+    relations.variantSlugs.forEach((slug, index) => {
+      if (seen.has(slug)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['variantSlugs', index],
+          message: 'Variant slugs must not be repeated',
+        });
+      }
+      seen.add(slug);
+      if (slug === relations.previousSlug) {
+        context.addIssue({
+          code: 'custom',
+          path: ['variantSlugs', index],
+          message: 'Previous product must not also be a variant',
+        });
+      }
+    });
+  });
 
 function isNumericRange(value: ProductFact['value']): value is NumericRange {
   return typeof value === 'object' && !Array.isArray(value) && 'min' in value && 'max' in value;
@@ -139,6 +180,8 @@ function productSchemaFor(category: CategoryDefinition) {
       availabilitySource: sourceEvidenceSchema.nullable(),
       facts: z.record(z.string(), productFactSchema),
       unresolvedFacts: z.array(unresolvedFactSchema).default([]),
+      brandInfo: brandInfoSchema.nullable().optional(),
+      relations: productRelationsSchema.nullable().optional(),
       images: z.array(
         z
           .object({
@@ -161,6 +204,17 @@ function productSchemaFor(category: CategoryDefinition) {
 
       if (product.availability !== 'unknown' && product.availabilitySource === null) {
         addIssue(['availabilitySource'], 'A source is required for known availability');
+      }
+
+      if (product.relations !== undefined && product.relations !== null) {
+        if (product.relations.previousSlug === product.slug) {
+          addIssue(['relations', 'previousSlug'], 'A product cannot reference itself as previous');
+        }
+        product.relations.variantSlugs.forEach((slug, index) => {
+          if (slug === product.slug) {
+            addIssue(['relations', 'variantSlugs', index], 'A product cannot reference itself');
+          }
+        });
       }
 
       for (const [key, fact] of Object.entries(product.facts)) {
@@ -201,5 +255,11 @@ function productSchemaFor(category: CategoryDefinition) {
 }
 
 export function parseProduct(input: unknown, category: CategoryDefinition): ProductInput {
-  return productSchemaFor(category).parse(input);
+  const parsed = productSchemaFor(category).parse(input);
+  const { brandInfo, relations, ...product } = parsed;
+  return {
+    ...product,
+    ...(brandInfo === undefined ? {} : { brandInfo }),
+    ...(relations === undefined ? {} : { relations }),
+  };
 }

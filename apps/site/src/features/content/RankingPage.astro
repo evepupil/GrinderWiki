@@ -1,0 +1,97 @@
+---
+import type {
+  CategoryDefinition,
+  PublicProduct,
+  RankingDefinition,
+  SiteConfig,
+} from '@wiki-forge/catalog';
+import RankingResults from './RankingResults.astro';
+import RankingTitle from './RankingTitle.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { productNouns } from '../catalog/product-nouns';
+import '../../styles/rankings.css';
+
+interface Props {
+  ranking: RankingDefinition;
+  rankings: readonly RankingDefinition[];
+  products: readonly PublicProduct[];
+  category: CategoryDefinition;
+  site: SiteConfig;
+}
+
+const { ranking, rankings, products, category, site } = Astro.props;
+const nouns = productNouns(category);
+const definition = category.parameters.find((item) => item.key === ranking.key);
+
+if (definition === undefined) {
+  throw new Error(`Ranking parameter "${ranking.key}" is missing from the category`);
+}
+
+const scopes = rankings.filter((item) => item.key === ranking.key);
+const pageTitle = `${definition.label} rankings | ${site.name}`;
+const directionLabel = ranking.direction === 'lower' ? 'Lowest to highest' : 'Highest to lowest';
+
+function hrefFor(item: RankingDefinition): string {
+  return item.group === 'all'
+    ? `/rankings/${encodeURIComponent(item.key)}/`
+    : `/rankings/${encodeURIComponent(item.key)}/${item.group}/`;
+}
+
+function scopeLabel(item: RankingDefinition): string {
+  if (item.group === 'electric') return 'Electric';
+  if (item.group === 'manual') return 'Hand';
+  return `All ${nouns.plural}`;
+}
+
+const currentHref = hrefFor(ranking);
+---
+
+<SiteLayout site={site} title={pageTitle}>
+  <article class="rankings-page" data-ranking>
+    <nav aria-label="Breadcrumb" class="ranking-breadcrumbs">
+      <a href="/">All {nouns.plural}</a>
+      <span aria-hidden="true">/</span>
+      <a href="/rankings/">Rankings</a>
+      {ranking.group !== 'all' && (
+        <>
+          <span aria-hidden="true">/</span>
+          <a href={`/rankings/${encodeURIComponent(ranking.key)}/`}>
+            <RankingTitle
+              definition={definition}
+              direction={ranking.direction}
+              group="all"
+              productName={nouns.singular}
+              productNamePlural={nouns.plural}
+            />
+          </a>
+        </>
+      )}
+    </nav>
+
+    <header class="rankings-page__heading">
+      <h1>
+        <RankingTitle
+          count={ranking.entries.length}
+          definition={definition}
+          direction={ranking.direction}
+          group={ranking.group}
+          productName={nouns.singular}
+          productNamePlural={nouns.plural}
+        />
+      </h1>
+      <p>
+        {definition.label} · {directionLabel}
+      </p>
+    </header>
+
+    <nav aria-label="Ranking scope" class="ranking-scopes">
+      {scopes.map((item) => (
+        <a aria-current={hrefFor(item) === currentHref ? 'page' : undefined} href={hrefFor(item)}>
+          {scopeLabel(item)}
+        </a>
+      ))}
+    </nav>
+
+    <RankingResults category={category} products={products} ranking={ranking} />
+  </article>
+</SiteLayout>

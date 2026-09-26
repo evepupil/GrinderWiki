@@ -1,0 +1,114 @@
+---
+import type {
+  CategoryDefinition,
+  ParameterDefinition,
+  PublicProduct,
+  RankingDefinition,
+} from '@wiki-forge/catalog';
+import RankingFact from './RankingFact.astro';
+import { capitalizeNoun, productNouns } from '../catalog/product-nouns';
+
+interface Props {
+  ranking: RankingDefinition;
+  products: readonly PublicProduct[];
+  category: CategoryDefinition;
+}
+
+const { ranking, products, category } = Astro.props;
+const nouns = productNouns(category);
+const keyDefinition = category.parameters.find((definition) => definition.key === ranking.key);
+
+if (keyDefinition === undefined) {
+  throw new Error(`Ranking parameter "${ranking.key}" is missing from the category`);
+}
+
+const factDefinitions = [
+  keyDefinition,
+  ...category.listFields
+    .filter((key) => key !== ranking.key)
+    .map((key) => category.parameters.find((definition) => definition.key === key))
+    .filter((definition): definition is ParameterDefinition => definition !== undefined),
+];
+const rows = ranking.entries.flatMap((entry) => {
+  const product = products.find((candidate) => candidate.slug === entry.slug);
+  return product === undefined ? [] : [{ entry, product }];
+});
+---
+
+{rows.length === 0 ? (
+  <p class="ranking-empty">No {nouns.plural} have confirmed values for this ranking.</p>
+) : (
+  <div class="ranking-list-wrap" data-ranking-results>
+    <div
+      aria-hidden="true"
+      class="ranking-list__header"
+      style={`--ranking-fact-count: ${String(factDefinitions.length)}`}
+    >
+      <span>Rank</span>
+      <span>{capitalizeNoun(nouns.singular)}</span>
+      {factDefinitions.map((definition) => (
+        <span>{definition.label}</span>
+      ))}
+      <span></span>
+    </div>
+    <ol
+      aria-label={`Ranked ${nouns.plural}`}
+      class="ranking-list"
+      style={`--ranking-fact-count: ${String(factDefinitions.length)}`}
+    >
+      {rows.map(({ entry, product }) => (
+        <li class="ranking-item">
+          <span aria-label={`Rank ${String(entry.rank)}`} class="ranking-item__rank">
+            {entry.rank}
+          </span>
+          <div class="ranking-item__product">
+            {product.images[0] && (
+              <a
+                aria-label={`${product.brand} ${product.model}`}
+                class="ranking-item__image-link"
+                href={`/products/${encodeURIComponent(product.slug)}/`}
+              >
+                <img
+                  alt={product.images[0].alt}
+                  class="ranking-item__image"
+                  height={product.images[0].height}
+                  loading="lazy"
+                  src={product.images[0].thumbnailUrl}
+                  width={product.images[0].width}
+                />
+              </a>
+            )}
+            <div class="ranking-item__identity">
+              <p class="ranking-item__brand">{product.brand}</p>
+              <a
+                class="ranking-item__model"
+                href={`/products/${encodeURIComponent(product.slug)}/`}
+              >
+                {product.model}
+              </a>
+            </div>
+          </div>
+          <dl class="ranking-item__facts">
+            {factDefinitions.map((definition, index) => (
+              <div
+                class:list={['ranking-item__fact', index === 0 && 'ranking-item__fact--primary']}
+              >
+                <dt>{definition.label}</dt>
+                <dd>
+                  <RankingFact definition={definition} fact={product.facts[definition.key]} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <a
+            aria-label={`Compare ${product.brand} ${product.model}`}
+            class="ranking-item__compare"
+            href={`/compare/?product=${encodeURIComponent(product.slug)}`}
+          >
+            Compare
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+)}

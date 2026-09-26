@@ -81,6 +81,20 @@ function createPublicQueryDatabase(databasePath: string) {
       PRIMARY KEY (product_slug, key),
       FOREIGN KEY (product_slug) REFERENCES products(slug)
     );
+    CREATE INDEX products_brand_availability_idx
+      ON products(brand, availability);
+    CREATE INDEX products_lookup_idx
+      ON products(slug, availability, brand, model);
+    CREATE INDEX products_availability_brand_idx
+      ON products(availability, brand, slug, model);
+    CREATE INDEX products_brand_lookup_idx
+      ON products(brand, availability, slug, model);
+    CREATE INDEX parameters_sort_value_product_idx
+      ON parameters(key, COALESCE(number_value, range_min), product_slug);
+    CREATE INDEX parameters_bounds_idx
+      ON parameters(key, COALESCE(range_max, number_value), COALESCE(range_min, number_value), product_slug);
+    CREATE INDEX parameters_product_key_values_idx
+      ON parameters(product_slug, key, number_value, range_min, range_max);
   `);
   const insertProduct = database.prepare(
     'INSERT INTO products (slug, brand, model, availability, document) VALUES (?, ?, ?, ?, ?)',

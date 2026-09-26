@@ -1,0 +1,51 @@
+---
+import type { CategoryDefinition } from '@wiki-forge/catalog';
+
+interface Props {
+  category: CategoryDefinition;
+}
+
+const { category } = Astro.props;
+const entries = category.parameters
+  .filter((parameter) => parameter.description.trim().length > 0)
+  .slice()
+  .sort((left, right) => left.label.localeCompare(right.label, 'en'));
+const groups = new Map<string, typeof entries>();
+for (const entry of entries) {
+  const initial = entry.label.trim().charAt(0).toLocaleUpperCase('en');
+  if (!/^[A-Z]$/.test(initial)) continue;
+  const group = groups.get(initial) ?? [];
+  group.push(entry);
+  groups.set(initial, group);
+}
+const letters = [...groups.keys()].sort();
+const letterId = (letter: string): string => `letter-${letter.toLowerCase()}`;
+---
+
+<section aria-labelledby="glossary-title" class="content-page" data-glossary>
+  <header class="content-page__header">
+    <h1 id="glossary-title">Glossary</h1>
+  </header>
+  <nav aria-label="Glossary letters" class="glossary-letters">
+    {letters.map((letter) => (
+      <a href={`#${letterId(letter)}`}>{letter}</a>
+    ))}
+  </nav>
+  <div class="glossary-index">
+    {letters.map((letter) => (
+      <section aria-labelledby={letterId(letter)} class="glossary-index__group">
+        <h2 id={letterId(letter)}>{letter}</h2>
+        <ul class="content-index-list">
+          {groups.get(letter)?.map((parameter) => (
+            <li class="content-index-list__row glossary-index__row">
+              <a class="content-index-list__primary" href={`/glossary/${parameter.key}/`}>
+                {parameter.label}
+              </a>
+              <p class="glossary-index__description">{parameter.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</section>

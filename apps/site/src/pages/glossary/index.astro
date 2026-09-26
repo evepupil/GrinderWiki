@@ -1,0 +1,12 @@
+---
+import GlossaryDirectory from '../../features/content/GlossaryDirectory.astro';
+import { getPreparedSite } from '../../lib/prepared';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/content-index.css';
+
+const { manifest } = getPreparedSite();
+---
+
+<SiteLayout site={manifest.site} title={`Glossary | ${manifest.site.name}`}>
+  <GlossaryDirectory category={manifest.category} />
+</SiteLayout>

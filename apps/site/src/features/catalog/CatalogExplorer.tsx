@@ -3,6 +3,8 @@ import { CatalogFilters } from './CatalogFilters';
 import { CatalogPagination } from './CatalogPagination';
 import { CatalogResults } from './CatalogResults';
 import { CatalogToolbar } from './CatalogToolbar';
+import { ComparisonTray } from './ComparisonTray';
+import { capitalizeNoun, productNouns } from './product-nouns';
 import { useCatalogState } from './use-catalog-state';
 
 export interface CatalogExplorerProps {
@@ -11,6 +13,9 @@ export interface CatalogExplorerProps {
   readonly category: CategoryDefinition;
   readonly brands: readonly string[];
   readonly databaseUrl: string;
+  readonly fixedBrand?: string;
+  readonly heading?: string;
+  readonly headingLevel?: 'h1' | 'h2';
 }
 
 export function CatalogExplorer({
@@ -19,58 +24,115 @@ export function CatalogExplorer({
   category,
   brands,
   databaseUrl,
+  fixedBrand,
+  heading,
+  headingLevel = 'h1',
 }: CatalogExplorerProps) {
-  const state = useCatalogState({ initialPage, initialQuery, category, databaseUrl });
+  const nouns = productNouns(category);
+  const displayHeading = heading ?? capitalizeNoun(nouns.plural);
+  const explorerBrands = fixedBrand === undefined ? brands : [fixedBrand];
+  const state = useCatalogState({
+    initialPage,
+    initialQuery,
+    category,
+    databaseUrl,
+    brands: explorerBrands,
+    ...(fixedBrand === undefined ? {} : { fixedBrand }),
+  });
+  const Heading = headingLevel;
 
   return (
-    <section className="catalog-page" data-catalog data-view-mode={state.view}>
-      <h1 className="catalog-page__heading">
-        <span>Coffee grinders</span>
-        {!state.restoring && (
-          <span className="catalog-page__count" data-result-count aria-live="polite">
-            {state.page.total} {state.page.total === 1 ? 'grinder' : 'grinders'}
-          </span>
+    <>
+      <section
+        className={`catalog-page${state.comparedSlugs.length > 0 ? ' catalog-page--has-comparison' : ''}`}
+        data-catalog
+        data-view-mode={state.view}
+      >
+        <Heading className="catalog-page__heading">
+          <span>{displayHeading}</span>
+          {!state.restoring && (
+            <span className="catalog-page__count" data-result-count aria-live="polite">
+              {state.page.total} {state.page.total === 1 ? nouns.singular : nouns.plural}
+            </span>
+          )}
+        </Heading>
+        {category.scenarios && category.scenarios.length > 0 && (
+          <nav
+            aria-label={`${capitalizeNoun(nouns.plural)} scenarios`}
+            className="catalog-scenarios"
+          >
+            {category.scenarios.map((scenario) => (
+              <button
+                className="catalog-scenarios__button"
+                key={scenario.id}
+                onClick={() => {
+                  state.setScenario(scenario);
+                }}
+                type="button"
+              >
+                {scenario.label}
+              </button>
+            ))}
+          </nav>
         )}
-      </h1>
-      <div className="catalog-explorer__layout">
-        <CatalogFilters
-          brands={brands}
-          selectedBrands={state.query.brands}
-          includeDiscontinued={state.query.includeDiscontinued}
-          onBrandsChange={state.setBrands}
-          onIncludeDiscontinuedChange={state.setIncludeDiscontinued}
-          onClearFilters={state.clearFilters}
-        />
-        <div className="catalog-explorer__main">
-          <CatalogToolbar
+        <div className="catalog-explorer__layout">
+          <CatalogFilters
+            brands={brands}
             category={category}
-            brands={state.query.brands}
+            facets={state.page.facets}
+            flags={state.query.flags}
             includeDiscontinued={state.query.includeDiscontinued}
-            sortKey={state.query.sortKey}
-            direction={state.query.direction}
-            pageSize={state.query.pageSize}
-            busy={state.busy}
-            error={state.error}
-            view={state.view}
             onBrandsChange={state.setBrands}
+            onClearFilters={state.clearFilters}
+            onFlagChange={state.setFlag}
             onIncludeDiscontinuedChange={state.setIncludeDiscontinued}
-            onSortChange={state.setSort}
-            onPageSizeChange={state.setPageSize}
-            onViewChange={state.setView}
-            onClearFilters={state.clearFilters}
-            onRetry={state.retry}
+            onRangeChange={state.setRange}
+            onSelectionChange={state.setSelection}
+            ranges={state.query.ranges}
+            selections={state.query.selections}
+            selectedBrands={state.query.brands}
           />
-          <CatalogResults
-            products={state.restoring ? [] : state.page.products}
-            category={category}
-            busy={state.busy}
-            view={state.view}
-            hasError={state.error}
-            onClearFilters={state.clearFilters}
-          />
-          {!state.restoring && <CatalogPagination page={state.page} onPageChange={state.setPage} />}
+          <div className="catalog-explorer__main">
+            <CatalogToolbar
+              busy={state.busy}
+              category={category}
+              columns={state.columns}
+              error={state.error}
+              onClearFilters={state.clearFilters}
+              onColumnsChange={state.setColumns}
+              onPageSizeChange={state.setPageSize}
+              onRemoveFilter={state.removeFilter}
+              onRetry={state.retry}
+              onSearchChange={state.setSearch}
+              onSortChange={state.setSort}
+              onViewChange={state.setView}
+              query={state.query}
+              view={state.view}
+            />
+            <CatalogResults
+              busy={state.busy}
+              category={category}
+              columns={state.columns}
+              comparedSlugs={state.comparedSlugs}
+              hasError={state.error}
+              onClearFilters={state.clearFilters}
+              onComparedChange={state.setCompared}
+              products={state.restoring ? [] : state.page.products}
+              suggestions={state.page.suggestions}
+              view={state.view}
+            />
+            {!state.restoring && (
+              <CatalogPagination page={state.page} onPageChange={state.setPage} />
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <ComparisonTray
+        onRemove={state.removeCompared}
+        products={state.comparedProducts}
+        productNamePlural={nouns.plural}
+        selectedSlugs={state.comparedSlugs}
+      />
+    </>
   );
 }

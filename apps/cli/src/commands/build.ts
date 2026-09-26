@@ -1,6 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { prepareSite } from '@wiki-forge/build';
+import { openPreparedSite } from '@wiki-forge/build/reader';
+import { generateSiteFiles } from '@wiki-forge/build/seo';
+import { generateProductShareImages } from '@wiki-forge/build/share';
 import type { CategoryDefinition, SiteConfig, StoredProduct } from '@wiki-forge/catalog';
 import { openCatalog } from '@wiki-forge/storage';
 import { runAstroSiteBuild } from '../pnpm.js';
@@ -73,6 +76,19 @@ export async function buildPreparedSite(options: PreparedBuildOptions): Promise<
     );
   }
 
+  const prepared = openPreparedSite(options.preparedDirectory);
+  try {
+    const publicOptions = {
+      site: options.site,
+      category: options.category,
+      products: prepared.listProducts(),
+      outputDirectory: options.outputDirectory,
+    };
+    await generateProductShareImages(publicOptions);
+    await generateSiteFiles(publicOptions);
+  } finally {
+    prepared.close();
+  }
   const htmlFiles = verifyStaticLinks(options.outputDirectory);
 
   return {

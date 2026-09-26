@@ -1,0 +1,12 @@
+{
+  "name": "@wiki-forge/share-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.{ts,d.ts}\" \"tests/**/*.ts\" *.json *.jsonc *.md",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern \"src/**/*.{ts,d.ts}\" \"tests/**/*.ts\" *.json *.jsonc *.md",
+    "lint": "eslint src",
+    "test": "vitest run ../../tests/m4/share.test.ts"
+  }
+}

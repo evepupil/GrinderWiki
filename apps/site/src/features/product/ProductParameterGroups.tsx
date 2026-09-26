@@ -4,6 +4,7 @@ import type { CategoryDefinition, PublicProduct } from '@wiki-forge/catalog';
 
 import { FactValue } from '../../components/catalog/FactValue';
 import { ParameterHelp } from '../../components/catalog/ParameterHelp';
+import { ParameterMiniScale } from '../../components/catalog/ParameterMiniScale';
 
 interface ProductParameterGroupsProps {
   product: PublicProduct;
@@ -77,15 +78,24 @@ export default function ProductParameterGroups({
                         key={definition.key}
                       >
                         <dt className="product-specifications__parameter-label">
-                          <span>{definition.label}</span>
+                          <a href={`/glossary/${encodeURIComponent(definition.key)}/`}>
+                            {definition.label}
+                          </a>
                           <ParameterHelp definition={definition} />
                         </dt>
                         <dd className="product-specifications__parameter-value">
-                          <FactValue
-                            definition={definition}
-                            fact={product.facts[definition.key]}
-                            {...(sourceNumber === undefined ? {} : { sourceNumber })}
-                          />
+                          <div className="catalog-fact-with-scale">
+                            <FactValue
+                              definition={definition}
+                              fact={product.facts[definition.key]}
+                              {...(sourceNumber === undefined ? {} : { sourceNumber })}
+                            />
+                            <ParameterMiniScale
+                              definition={definition}
+                              position={product.enrichment?.positions[definition.key]}
+                              size="detail"
+                            />
+                          </div>
                         </dd>
                       </div>
                     );

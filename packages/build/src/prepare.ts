@@ -17,6 +17,7 @@ import Database from 'better-sqlite3';
 import { parseCategory, parseSite } from '@wiki-forge/catalog';
 import type {
   CategoryDefinition,
+  DerivedCatalog,
   PreparedSiteManifest,
   PublicProduct,
   SiteConfig,
@@ -26,6 +27,9 @@ import { generateImages } from './images.js';
 import { projectParameterValue, projectProduct } from './projection.js';
 import { checkPublishableProducts } from './publish-check.js';
 import { openPreparedSite } from './reader.js';
+import { createSearchIndexTables, insertSearchIndexes } from './search-index.js';
+import { enrichProducts, writeContentTables } from './content/index.js';
+import { publicDatabaseUrl } from './database-url.js';
 
 interface PreparedProduct {
   readonly source: StoredProduct;
@@ -79,16 +83,29 @@ export async function prepareSite(options: {
     for (const product of checked.products) {
       const images = await generateImages(product.images, mediaDirectory, emittedDigests);
       const document = projectProduct(product, images);
-      await writeFile(
-        path.join(productsDirectory, `${product.slug}.json`),
-        `${JSON.stringify(document, null, 2)}\n`,
-        { flag: 'wx' },
-      );
       preparedProducts.push({ source: product, document });
     }
 
+    const enriched = enrichProducts(
+      preparedProducts.map(({ document }) => document),
+      category,
+    );
+    const enrichedBySlug = new Map(enriched.products.map((product) => [product.slug, product]));
+    const completeProducts = preparedProducts.map(({ source }) => {
+      const document = enrichedBySlug.get(source.slug);
+      if (!document) throw new Error(`Missing generated content for ${source.slug}`);
+      return { source, document };
+    });
+    for (const { document } of completeProducts) {
+      await writeFile(
+        path.join(productsDirectory, `${document.slug}.json`),
+        `${JSON.stringify(document, null, 2)}\n`,
+        { flag: 'wx' },
+      );
+    }
+
     const temporaryDatabasePath = path.join(dataDirectory, 'catalog-building.sqlite');
-    buildDatabase(temporaryDatabasePath, preparedProducts);
+    buildDatabase(temporaryDatabasePath, completeProducts, category, enriched.content);
     const databaseDigest = await hashFile(temporaryDatabasePath);
     const databaseFilename = `catalog-${databaseDigest}.sqlite`;
     await rename(temporaryDatabasePath, path.join(dataDirectory, databaseFilename));
@@ -100,7 +117,7 @@ export async function prepareSite(options: {
       schemaVersion: 1,
       site,
       category,
-      databaseUrl: `/data/${databaseFilename}`,
+      databaseUrl: publicDatabaseUrl(site, databaseFilename),
       productCount: preparedProducts.length,
       brands,
       generatedAt: new Date().toISOString(),
@@ -121,7 +138,12 @@ export async function prepareSite(options: {
   }
 }
 
-function buildDatabase(databasePath: string, products: readonly PreparedProduct[]): void {
+function buildDatabase(
+  databasePath: string,
+  products: readonly PreparedProduct[],
+  category: CategoryDefinition,
+  content: DerivedCatalog,
+): void {
   const database = new Database(databasePath);
   try {
     database.pragma('page_size = 4096');
@@ -154,10 +176,21 @@ function buildDatabase(databasePath: string, products: readonly PreparedProduct[
       );
       CREATE INDEX products_brand_availability_idx
         ON products(brand, availability);
+      CREATE INDEX products_lookup_idx
+        ON products(slug, availability, brand, model);
+      CREATE INDEX products_availability_brand_idx
+        ON products(availability, brand, slug, model);
+      CREATE INDEX products_brand_lookup_idx
+        ON products(brand, availability, slug, model);
       CREATE UNIQUE INDEX products_slug_unique_idx ON products(slug);
       CREATE INDEX parameters_sort_value_product_idx
         ON parameters(key, COALESCE(number_value, range_min), product_slug);
+      CREATE INDEX parameters_bounds_idx
+        ON parameters(key, COALESCE(range_max, number_value), COALESCE(range_min, number_value), product_slug);
+      CREATE INDEX parameters_product_key_values_idx
+        ON parameters(product_slug, key, number_value, range_min, range_max);
     `);
+    createSearchIndexTables(database);
 
     const insertProduct = database.prepare(`
       INSERT INTO products (slug, brand, model, availability, document)
@@ -198,6 +231,8 @@ function buildDatabase(databasePath: string, products: readonly PreparedProduct[
       }
     });
     insertAll();
+    insertSearchIndexes(database, products, category);
+    writeContentTables(database, content);
   } finally {
     if (database.open) {
       database.close();

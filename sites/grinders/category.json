@@ -2,6 +2,8 @@
   "id": "grinders",
   "schemaVersion": 1,
   "name": "Coffee Grinders",
+  "productName": "grinder",
+  "productNamePlural": "grinders",
   "groups": [
     { "key": "basic-information", "label": "Basic information" },
     { "key": "burrs", "label": "Burrs" },
@@ -108,7 +110,8 @@
       "type": "number",
       "unit": "g",
       "options": [],
-      "sortable": true
+      "sortable": true,
+      "preferredDirection": "lower"
     },
     {
       "key": "length",
@@ -233,5 +236,29 @@
   ],
   "listFields": ["burr_diameter", "weight", "capacity", "adjustment"],
   "requiredFields": ["grinder_type"],
-  "minimumFacts": 5
+  "minimumFacts": 5,
+  "scenarios": [
+    {
+      "id": "pour-over",
+      "label": "Pour-over",
+      "query": {
+        "selections": { "brew_methods": ["filter"] }
+      }
+    },
+    {
+      "id": "espresso",
+      "label": "Espresso",
+      "query": {
+        "selections": { "brew_methods": ["espresso"] }
+      }
+    },
+    {
+      "id": "portable-manual",
+      "label": "Portable manual",
+      "query": {
+        "selections": { "grinder_type": ["manual"] },
+        "ranges": { "weight": { "max": 800 } }
+      }
+    }
+  ]
 }

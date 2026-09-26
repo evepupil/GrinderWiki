@@ -1,0 +1,46 @@
+---
+import { defaultQuery, normalizeQuery } from '@wiki-forge/catalog';
+import type { BrandSummary, PreparedSiteManifest } from '@wiki-forge/catalog';
+import { CatalogExplorer } from '../../features/catalog/CatalogExplorer';
+import BrandHeader from '../../features/content/BrandHeader.astro';
+import { getPreparedSite, getSiteContent } from '../../lib/prepared';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/catalog.css';
+import '../../styles/content-index.css';
+
+export function getStaticPaths() {
+  return getSiteContent().brands.map((brand) => ({
+    params: { id: brand.id },
+    props: { brand, manifest: getPreparedSite().manifest },
+  }));
+}
+
+interface Props {
+  brand: BrandSummary;
+  manifest: PreparedSiteManifest;
+}
+
+const { brand, manifest } = Astro.props;
+const initialQuery = normalizeQuery({ ...defaultQuery(), brands: [brand.name] }, manifest.category);
+const initialPage = getPreparedSite().query(initialQuery);
+---
+
+<SiteLayout
+  site={manifest.site}
+  title={`${brand.name} ${manifest.category.productNamePlural ?? 'products'} | ${manifest.site.name}`}
+>
+  <div class="content-page brand-detail">
+    <BrandHeader brand={brand} />
+    <CatalogExplorer
+      client:load
+      initialPage={initialPage}
+      initialQuery={initialQuery}
+      category={manifest.category}
+      brands={manifest.brands}
+      databaseUrl={manifest.databaseUrl}
+      fixedBrand={brand.name}
+      heading={`${brand.name} ${manifest.category.productNamePlural ?? 'products'}`}
+      headingLevel="h2"
+    />
+  </div>
+</SiteLayout>

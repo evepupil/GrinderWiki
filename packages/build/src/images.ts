@@ -37,10 +37,16 @@ export async function generateImages(
         .resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 82 })
         .toBuffer();
+      const shareImage = await sharp(bytes)
+        .rotate()
+        .resize({ width: 480, height: 320, fit: 'inside', withoutEnlargement: true })
+        .png()
+        .toBuffer();
 
       await Promise.all([
         writeFile(path.join(mediaDirectory, thumbnailName), thumbnail, { flag: 'wx' }),
         writeFile(path.join(mediaDirectory, detailName), detail, { flag: 'wx' }),
+        writeFile(path.join(mediaDirectory, `${digest}-share.png`), shareImage, { flag: 'wx' }),
       ]);
       emittedDigests.add(digest);
     }

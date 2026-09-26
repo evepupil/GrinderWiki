@@ -34,17 +34,27 @@ export interface ParameterDefinition {
   readonly unit: Unit;
   readonly options: readonly string[];
   readonly sortable: boolean;
+  readonly preferredDirection?: 'lower' | 'higher';
+}
+
+export interface CatalogScenario {
+  readonly id: string;
+  readonly label: string;
+  readonly query: Partial<CatalogQuery>;
 }
 
 export interface CategoryDefinition {
   readonly id: string;
   readonly schemaVersion: 1;
   readonly name: string;
+  readonly productName?: string;
+  readonly productNamePlural?: string;
   readonly groups: readonly { readonly key: string; readonly label: string }[];
   readonly parameters: readonly ParameterDefinition[];
   readonly listFields: readonly string[];
   readonly requiredFields: readonly string[];
   readonly minimumFacts: number;
+  readonly scenarios?: readonly CatalogScenario[];
 }
 
 export interface SiteConfig {
@@ -55,6 +65,18 @@ export interface SiteConfig {
   readonly contactEmail: string | null;
   readonly accentColor: string;
   readonly adsEnabled: boolean;
+  readonly logoUrl?: string | null;
+  readonly databaseBaseUrl?: string | null;
+  readonly deployment?: {
+    readonly workerName: string;
+    readonly bucket: string;
+    readonly objectPrefix: string;
+  };
+  readonly advertising?: {
+    readonly publisherId: string;
+    readonly slotId: string;
+    readonly adsTxt: readonly string[];
+  };
 }
 
 export interface ImageInput {
@@ -75,6 +97,8 @@ export interface ProductInput {
   readonly facts: Readonly<Record<string, ProductFact>>;
   readonly unresolvedFacts: readonly UnresolvedFact[];
   readonly images: readonly ImageInput[];
+  readonly brandInfo?: BrandInfo | null;
+  readonly relations?: ProductRelations | null;
 }
 
 export interface StoredImage {
@@ -102,6 +126,7 @@ export interface PublicImage {
 
 export interface PublicProduct extends Omit<ProductInput, 'images' | 'unresolvedFacts'> {
   readonly images: readonly PublicImage[];
+  readonly enrichment?: ProductEnrichment;
 }
 
 export interface CatalogQuery {
@@ -111,6 +136,43 @@ export interface CatalogQuery {
   readonly direction: 'asc' | 'desc';
   readonly page: number;
   readonly pageSize: number;
+  readonly search?: string;
+  readonly ranges?: Readonly<Record<string, { readonly min?: number; readonly max?: number }>>;
+  readonly selections?: Readonly<Record<string, readonly string[]>>;
+  readonly flags?: Readonly<Record<string, boolean>>;
+}
+
+export type FacetCounts = Readonly<Record<string, Readonly<Record<string, number>>>>;
+
+export interface SearchSuggestion {
+  readonly slug: string;
+  readonly brand: string;
+  readonly model: string;
+  readonly imageUrl: string | null;
+  readonly match: 'exact' | 'prefix' | 'near';
+}
+
+export interface FacetPlan extends SqlPlan {
+  readonly key: string;
+}
+
+export interface ComparisonRow {
+  readonly definition: ParameterDefinition;
+  readonly facts: readonly (ProductFact | undefined)[];
+  readonly equal: boolean;
+  readonly preferredSlugs: readonly string[];
+}
+
+export interface ComparisonSummary {
+  readonly parameterKey: string;
+  readonly firstSlug: string;
+  readonly secondSlug: string;
+  readonly difference: number;
+}
+
+export interface ComparisonResult {
+  readonly rows: readonly ComparisonRow[];
+  readonly summaries: readonly ComparisonSummary[];
 }
 
 export interface SqlPlan {
@@ -129,6 +191,8 @@ export interface CatalogPage {
   readonly total: number;
   readonly page: number;
   readonly pageSize: number;
+  readonly facets?: FacetCounts;
+  readonly suggestions?: readonly SearchSuggestion[];
 }
 
 export interface FormattedFact {
@@ -146,3 +210,4 @@ export interface PreparedSiteManifest {
   readonly generatedAt: string;
   readonly rejected: readonly { readonly slug: string; readonly reasons: readonly string[] }[];
 }
+import type { BrandInfo, ProductEnrichment, ProductRelations } from './content-types.js';
