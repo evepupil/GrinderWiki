@@ -53,7 +53,7 @@ export async function runStaticProbes(
           await page.goto(baseUrl, { waitUntil: 'networkidle' });
           assert.match(
             (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
-            /^Coffee grinders(?:\s|$)/,
+            /^Grinders(?:\s|$)/,
           );
           await assertCatalogMatches(page, data, expectedQuery(DEFAULT_QUERY, data));
         },

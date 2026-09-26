@@ -71,13 +71,15 @@ describe('read-only test file server', () => {
     expect(response.headers.get('content-length')).toBe(String(length));
     expect(response.headers.get('accept-ranges')).toBe('bytes');
 
-    expect(fileServer.getTransfers().at(-1)).toMatchObject({
-      method: 'GET',
-      range,
-      status: 206,
-      bytesSent: length,
-      contentRange: `bytes ${String(start)}-${String(end)}/${String(contents.byteLength)}`,
-    });
+    await expect
+      .poll(() => fileServer.getTransfers().at(-1))
+      .toMatchObject({
+        method: 'GET',
+        range,
+        status: 206,
+        bytesSent: length,
+        contentRange: `bytes ${String(start)}-${String(end)}/${String(contents.byteLength)}`,
+      });
   });
 
   it.each(['bytes=64-', 'bytes=12-8', 'bytes=0-2,4-6'])(
