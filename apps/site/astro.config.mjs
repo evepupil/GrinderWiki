@@ -30,6 +30,7 @@ export default defineConfig({
   ...(preparedRoot ? { publicDir: `${resolveDirectory(preparedRoot)}/public` } : {}),
   ...(siteOutput ? { outDir: resolveDirectory(siteOutput) } : {}),
   vite: {
+    optimizeDeps: { exclude: ['sqlite-wasm-http'] },
     plugins: [tailwindcss(), sqliteWasmAssetPlugin('_astro')],
     ssr: {
       external: [

@@ -23,6 +23,16 @@ pnpm wiki build --site grinders
 
 构建输出位于 `artifacts/grinders/site/`。缺少真实主库时，不会自动用合成产品替代。`pnpm check` 使用独立测试资料构建，不修改真实站点。
 
+开发预览使用已经准备好的真实资料：
+
+```powershell
+$env:SITE_PREPARED_ROOT = (Resolve-Path artifacts/grinders/prepared).Path
+$env:NODE_OPTIONS = (($env:NODE_OPTIONS + ' --import tsx').Trim())
+pnpm --filter @wiki-forge/site dev --host 127.0.0.1 --port 4321
+```
+
+重建同一站点前先停止开发进程，释放其打开的只读数据库；构建成功后重新启动预览。
+
 创建独立站点：
 
 ```powershell
