@@ -33,7 +33,7 @@
   gap: 12px;
   min-width: 0;
   padding: 12px 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 0;
 }
 
 .content-index-list__primary {
@@ -110,7 +110,7 @@
   gap: 4px 14px;
   margin: 0 0 28px;
   padding: 0 0 14px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 0;
 }
 
 .glossary-index__group {
@@ -208,7 +208,7 @@
 .glossary-distribution {
   margin-top: 32px;
   padding-top: 20px;
-  border-top: 1px solid var(--color-border);
+  border-top: 0;
 }
 
 .glossary-distribution h2 {
@@ -331,7 +331,7 @@
 
   .glossary-detail__index {
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 0;
   }
 
   .glossary-detail__index nav {

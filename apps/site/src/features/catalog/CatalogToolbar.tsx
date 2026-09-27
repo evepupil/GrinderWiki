@@ -85,6 +85,7 @@ export function CatalogToolbar({
     Object.keys(query.ranges ?? {}).length > 0 ||
     Object.keys(query.selections ?? {}).length > 0 ||
     Object.keys(query.flags ?? {}).length > 0;
+  const hasSummaryContent = hasSelectedFilters || busy || error;
   const handleSortChange = (value: string) => {
     const [nextSortKey, nextDirection] = value.split('|');
     if (nextSortKey && (nextDirection === 'asc' || nextDirection === 'desc'))
@@ -108,59 +109,64 @@ export function CatalogToolbar({
 
   return (
     <section aria-label="Catalog controls" className="catalog-toolbar">
-      <div className="catalog-toolbar__summary-row">
-        <div className="catalog-toolbar__conditions" data-selected-filters>
-          {query.brands.map((brand) => condition(`Brand: ${brand}`, 'brand', brand))}
-          {query.includeDiscontinued && condition('Include discontinued', 'archived')}
-          {query.search && condition(`Search: ${query.search}`, 'search')}
-          {Object.entries(query.ranges ?? {}).flatMap(([key, range]) => {
-            const definition = category.parameters.find((parameter) => parameter.key === key);
-            if (!definition) return [];
-            const parts = [
-              range.min === undefined ? '' : `Min ${rangeText(range.min, definition)}`,
-              range.max === undefined ? '' : `Max ${rangeText(range.max, definition)}`,
-            ]
-              .filter(Boolean)
-              .join(' – ');
-            return [condition(`${definition.label}: ${parts}`, `range:${key}`)];
-          })}
-          {Object.entries(query.selections ?? {}).flatMap(([key, values]) => {
-            const definition = category.parameters.find((parameter) => parameter.key === key);
-            return values.map((value) =>
-              condition(`${definition?.label ?? key}: ${value}`, `selection:${key}`, value),
-            );
-          })}
-          {Object.entries(query.flags ?? {}).map(([key, value]) => {
-            const definition = category.parameters.find((parameter) => parameter.key === key);
-            return condition(`${definition?.label ?? key}: ${value ? 'Yes' : 'No'}`, `flag:${key}`);
-          })}
-          {hasSelectedFilters && (
-            <Button
-              className="catalog-toolbar__clear"
-              onClick={onClearFilters}
-              size="compact"
-              variant="ghost"
-            >
-              Clear filters
-            </Button>
-          )}
-        </div>
-        <div className="catalog-toolbar__status">
-          {busy && <span role="status">Updating results</span>}
-          {error && (
-            <div className="catalog-toolbar__error" data-query-error role="alert">
-              <span>Couldn't update the results.</span>
-              <Button onClick={onRetry} size="compact" variant="secondary">
-                Retry
+      {hasSummaryContent && (
+        <div className="catalog-toolbar__summary-row">
+          <div className="catalog-toolbar__conditions" data-selected-filters>
+            {query.brands.map((brand) => condition(`Brand: ${brand}`, 'brand', brand))}
+            {query.includeDiscontinued && condition('Include discontinued', 'archived')}
+            {query.search && condition(`Search: ${query.search}`, 'search')}
+            {Object.entries(query.ranges ?? {}).flatMap(([key, range]) => {
+              const definition = category.parameters.find((parameter) => parameter.key === key);
+              if (!definition) return [];
+              const parts = [
+                range.min === undefined ? '' : `Min ${rangeText(range.min, definition)}`,
+                range.max === undefined ? '' : `Max ${rangeText(range.max, definition)}`,
+              ]
+                .filter(Boolean)
+                .join(' – ');
+              return [condition(`${definition.label}: ${parts}`, `range:${key}`)];
+            })}
+            {Object.entries(query.selections ?? {}).flatMap(([key, values]) => {
+              const definition = category.parameters.find((parameter) => parameter.key === key);
+              return values.map((value) =>
+                condition(`${definition?.label ?? key}: ${value}`, `selection:${key}`, value),
+              );
+            })}
+            {Object.entries(query.flags ?? {}).map(([key, value]) => {
+              const definition = category.parameters.find((parameter) => parameter.key === key);
+              return condition(
+                `${definition?.label ?? key}: ${value ? 'Yes' : 'No'}`,
+                `flag:${key}`,
+              );
+            })}
+            {hasSelectedFilters && (
+              <Button
+                className="catalog-toolbar__clear"
+                onClick={onClearFilters}
+                size="compact"
+                variant="ghost"
+              >
+                Clear filters
               </Button>
-            </div>
-          )}
+            )}
+          </div>
+          <div className="catalog-toolbar__status">
+            {busy && <span role="status">Updating results</span>}
+            {error && (
+              <div className="catalog-toolbar__error" data-query-error role="alert">
+                <span>Couldn't update the results.</span>
+                <Button onClick={onRetry} size="compact" variant="secondary">
+                  Retry
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="catalog-toolbar__controls">
         <label className="catalog-toolbar__field catalog-toolbar__search-field">
-          <span>Filter results</span>
+          <span className="visually-hidden">Filter results</span>
           <Input
             aria-label="Filter results"
             data-filter-key="search"
@@ -172,7 +178,7 @@ export function CatalogToolbar({
           />
         </label>
         <label className="catalog-toolbar__field">
-          <span>Sort by</span>
+          <span className="visually-hidden">Sort by</span>
           <Select
             aria-describedby="catalog-sort-range-note"
             aria-label="Sort by"
@@ -199,7 +205,7 @@ export function CatalogToolbar({
           </span>
         </label>
         <label className="catalog-toolbar__field catalog-toolbar__page-size">
-          <span>Results per page</span>
+          <span className="visually-hidden">Results per page</span>
           <Select
             aria-label="Results per page"
             className="catalog-toolbar__select"

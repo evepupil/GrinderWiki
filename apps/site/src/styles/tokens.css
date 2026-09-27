@@ -54,7 +54,7 @@
   --text-badge--line-height: 16px;
 
   /* 圆角与动效 */
-  --radius-control: 4px;
+  --radius-control: 6px;
   --radius-overlay: 8px;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
@@ -86,7 +86,16 @@
   --tap-target-touch: 44px;
 
   /* 布局 */
-  --container-max: 1424px;
+  --container-max: 1320px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --surface-radius: 10px;
+  --catalog-panel-width: 200px;
+  --header-search-width: 280px;
+  --catalog-select-width: 148px;
   --page-gutter: 16px;
   --topbar-height: 56px;
   --sidebar-width: 224px;
@@ -105,8 +114,8 @@
   --compare-bar-height-touch: 64px;
 
   /* 图片区域 */
-  --thumb-width: 64px;
-  --thumb-height: 72px;
+  --thumb-width: 72px;
+  --thumb-height: 80px;
   --detail-image-max: 320px;
   --gallery-max: 320px;
   --gallery-modal-max: 640px;
@@ -213,7 +222,7 @@
 /* 1280 及以上：页边距 48，侧栏 224 / 间隔 32 */
 @media (width >= 1280px) {
   :root {
-    --page-gutter: 48px;
+    --page-gutter: 40px;
     --sidebar-width: 224px;
     --sidebar-gap: 32px;
   }

@@ -1,11 +1,27 @@
 .site-header__inner {
-  grid-template-columns: max-content minmax(0, 320px) minmax(0, 1fr);
+  display: grid;
+  align-items: center;
+  min-height: var(--topbar-height);
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, var(--header-search-width));
+  grid-template-areas: 'brand navigation search';
+  gap: var(--space-8);
+}
+
+.site-header__search {
+  grid-area: search;
+  min-width: 0;
 }
 
 .site-header__brand {
+  grid-area: brand;
   display: inline-flex;
   min-width: 0;
   align-items: center;
+  font-size: var(--text-product);
+  font-weight: 600;
+  line-height: var(--text-product--line-height);
+  color: var(--color-fg);
+  text-decoration: none;
 }
 
 .site-header__logo {
@@ -16,12 +32,13 @@
 }
 
 .site-header__nav {
+  grid-area: navigation;
   display: flex;
   min-width: 0;
   align-items: center;
   justify-self: stretch;
   width: 100%;
-  gap: var(--table-cell-px);
+  gap: var(--space-6);
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
@@ -31,6 +48,16 @@
 .site-header__nav a {
   flex: 0 0 auto;
   padding-block: var(--fact-gap);
+  color: var(--color-fg-muted);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: var(--text-body--line-height);
+  text-decoration: none;
+}
+
+.site-header__nav a[aria-current='page'] {
+  color: var(--color-fg);
+  font-weight: 600;
 }
 
 .site-header__nav a:hover {
@@ -80,21 +107,20 @@
   gap: var(--table-cell-px);
 }
 
-@media (width < 640px) {
+@media (width < 1024px) {
   .site-header__inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--fact-gap);
-    padding-block: var(--fact-gap);
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: 'brand navigation' 'search search';
+    gap: var(--space-2) var(--space-6);
+    padding-block: var(--space-4);
   }
 
-  .site-header__inner > .search-box {
-    grid-column: 1;
-    grid-row: 3;
+  .site-header__search {
+    grid-area: search;
   }
 
   .site-header__nav {
-    grid-column: 1;
-    grid-row: 2;
+    grid-area: navigation;
     justify-self: stretch;
     width: 100%;
     gap: var(--table-cell-py);

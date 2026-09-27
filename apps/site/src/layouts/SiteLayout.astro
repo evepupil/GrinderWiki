@@ -92,18 +92,42 @@ const languageLabel = 'English';
             site.name
           )}
         </a>
-        <SearchBox
-          client:load
-          databaseUrl={manifest.databaseUrl}
-          category={manifest.category}
-          brands={manifest.brands}
-        />
+        <div class="site-header__search">
+          <SearchBox
+            client:load
+            databaseUrl={manifest.databaseUrl}
+            category={manifest.category}
+            brands={manifest.brands}
+          />
+        </div>
         <nav aria-label="Catalog" class="site-header__nav">
-          <a href="/">All {manifest.category.productNamePlural ?? 'products'}</a>
-          <a href="/compare/">Compare</a>
-          <a href="/brands/">Brands</a>
-          <a href="/glossary/">Glossary</a>
-          <a href="/rankings/">Rankings</a>
+          <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
+            All {manifest.category.productNamePlural ?? 'products'}
+          </a>
+          <a
+            href="/compare/"
+            aria-current={Astro.url.pathname.startsWith('/compare') ? 'page' : undefined}
+          >
+            Compare
+          </a>
+          <a
+            href="/brands/"
+            aria-current={Astro.url.pathname.startsWith('/brands') ? 'page' : undefined}
+          >
+            Brands
+          </a>
+          <a
+            href="/glossary/"
+            aria-current={Astro.url.pathname.startsWith('/glossary') ? 'page' : undefined}
+          >
+            Glossary
+          </a>
+          <a
+            href="/rankings/"
+            aria-current={Astro.url.pathname.startsWith('/rankings') ? 'page' : undefined}
+          >
+            Rankings
+          </a>
         </nav>
       </div>
     </header>
@@ -117,7 +141,7 @@ const languageLabel = 'English';
 
     <AdSlot site={site} />
 
-    <footer class="mt-16 border-t border-border">
+    <footer class="mt-16">
       <div class="mx-auto flex w-full max-w-(--container-max) flex-wrap items-center justify-between gap-x-6 gap-y-2 px-(--page-gutter) py-6 text-small text-fg-muted">
         <p class="m-0">Product images belong to their respective manufacturers.</p>
         <div class="flex items-center gap-x-6">
