@@ -40,6 +40,58 @@ const SCENES = {
   "filtered-desktop": { context: desktop, path: "/?shape=flat&burr=50-70&sort=weight-asc" },
   "empty-desktop": { context: desktop, path: "/?c=manual&shape=flat" },
   "results-mobile": { context: mobile, path: "/?c=manual" },
+  "product-desktop": { context: desktop, path: "/grinders/niche-duo/" },
+  "product-desktop-full": { context: desktop, path: "/grinders/niche-duo/", fullPage: true },
+  "product-baratza": { context: desktop, path: "/grinders/baratza-forte-ap/" },
+  "product-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/grinders/baratza-forte-ap/" },
+  "product-mobile-full": { context: mobile, path: "/grinders/baratza-encore/", fullPage: true },
+  "product-manual-full": { context: desktop, path: "/grinders/1zpresso-j-ultra/", fullPage: true },
+  "product-source": {
+    context: desktop,
+    path: "/grinders/niche-duo/",
+    act: async (page) => {
+      await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
+      await page
+        .getByRole("button", { name: /^Source 1/ })
+        .first()
+        .click();
+      await page.waitForTimeout(400);
+    },
+  },
+  "compare-two": { context: desktop, path: "/compare/?items=niche-duo,niche-zero" },
+  "compare-two-full": { context: desktop, path: "/compare/?items=niche-duo,niche-zero", fullPage: true },
+  "compare-four-scrolled": {
+    context: desktop,
+    path: "/compare/?items=niche-duo,fellow-ode-brew-grinder-gen-2,baratza-forte-ap,baratza-vario-w-plus",
+    act: async (page) => {
+      await page.mouse.wheel(0, 900);
+      await page.waitForTimeout(500);
+    },
+  },
+  "compare-diff": {
+    context: desktop,
+    path: "/compare/?items=baratza-encore,baratza-encore-esp",
+    act: async (page) => {
+      await page.getByRole("switch").click();
+      await page.waitForTimeout(300);
+    },
+  },
+  "compare-one": { context: desktop, path: "/compare/?items=baratza-encore" },
+  "compare-empty": { context: desktop, path: "/compare/", fullPage: true },
+  "compare-mobile": {
+    context: mobile,
+    path: "/compare/?items=niche-duo,niche-zero,baratza-forte-ap",
+    fullPage: true,
+  },
+  "compare-picker": {
+    context: desktop,
+    path: "/compare/?items=niche-duo",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Add a grinder" }).first().click();
+      await page.getByRole("dialog").waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
   "filters-desktop": {
     context: desktop,
     path: "/",
@@ -106,6 +158,17 @@ try {
     await page.goto(`${ORIGIN}${scene.path}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     if (scene.act) await scene.act(page);
+    if (scene.fullPage === true) {
+      // 图片要滚动到才加载：截整页前先从头滚到底，再回到顶部。
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+          window.scrollTo(0, y);
+          await new Promise((resolve) => setTimeout(resolve, 60));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForLoadState("networkidle");
+    }
     await page.screenshot({ path: join(SHOT_DIR, `${name}.png`), fullPage: scene.fullPage === true });
     console.log(`${name}: ok${errors.length ? `, errors: ${errors.join(" | ")}` : ""}`);
     await context.close();

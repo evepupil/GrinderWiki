@@ -2,13 +2,13 @@ import { numericSpan } from "./specs";
 import type { Product } from "./types";
 
 // 同类之最标签（功能 10.2）：某项参数在当前展示的产品里独占第一才标，并列不标。
-interface Rule {
+export interface SuperlativeRule {
   key: string;
   direction: "max" | "min";
   label: string;
 }
 
-const RULES: readonly Rule[] = [
+export const SUPERLATIVE_RULES: readonly SuperlativeRule[] = [
   { key: "burr_diameter", direction: "max", label: "Largest burrs" },
   { key: "weight", direction: "min", label: "Lightest" },
   { key: "capacity", direction: "max", label: "Biggest hopper" },
@@ -18,7 +18,7 @@ const RULES: readonly Rule[] = [
 /** 返回「产品标识 → 标签」；一款最多一个标签，按规则顺序先到先得。 */
 export function computeSuperlatives(products: readonly Product[]): Map<string, string> {
   const badges = new Map<string, string>();
-  for (const rule of RULES) {
+  for (const rule of SUPERLATIVE_RULES) {
     const scored = products.flatMap((product) => {
       const span = numericSpan(product, rule.key);
       if (span === undefined) return [];

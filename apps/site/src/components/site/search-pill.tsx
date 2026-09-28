@@ -96,6 +96,11 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
   }, []);
 
   function applyParam(key: string, value: string | null) {
+    // 不在首页时，带着这个条件回到产品列表。
+    if (window.location.pathname !== "/") {
+      window.location.assign(value === null ? "/" : `/?${key}=${encodeURIComponent(value)}`);
+      return;
+    }
     updateUrlSearch((p) => (value === null ? p.delete(key) : p.set(key, value)));
   }
 

@@ -8,8 +8,8 @@ interface ProductCarouselProps<T> {
   items: readonly T[];
   getKey: (item: T) => string;
   renderItem: (item: T, index: number) => ReactNode;
-  /** 点标题进入这一组的完整列表。 */
-  onSeeAll: () => void;
+  /** 点标题进入这一组的完整列表；不传时标题只是文字。 */
+  onSeeAll?: () => void;
 }
 
 /** 一组横向滑动的卡片，标题在左、左右翻页按钮在右，照 Airbnb 首页的分组。 */
@@ -47,14 +47,18 @@ export function ProductCarousel<T>({ title, items, getKey, renderItem, onSeeAll 
     <section aria-labelledby={headingId} className="mx-auto max-w-[1168px] px-5 pt-8 md:px-6 md:pt-10">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 id={headingId} className="text-xl font-semibold tracking-[-0.01em] md:text-[22px]">
-          <button type="button" onClick={onSeeAll} className="group inline-flex items-center gap-1 rounded-md">
-            {title}
-            <ChevronRight
-              className="size-5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
-              strokeWidth={2.5}
-              aria-hidden="true"
-            />
-          </button>
+          {onSeeAll ? (
+            <button type="button" onClick={onSeeAll} className="group inline-flex items-center gap-1 rounded-md">
+              {title}
+              <ChevronRight
+                className="size-5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+                strokeWidth={2.5}
+                aria-hidden="true"
+              />
+            </button>
+          ) : (
+            title
+          )}
         </h2>
         <div className="hidden items-center gap-2 md:flex">
           <PageButton label={`Previous ${title}`} disabled={edges.atStart} onClick={() => page(-1)}>

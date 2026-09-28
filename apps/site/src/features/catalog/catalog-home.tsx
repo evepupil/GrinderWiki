@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { CompareToggle } from "@/components/catalog/card-actions";
 import { ProductCard } from "@/components/catalog/product-card";
 import { visibleCategories, type Category } from "@/lib/catalog/categories";
 import { filterChips } from "@/lib/catalog/filter-chips";
 import { activeFilterCount, matchesFilters } from "@/lib/catalog/filters";
 import { matchesQuery } from "@/lib/catalog/search";
 import { sortProducts } from "@/lib/catalog/sort";
+import { productName } from "@/lib/catalog/specs";
 import { computeSuperlatives } from "@/lib/catalog/superlatives";
 import type { Product } from "@/lib/catalog/types";
 import { BrowseSections } from "./browse-sections";
@@ -56,16 +58,24 @@ export function CatalogHome({ products }: { products: readonly Product[] }) {
   }, []);
 
   const compareFull = compare.length >= MAX_COMPARE;
-  const renderCard = (product: Product, { priority }: { priority: boolean }) => (
-    <ProductCard
-      product={product}
-      badge={badges.get(product.slug)}
-      selected={compare.includes(product.slug)}
-      compareFull={compareFull}
-      onToggleCompare={toggleCompare}
-      priority={priority}
-    />
-  );
+  const renderCard = (product: Product, { priority }: { priority: boolean }) => {
+    const selected = compare.includes(product.slug);
+    return (
+      <ProductCard
+        product={product}
+        badge={badges.get(product.slug)}
+        priority={priority}
+        action={
+          <CompareToggle
+            name={productName(product)}
+            selected={selected}
+            disabled={!selected && compareFull}
+            onToggle={() => toggleCompare(product.slug)}
+          />
+        }
+      />
+    );
+  };
 
   const chips = useMemo<ResultChip[]>(() => {
     const list: ResultChip[] = filterChips(filters).map((chip) => ({

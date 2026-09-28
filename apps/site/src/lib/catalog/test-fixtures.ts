@@ -11,6 +11,8 @@ export function makeProduct(fields: Partial<Product> & { slug: string }): Produc
     officialUrl: "https://example.com/grinder",
     image: null,
     specs: {},
+    sources: [],
+    citations: {},
     ...fields,
   };
 }

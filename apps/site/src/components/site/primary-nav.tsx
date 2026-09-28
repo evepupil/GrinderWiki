@@ -8,6 +8,12 @@ const TABS = [
   { href: "/glossary/", label: "Glossary" },
 ] as const;
 
+/** 产品页和对比页也算在「Grinders」下。 */
+function isCurrent(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/" || pathname.startsWith("/grinders") || pathname.startsWith("/compare");
+  return pathname.startsWith(href);
+}
+
 /** 顶栏主入口（功能 16.2）：当前所在的一项加粗。 */
 export function PrimaryNav({ className }: { className?: string }) {
   const pathname = usePathname();
@@ -17,7 +23,7 @@ export function PrimaryNav({ className }: { className?: string }) {
         <a
           key={tab.href}
           href={tab.href}
-          aria-current={pathname === tab.href || pathname === tab.href.replace(/\/$/, "") ? "page" : undefined}
+          aria-current={isCurrent(pathname, tab.href) ? "page" : undefined}
           className="text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
         >
           {tab.label}

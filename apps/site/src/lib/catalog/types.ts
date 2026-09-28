@@ -29,23 +29,49 @@ const imageSchema = z.object({
   alt: z.string(),
   /** 图片完全不透明（白底、灰底照片）时铺满图块，透明底的图四周留白。 */
   opaque: z.boolean(),
+  /** 不透明图的底色；宽幅大图里居中放方图时用它铺满四周。透明图为 null。 */
+  background: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/)
+    .nullable(),
 });
 
-export const productSchema = z.object({
-  slug: z.string().min(1),
-  brand: z.string().min(1),
-  model: z.string().min(1),
-  aliases: z.array(z.string()),
-  availability: z.enum(["available", "discontinued", "unknown"]),
-  officialUrl: z.url(),
-  image: imageSchema.nullable(),
-  specs: z.record(z.string(), specSchema),
+/** 一个来源网页；同一网址只记一次（功能 6.4、18.2）。 */
+const sourceSchema = z.object({
+  url: z.url(),
+  title: z.string().min(1),
+  retrievedAt: z.iso.date(),
 });
+
+/** 某个参数引用了哪个来源，以及来源原文的摘录。 */
+const citationSchema = z.object({
+  source: z.number().int().nonnegative(),
+  quote: z.string(),
+});
+
+export const productSchema = z
+  .object({
+    slug: z.string().min(1),
+    brand: z.string().min(1),
+    model: z.string().min(1),
+    aliases: z.array(z.string()),
+    availability: z.enum(["available", "discontinued", "unknown"]),
+    officialUrl: z.url(),
+    image: imageSchema.nullable(),
+    specs: z.record(z.string(), specSchema),
+    sources: z.array(sourceSchema),
+    citations: z.record(z.string(), z.array(citationSchema)),
+  })
+  .refine(
+    (p) => Object.values(p.citations).every((list) => list.every((c) => c.source < p.sources.length)),
+    "citation points to a missing source",
+  );
 
 export const catalogSchema = z.object({ products: z.array(productSchema) });
 
 export type Spec = z.infer<typeof specSchema>;
 export type Product = z.infer<typeof productSchema>;
+export type Source = z.infer<typeof sourceSchema>;
 
 /** 数值范围，两端都含。 */
 export interface NumericRange {
