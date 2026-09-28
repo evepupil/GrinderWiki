@@ -1,0 +1,12 @@
+node_modules
+pnpm-lock.yaml
+docs
+artifacts
+backups
+sites
+.fleet
+apps/site/.next
+apps/site/out
+apps/site/next-env.d.ts
+apps/site/src/data
+apps/site/public/products

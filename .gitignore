@@ -45,3 +45,7 @@ blob-report/
 .idea/
 Thumbs.db
 Desktop.ini
+
+# 旧库导出的样板数据和网页图片，随时可用 pnpm data:legacy 重新生成
+apps/site/src/data/
+apps/site/public/products/
