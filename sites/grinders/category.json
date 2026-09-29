@@ -219,7 +219,9 @@
         "filter",
         "French press",
         "AeroPress",
-        "cold brew"
+        "cold brew",
+        "moka pot",
+        "Turkish"
       ],
       "sortable": false
     },

@@ -198,12 +198,31 @@ function insertCandidates(database: Database, productSlug: string, unresolvedFac
   });
 }
 
+/** 按名字找品牌，只差大小写的算同一个（例如 HARIO 和 Hario），沿用主库里原来的写法。 */
+function findBrand(database: Database, name: string): number | undefined {
+  const brand = database
+    .prepare("SELECT id FROM brands WHERE name = ? COLLATE NOCASE ORDER BY id LIMIT 1")
+    .get(name) as { readonly id: number } | undefined;
+  return brand?.id;
+}
+
 function ensureBrand(database: Database, name: string): number {
-  database.prepare("INSERT INTO brands (name) VALUES (?) ON CONFLICT(name) DO NOTHING").run(name);
-  const brand = database.prepare("SELECT id FROM brands WHERE name = ?").get(name) as
-    { readonly id: number } | undefined;
-  if (brand === undefined) throw new Error(`Failed to resolve brand ${name}`);
-  return brand.id;
+  const existing = findBrand(database, name);
+  if (existing !== undefined) return existing;
+  database.prepare("INSERT INTO brands (name) VALUES (?)").run(name);
+  const created = findBrand(database, name);
+  if (created === undefined) throw new Error(`Failed to resolve brand ${name}`);
+  return created;
+}
+
+/** 删掉只因产品入库顺手建出来、现在已经没有产品也没有品牌资料的品牌。 */
+function deleteOrphanBrands(database: Database): void {
+  database.exec(`
+    DELETE FROM brands
+    WHERE source_id IS NULL
+      AND NOT EXISTS (SELECT 1 FROM products WHERE brand_id = brands.id)
+      AND NOT EXISTS (SELECT 1 FROM brand_images WHERE brand_id = brands.id)
+  `);
 }
 
 /** 删掉没有任何地方再引用的来源（整份更新后旧来源就没人用了）。 */
@@ -324,6 +343,7 @@ export class CatalogRepository {
           .run(product.slug, JSON.stringify(product.relations));
       }
 
+      deleteOrphanBrands(this.database);
       deleteOrphanSources(this.database);
     });
 
@@ -347,11 +367,10 @@ export class CatalogRepository {
   /** 给已有品牌补标志图；主库里没有的品牌报错，要先入库品牌清单。 */
   saveBrandImages(images: ReadonlyMap<string, BrandImages>): void {
     const save = this.database.transaction(() => {
-      const find = this.database.prepare("SELECT id FROM brands WHERE name = ?");
       for (const [name, brandImages] of images) {
-        const brand = find.get(name) as { readonly id: number } | undefined;
-        if (brand === undefined) throw new Error(`主库里没有品牌「${name}」，先入库它的品牌清单`);
-        writeBrandImages(this.database, brand.id, brandImages);
+        const brandId = findBrand(this.database, name);
+        if (brandId === undefined) throw new Error(`主库里没有品牌「${name}」，先入库它的品牌清单`);
+        writeBrandImages(this.database, brandId, brandImages);
       }
       deleteOrphanSources(this.database);
     });

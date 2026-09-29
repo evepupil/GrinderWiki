@@ -22,6 +22,8 @@ describe("convertValue", () => {
   it("accepts common spellings", () => {
     expect(convertValue(2, "lbs", "g")).toEqual({ ok: true, value: 907.2 });
     expect(convertValue(1, "Inches", "mm")).toEqual({ ok: true, value: 25.4 });
+    expect(convertValue(1400, "r/min", "rpm")).toEqual({ ok: true, value: 1400 });
+    expect(convertValue(1400, "U/min", "rpm")).toEqual({ ok: true, value: 1400 });
   });
 
   it("rejects units that cannot become the target, such as volume for bean weight", () => {

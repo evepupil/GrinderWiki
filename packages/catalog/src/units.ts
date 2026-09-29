@@ -40,6 +40,9 @@ const ALIASES: Readonly<Record<string, string>> = {
   kilograms: "kg",
   watt: "w",
   watts: "w",
+  "r/min": "rpm",
+  "u/min": "rpm",
+  "1/min": "rpm",
 };
 
 function canonicalSpelling(unit: string): string {

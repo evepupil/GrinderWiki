@@ -73,6 +73,21 @@ describe("catalog store", () => {
     expect(count.n).toBe(4);
   });
 
+  it("files a product under the existing brand when the name differs only in case, and drops brands left empty", async () => {
+    await writeImage();
+    const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
+    try {
+      await store.saveBrands([{ name: "Hario", website: "https://www.hario.com", country: "JP", source: source() }]);
+      await store.saveProduct(parseProduct(productFile({ brand: "HARIO" }), testCategory), testCategory, directory);
+      expect(store.readProducts()[0]?.brand).toBe("Hario");
+      await store.saveProduct(parseProduct(productFile({ brand: "Nobody" }), testCategory), testCategory, directory);
+      await store.saveProduct(parseProduct(productFile({ brand: "hario" }), testCategory), testCategory, directory);
+      expect(store.readBrands().map((brand) => [brand.name, brand.productCount])).toEqual([["Hario", 1]]);
+    } finally {
+      store.close();
+    }
+  });
+
   it("keeps brand details even before any of the brand's products arrive", async () => {
     const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
     try {
