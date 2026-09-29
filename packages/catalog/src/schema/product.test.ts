@@ -85,6 +85,13 @@ describe("parseProduct", () => {
     expect(issuesOf(productFile({ relations }))).toEqual(["relations.previousSlug"]);
   });
 
+  it("accepts a country code for the country of manufacture, not a country name", () => {
+    const fact = (value: string) => ({ made_in: { value, unit: null, sources: [source()] } });
+    expect(issuesOf(productFile({ facts: fact("DE") }))).toEqual([]);
+    expect(issuesOf(productFile({ facts: fact("Germany") }))).toEqual(["facts.made_in.value"]);
+    expect(issuesOf(productFile({ facts: fact("EU") }))).toEqual(["facts.made_in.value"]);
+  });
+
   it("allows at most six product images", () => {
     const image = { path: "images/1.png", alt: "Example", source: source() };
     expect(issuesOf(productFile({ images: Array.from({ length: 6 }, () => image) }))).toEqual([]);

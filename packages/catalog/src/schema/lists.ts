@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COUNTRY_CODE_MESSAGE, isCountryCode } from "../countries.js";
 import { InputError, issuesFromZod, type InputIssue } from "../issues.js";
 import type { BrandList, ModelList } from "../types.js";
 import { httpUrlSchema, nonBlankString, slugSchema, sourceEvidenceSchema } from "./primitives.js";
@@ -14,7 +15,7 @@ const brandListSchema = z
           .object({
             name: nonBlankString,
             website: httpUrlSchema,
-            country: nonBlankString.nullable(),
+            country: z.string().refine(isCountryCode, { message: COUNTRY_CODE_MESSAGE }).nullable(),
             source: sourceEvidenceSchema,
             catalogUrl: httpUrlSchema.nullable(),
             segments: z.array(z.enum(["electric", "manual"])).min(1, { message: "至少写一类：electric 或 manual" }),

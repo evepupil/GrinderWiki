@@ -43,6 +43,8 @@ export interface ParameterDefinition {
   readonly options: readonly string[];
   readonly sortable: boolean;
   readonly preferredDirection?: "lower" | "higher";
+  /** 文字参数的格式要求：url 必须是网址；country 必须是两位国家代码。 */
+  readonly format?: "url" | "country";
 }
 
 /** 场景快捷筛选套用的条件（功能 7.8）。 */
@@ -133,7 +135,7 @@ export interface StoredProduct extends Omit<ProductInput, "images"> {
 export interface BrandRecord {
   readonly name: string;
   readonly website: string;
-  /** 英文国家名，例如 Germany；没有可靠来源时为空。 */
+  /** 品牌总部（创立）所在国家的两位代码，例如 DE；没有可靠来源时为空。 */
   readonly country: string | null;
   readonly source: SourceEvidence;
 }

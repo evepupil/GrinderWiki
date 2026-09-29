@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseProduct } from "@wiki-forge/catalog";
 import { productFile, source, testCategory } from "../../catalog/src/test-fixtures.js";
 import { openCatalog, SCHEMA_VERSION } from "./index.js";
-import { APPLICATION_ID } from "./migrations.js";
+import { APPLICATION_ID, convertBrandCountries } from "./migrations.js";
 
 let directory: string;
 
@@ -77,13 +77,13 @@ describe("catalog store", () => {
     const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
     try {
       store.saveBrands([
-        { name: "Comandante", website: "https://www.comandantegrinder.com", country: "Germany", source: source() },
+        { name: "Comandante", website: "https://www.comandantegrinder.com", country: "DE", source: source() },
       ]);
       expect(store.readBrands()).toEqual([
         {
           name: "Comandante",
           website: "https://www.comandantegrinder.com",
-          country: "Germany",
+          country: "DE",
           source: source(),
           productCount: 0,
         },
@@ -153,6 +153,23 @@ describe("schema upgrade", () => {
     const database = new Database(path, { readonly: true });
     expect(database.pragma("user_version", { simple: true })).toBe(SCHEMA_VERSION);
     database.close();
+  });
+
+  it("turns brand country names into two-letter codes and clears ones it cannot read", () => {
+    const database = new Database(":memory:");
+    database.exec("CREATE TABLE brands (id INTEGER PRIMARY KEY, name TEXT, country TEXT)");
+    database.exec(
+      "INSERT INTO brands VALUES (1, 'Ceado', 'Italy'), (2, 'Hario', 'JP'), (3, 'Old', 'Atlantis'), (4, 'New', NULL)",
+    );
+    convertBrandCountries(database);
+    const rows = database.prepare("SELECT name, country FROM brands ORDER BY id").all();
+    database.close();
+    expect(rows).toEqual([
+      { name: "Ceado", country: "IT" },
+      { name: "Hario", country: "JP" },
+      { name: "Old", country: null },
+      { name: "New", country: null },
+    ]);
   });
 
   it("writes a verified backup without overwriting existing files", async () => {

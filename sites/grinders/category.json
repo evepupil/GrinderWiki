@@ -5,11 +5,26 @@
   "productName": "grinder",
   "productNamePlural": "grinders",
   "groups": [
-    { "key": "basic-information", "label": "Basic information" },
-    { "key": "burrs", "label": "Burrs" },
-    { "key": "grinding", "label": "Grinding" },
-    { "key": "capacity-dimensions", "label": "Capacity & dimensions" },
-    { "key": "electrical", "label": "Electrical" }
+    {
+      "key": "basic-information",
+      "label": "Basic information"
+    },
+    {
+      "key": "burrs",
+      "label": "Burrs"
+    },
+    {
+      "key": "grinding",
+      "label": "Grinding"
+    },
+    {
+      "key": "capacity-dimensions",
+      "label": "Capacity & dimensions"
+    },
+    {
+      "key": "electrical",
+      "label": "Electrical"
+    }
   ],
   "parameters": [
     {
@@ -19,7 +34,10 @@
       "group": "basic-information",
       "type": "enum",
       "unit": null,
-      "options": ["electric", "manual"],
+      "options": [
+        "electric",
+        "manual"
+      ],
       "sortable": false
     },
     {
@@ -29,7 +47,10 @@
       "group": "burrs",
       "type": "enum",
       "unit": null,
-      "options": ["flat", "conical"],
+      "options": [
+        "flat",
+        "conical"
+      ],
       "sortable": false
     },
     {
@@ -69,7 +90,10 @@
       "group": "grinding",
       "type": "enum",
       "unit": null,
-      "options": ["stepped", "stepless"],
+      "options": [
+        "stepped",
+        "stepless"
+      ],
       "sortable": false
     },
     {
@@ -190,7 +214,13 @@
       "group": "basic-information",
       "type": "multiselect",
       "unit": null,
-      "options": ["espresso", "filter", "French press", "AeroPress", "cold brew"],
+      "options": [
+        "espresso",
+        "filter",
+        "French press",
+        "AeroPress",
+        "cold brew"
+      ],
       "sortable": false
     },
     {
@@ -202,6 +232,17 @@
       "unit": "year",
       "options": [],
       "sortable": true
+    },
+    {
+      "key": "made_in",
+      "label": "Made in",
+      "description": "Country where the grinder is manufactured or assembled.",
+      "group": "basic-information",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false,
+      "format": "country"
     },
     {
       "key": "body_material",
@@ -231,33 +272,57 @@
       "type": "text",
       "unit": null,
       "options": [],
-      "sortable": false
+      "sortable": false,
+      "format": "url"
     }
   ],
-  "listFields": ["burr_diameter", "weight", "capacity", "adjustment"],
-  "requiredFields": ["grinder_type"],
+  "listFields": [
+    "burr_diameter",
+    "weight",
+    "capacity",
+    "adjustment"
+  ],
+  "requiredFields": [
+    "grinder_type"
+  ],
   "minimumFacts": 5,
   "scenarios": [
     {
       "id": "pour-over",
       "label": "Pour-over",
       "query": {
-        "selections": { "brew_methods": ["filter"] }
+        "selections": {
+          "brew_methods": [
+            "filter"
+          ]
+        }
       }
     },
     {
       "id": "espresso",
       "label": "Espresso",
       "query": {
-        "selections": { "brew_methods": ["espresso"] }
+        "selections": {
+          "brew_methods": [
+            "espresso"
+          ]
+        }
       }
     },
     {
       "id": "portable-manual",
       "label": "Portable manual",
       "query": {
-        "selections": { "grinder_type": ["manual"] },
-        "ranges": { "weight": { "max": 800 } }
+        "selections": {
+          "grinder_type": [
+            "manual"
+          ]
+        },
+        "ranges": {
+          "weight": {
+            "max": 800
+          }
+        }
       }
     }
   ]

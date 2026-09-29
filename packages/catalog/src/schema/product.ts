@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COUNTRY_CODE_MESSAGE, isCountryCode } from "../countries.js";
 import { InputError, issuesFromZod, type InputIssue } from "../issues.js";
 import { convertValue } from "../units.js";
 import type {
@@ -120,8 +121,8 @@ function normalizeFact(
   switch (definition.type) {
     case "text":
       if (typeof value !== "string" || value.trim().length === 0) return fail("value", "要填一段文字");
-      if (definition.key === "manual_url" && !isValidHttpUrl(value))
-        return fail("value", "说明书链接必须是 http 或 https 网址");
+      if (definition.format === "url" && !isValidHttpUrl(value)) return fail("value", "必须是 http 或 https 网址");
+      if (definition.format === "country" && !isCountryCode(value)) return fail("value", COUNTRY_CODE_MESSAGE);
       break;
     case "boolean":
       if (typeof value !== "boolean") return fail("value", "要填 true 或 false");

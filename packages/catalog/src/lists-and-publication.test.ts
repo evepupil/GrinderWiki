@@ -12,7 +12,7 @@ import type { StoredProduct } from "./types.js";
 const brand = {
   name: "Comandante",
   website: "https://www.comandantegrinder.com",
-  country: "Germany",
+  country: "DE",
   source: source({ url: "https://www.comandantegrinder.com/about" }),
   catalogUrl: "https://www.comandantegrinder.com/shop",
   segments: ["manual"],
@@ -32,7 +32,10 @@ function pathsOf(parse: () => unknown): string[] {
 
 describe("brand and model lists", () => {
   it("accepts a brand list and flags repeated brands", () => {
-    expect(parseBrandList({ kind: "brands", brands: [brand] }).brands[0]?.country).toBe("Germany");
+    expect(parseBrandList({ kind: "brands", brands: [brand] }).brands[0]?.country).toBe("DE");
+    expect(pathsOf(() => parseBrandList({ kind: "brands", brands: [{ ...brand, country: "Germany" }] }))).toEqual([
+      "brands.0.country",
+    ]);
     expect(
       pathsOf(() => parseBrandList({ kind: "brands", brands: [brand, { ...brand, name: " comandante " }] })),
     ).toEqual(["brands.0.name", "brands.1.name"]);

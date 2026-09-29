@@ -1,12 +1,14 @@
 import type DatabaseConstructor from "better-sqlite3";
+import { countryCodeFromName } from "@wiki-forge/catalog";
 
 type Database = DatabaseConstructor.Database;
 
 // 主库的表结构和版本升级。版本 1 是旧版最早的结构；2 加了产品附加信息；
-// 3 给来源加上类别（官方、零售商、新闻稿），给品牌加上官网、国家和来源。
+// 3 给来源加上类别（官方、零售商、新闻稿），给品牌加上官网、国家和来源；
+// 4 品牌国家从英文国家名改成两位国家代码（例如 Italy → IT），认不出来的清空等重收。
 // 旧库打开写入时按顺序升级，升级前由调用方先做一份升级备份。
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 export const APPLICATION_ID = 1_464_225_073;
 
 const PRODUCT_METADATA_SQL = `
@@ -122,8 +124,18 @@ const SCHEMA_SQL = `
   );
 `;
 
-/** 每个版本升级要执行的语句，键是升级到的版本。 */
-const UPGRADES: Readonly<Record<number, string>> = {
+/** 品牌国家改存两位代码；主库里已有的英文国家名逐个换过去。 */
+export function convertBrandCountries(database: Database): void {
+  const rows = database.prepare("SELECT id, country FROM brands WHERE country IS NOT NULL").all() as {
+    readonly id: number;
+    readonly country: string;
+  }[];
+  const update = database.prepare("UPDATE brands SET country = ? WHERE id = ?");
+  for (const row of rows) update.run(countryCodeFromName(row.country), row.id);
+}
+
+/** 每个版本升级要做的事，键是升级到的版本：一段 SQL，或一段要读数据再改的程序。 */
+const UPGRADES: Readonly<Record<number, string | ((database: Database) => void)>> = {
   2: PRODUCT_METADATA_SQL,
   3: `
     ALTER TABLE sources ADD COLUMN kind TEXT NOT NULL DEFAULT 'official'
@@ -132,6 +144,7 @@ const UPGRADES: Readonly<Record<number, string>> = {
     ALTER TABLE brands ADD COLUMN country TEXT;
     ALTER TABLE brands ADD COLUMN source_id INTEGER REFERENCES sources(id);
   `,
+  4: convertBrandCountries,
 };
 
 /** 各版本必须有的表和列：版本 1 的基础上，后面的版本逐步加。 */
@@ -282,7 +295,8 @@ export function upgradeSchema(database: Database, siteId: string, beforeMigratio
     for (let version = from + 1; version <= SCHEMA_VERSION; version += 1) {
       const upgrade = UPGRADES[version];
       if (upgrade === undefined) throw new Error(`No upgrade defined for schema version ${String(version)}`);
-      database.exec(upgrade);
+      if (typeof upgrade === "string") database.exec(upgrade);
+      else upgrade(database);
     }
     // 版本号写在带检查约束的元信息表里，换版本要整表重建。
     database.exec(`

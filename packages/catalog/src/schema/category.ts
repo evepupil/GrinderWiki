@@ -17,6 +17,7 @@ const parameterSchema = z
     options: z.array(z.string().min(1)),
     sortable: z.boolean(),
     preferredDirection: z.enum(["lower", "higher"]).optional(),
+    format: z.enum(["url", "country"]).optional(),
   })
   .strict();
 
@@ -81,6 +82,8 @@ const categorySchema = z
       if (parameter.preferredDirection !== undefined && parameter.type !== "number") {
         issue([...path, "preferredDirection"], "只有数值参数能定更优方向");
       }
+      if (parameter.format !== undefined && parameter.type !== "text")
+        issue([...path, "format"], "只有文字参数才有格式要求");
       if (parameter.type === "number" && parameter.unit === null) issue([...path, "unit"], "数值参数要有单位");
       if (parameter.type !== "number" && parameter.unit !== null) issue([...path, "unit"], "只有数值参数才有单位");
       const choice = parameter.type === "enum" || parameter.type === "multiselect";
@@ -122,9 +125,10 @@ export function parseCategory(input: unknown): CategoryDefinition {
     ...base,
     ...(productName === undefined ? {} : { productName }),
     ...(productNamePlural === undefined ? {} : { productNamePlural }),
-    parameters: parameters.map(({ preferredDirection, ...definition }) => ({
+    parameters: parameters.map(({ preferredDirection, format, ...definition }) => ({
       ...definition,
       ...(preferredDirection === undefined ? {} : { preferredDirection }),
+      ...(format === undefined ? {} : { format }),
     })),
     ...(scenarios === undefined
       ? {}
