@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bestProducts, isSameAcross, summarizeDifferences } from "./differences";
 import { displayInline, displaySpec } from "./display";
 import { parameterDef } from "./parameters";
-import { largerThanShare, positionOf } from "./position";
+import { largerThanShare, positionOf, positionSummary } from "./position";
 import { productQuestions } from "./questions";
 import { comparisonPartners, compareHref, popularComparisons, similarProducts, suggestionsFor } from "./similar";
 import { formatCheckedDate, numberSources, sourceHost } from "./sources";
@@ -138,6 +138,34 @@ describe("positionOf", () => {
     expect(position).toEqual({ larger: 2, smaller: 0, total: 2 });
     expect(largerThanShare(position)).toBe(100);
     expect(positionOf(q, "burr_diameter", pool)).toBeUndefined();
+  });
+});
+
+describe("positionSummary", () => {
+  const heavier = { more: "Heavier than", less: "Lighter than" };
+  const electric = (slug: string, weight: number) =>
+    makeProduct({ slug, specs: { grinder_type: choice("electric"), weight: num(weight) } });
+  const hand = (slug: string, weight: number) =>
+    makeProduct({ slug, specs: { grinder_type: choice("manual"), weight: num(weight) } });
+  const machines = [1000, 2000, 3000, 4000, 5000, 6000, 7000].map((w, i) => electric(`e${String(i)}`, w));
+  const hands = [300, 400, 500, 600].map((w, i) => hand(`h${String(i)}`, w));
+  const all = [...machines, ...hands];
+
+  it("compares only with the same kind of grinder and says how many it beats", () => {
+    expect(positionSummary(machines[6]!, "weight", heavier, all)).toEqual({
+      fraction: 1,
+      text: "Heavier than every other electric grinder",
+    });
+    expect(positionSummary(machines[5]!, "weight", heavier, all)?.text).toBe("Heavier than 83% of electric grinders");
+    expect(positionSummary(machines[1]!, "weight", heavier, all)?.text).toBe("Lighter than 83% of electric grinders");
+    expect(positionSummary(machines[3]!, "weight", heavier, all)).toEqual({
+      fraction: 0.5,
+      text: "About average for electric grinders",
+    });
+  });
+
+  it("stays quiet when fewer than five of the same kind have the value", () => {
+    expect(positionSummary(hands[0]!, "weight", heavier, all)).toBeUndefined();
   });
 });
 

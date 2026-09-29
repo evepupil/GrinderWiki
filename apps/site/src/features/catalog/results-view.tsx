@@ -1,20 +1,20 @@
 "use client";
 
-import { ChevronDown, Columns3, LayoutGrid, Rows3, X } from "lucide-react";
+import { Columns3, LayoutGrid, Rows3, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { parameterDef } from "@/lib/catalog/parameters";
-import { SORT_OPTIONS, type SortId } from "@/lib/catalog/sort";
+import type { SortId } from "@/lib/catalog/sort";
 import type { Product } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { TABLE_COLUMNS } from "./results-table";
+import { SortMenu } from "./sort-menu";
+import { toolbarPill } from "./toolbar-styles";
 
 export interface ResultChip {
   id: string;
@@ -42,16 +42,16 @@ interface ResultsViewProps {
   onColumnsChange: (columns: string[]) => void;
   chips: readonly ResultChip[];
   onClearAll: () => void;
+  /** 搜索词拼错时建议换成的词（功能 9.5）。 */
+  corrections: readonly string[];
+  onCorrect: (query: string) => void;
   renderCard: (product: Product, options: { priority: boolean }) => ReactNode;
   renderTable: (products: readonly Product[]) => ReactNode;
 }
 
-const pill =
-  "flex h-9 items-center gap-1.5 rounded-full border border-input bg-card px-4 text-sm font-medium transition hover:border-foreground data-[state=open]:border-foreground";
-
 /** 选了分类、搜索或筛选之后的结果（功能 7.1、7.10、7.11、7.13、7.18、1.8）。 */
 export function ResultsView(props: ResultsViewProps) {
-  const { title, headingLevel = "h1", results, chips, onClearAll, layout } = props;
+  const { title, headingLevel = "h1", results, chips, onClearAll, corrections, onCorrect, layout } = props;
   const [limit, setLimit] = useState(PAGE_SIZE);
   const shown = results.slice(0, limit);
   const Heading = headingLevel;
@@ -91,7 +91,7 @@ export function ResultsView(props: ResultsViewProps) {
       ) : null}
 
       {results.length === 0 ? (
-        <EmptyResults chips={chips} onClearAll={onClearAll} />
+        <EmptyResults chips={chips} onClearAll={onClearAll} corrections={corrections} onCorrect={onCorrect} />
       ) : layout === "table" ? (
         props.renderTable(shown)
       ) : (
@@ -120,32 +120,14 @@ export function ResultsView(props: ResultsViewProps) {
   );
 }
 
-function Toolbar({ sort, onSortChange, layout, onLayoutChange, columns, onColumnsChange }: ResultsViewProps) {
-  const sortLabel = SORT_OPTIONS.find((option) => option.id === sort)?.label ?? "Newest";
+function Toolbar({ results, sort, onSortChange, layout, onLayoutChange, columns, onColumnsChange }: ResultsViewProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <DropdownMenu>
-        <DropdownMenuTrigger className={pill}>
-          <span className="text-muted-foreground">Sort:</span> {sortLabel}
-          <ChevronDown className="size-4" strokeWidth={2.25} aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" sideOffset={8} className="min-w-48 rounded-2xl p-2 shadow-float">
-          <DropdownMenuRadioGroup
-            value={sort}
-            onValueChange={(value) => onSortChange(SORT_OPTIONS.find((o) => o.id === value)?.id ?? "newest")}
-          >
-            {SORT_OPTIONS.map((option) => (
-              <DropdownMenuRadioItem key={option.id} value={option.id} className="rounded-lg py-2 text-sm">
-                {option.label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <SortMenu sort={sort} onSortChange={onSortChange} products={results} />
 
       {layout === "table" ? (
         <DropdownMenu>
-          <DropdownMenuTrigger className={pill}>
+          <DropdownMenuTrigger className={toolbarPill}>
             <Columns3 className="size-4" strokeWidth={2} aria-hidden="true" />
             Columns
           </DropdownMenuTrigger>
@@ -208,22 +190,46 @@ function Toolbar({ sort, onSortChange, layout, onLayoutChange, columns, onColumn
   );
 }
 
-function EmptyResults({ chips, onClearAll }: { chips: readonly ResultChip[]; onClearAll: () => void }) {
+const suggestionPill =
+  "flex h-9 items-center gap-2 rounded-full border border-input bg-card px-4 text-sm font-medium transition hover:border-foreground";
+
+/** 空结果（功能 1.8、9.5）：搜索词拼错时先问是不是想找哪个；否则列出去掉哪个条件后各有几款。 */
+function EmptyResults({
+  chips,
+  onClearAll,
+  corrections,
+  onCorrect,
+}: {
+  chips: readonly ResultChip[];
+  onClearAll: () => void;
+  corrections: readonly string[];
+  onCorrect: (query: string) => void;
+}) {
   const helpful = chips.filter((chip) => chip.countWithout > 0);
   return (
     <div className="mx-auto mt-16 max-w-md text-center">
-      <p className="text-lg font-semibold">No grinders match all of these</p>
-      {helpful.length > 0 ? (
+      <p className="text-lg font-semibold">
+        {corrections.length > 0 ? "Did you mean" : "No grinders match all of these"}
+      </p>
+      {corrections.length > 0 ? (
+        <>
+          <ul className="mt-5 flex flex-wrap justify-center gap-2">
+            {corrections.map((word) => (
+              <li key={word}>
+                <button type="button" onClick={() => onCorrect(word)} className={suggestionPill}>
+                  {word}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : helpful.length > 0 ? (
         <>
           <p className="mt-2 text-muted-foreground">Remove one to see more:</p>
           <ul className="mt-5 flex flex-wrap justify-center gap-2">
             {helpful.map((chip) => (
               <li key={chip.id}>
-                <button
-                  type="button"
-                  onClick={chip.onRemove}
-                  className="flex h-9 items-center gap-2 rounded-full border border-input bg-card px-4 text-sm font-medium transition hover:border-foreground"
-                >
+                <button type="button" onClick={chip.onRemove} className={suggestionPill}>
                   {chip.label}
                   <span className="text-muted-foreground tabular-nums">{chip.countWithout}</span>
                 </button>

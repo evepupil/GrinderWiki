@@ -75,6 +75,10 @@ export const catalogActions = {
   clearQuery() {
     updateUrlSearch((p) => p.delete("q"));
   },
+  setQuery(query: string) {
+    updateUrlSearch((p) => p.set("q", query));
+    scrollToTop();
+  },
   setSort(sort: SortId) {
     updateUrlSearch((p) => (sort === "newest" ? p.delete("sort") : p.set("sort", sort)), { replace: true });
   },

@@ -8,7 +8,7 @@ import { countryName, type CountryShelf } from "@/lib/catalog/countries";
 import { filterChips } from "@/lib/catalog/filter-chips";
 import { activeFilterCount, matchesFilters } from "@/lib/catalog/filters";
 import { buildRankings } from "@/lib/catalog/rankings";
-import { matchesQuery } from "@/lib/catalog/search";
+import { didYouMean, matchesQuery } from "@/lib/catalog/search";
 import { popularComparisons } from "@/lib/catalog/similar";
 import { sortProducts } from "@/lib/catalog/sort";
 import { productName } from "@/lib/catalog/specs";
@@ -77,6 +77,12 @@ export function CatalogHome({
   const rankings = useMemo(
     () => (restricted ? [] : buildRankings(available).filter((ranking) => ranking.scope === "all")),
     [available, restricted],
+  );
+
+  // 搜索词在这批产品里一款都对不上时，才猜是不是拼错了（功能 9.5）。
+  const corrections = useMemo(
+    () => (query !== "" && !pool.some((p) => matchesQuery(p, query)) ? didYouMean(pool, query) : []),
+    [pool, query],
   );
 
   const filterCount = activeFilterCount(filters);
@@ -162,8 +168,18 @@ export function CatalogHome({
           onColumnsChange={catalogActions.setColumns}
           chips={chips}
           onClearAll={catalogActions.clearAll}
+          corrections={corrections}
+          onCorrect={catalogActions.setQuery}
           renderCard={renderCard}
-          renderTable={(shown) => <ResultsTable products={shown} columns={columns} renderAction={renderToggle} />}
+          renderTable={(shown) => (
+            <ResultsTable
+              products={shown}
+              columns={columns}
+              sort={sort}
+              onSortChange={catalogActions.setSort}
+              renderAction={renderToggle}
+            />
+          )}
         />
       )}
       <FilterDialog

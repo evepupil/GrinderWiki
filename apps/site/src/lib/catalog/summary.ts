@@ -2,7 +2,7 @@ import { CATEGORIES } from "./categories";
 import { displayInline } from "./display";
 import { formatBurr, formatWeight } from "./format";
 import { parameterDef } from "./parameters";
-import { positionOf } from "./position";
+import { positionSummary } from "./position";
 import { booleanValue, enumValue, numericSpan } from "./specs";
 import type { Product } from "./types";
 
@@ -33,19 +33,6 @@ export function keyFactsLine(product: Product): string {
 
 export type HighlightKind = "burrs" | "flat-burrs" | "conical-burrs" | "stepless" | "stepped" | "scale" | "portable";
 
-/** 同类位置超过这个比例才说「更大 / 更小」，否则算中等。 */
-const NOTABLE_SHARE = 60;
-
-function burrPositionText(larger: number, smaller: number, total: number): string {
-  if (total > 0 && larger === total) return "Bigger than every other grinder we list.";
-  if (total > 0 && smaller === total) return "Smaller than every other grinder we list.";
-  const largerShare = total > 0 ? Math.round((larger / total) * 100) : 0;
-  const smallerShare = total > 0 ? Math.round((smaller / total) * 100) : 0;
-  if (largerShare >= NOTABLE_SHARE) return `Bigger than ${largerShare}% of the grinders we list.`;
-  if (smallerShare >= NOTABLE_SHARE) return `Smaller than ${smallerShare}% of the grinders we list.`;
-  return "About average for the grinders we list.";
-}
-
 export interface Highlight {
   kind: HighlightKind;
   title: string;
@@ -61,13 +48,12 @@ export function highlightsOf(product: Product, population: readonly Product[]): 
   const burr = numericSpan(product, "burr_diameter");
   if (burr) {
     const shape = enumValue(product, "burr_shape");
-    const position = positionOf(product, "burr_diameter", population);
+    const phrases = parameterDef("burr_diameter")?.compare;
+    const position = phrases ? positionSummary(product, "burr_diameter", phrases, population) : undefined;
     list.push({
       kind: shape === "flat" ? "flat-burrs" : shape === "conical" ? "conical-burrs" : "burrs",
       title: `${formatBurr(burr)}${shape ? ` ${shape}` : ""} burrs`,
-      text: position
-        ? burrPositionText(position.larger, position.smaller, position.total)
-        : "Burr size from the manufacturer.",
+      text: position ? `${position.text}.` : "Burr size from the manufacturer.",
     });
   }
 

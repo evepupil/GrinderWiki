@@ -76,7 +76,7 @@ export function ProductView({
               </Block>
             ) : null}
             <Block>
-              <SpecSections product={product} numbering={numbering} />
+              <SpecSections product={product} numbering={numbering} population={listed} />
             </Block>
             {answers.length > 0 ? (
               <Block>

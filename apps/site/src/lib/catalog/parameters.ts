@@ -29,6 +29,8 @@ export interface ParameterDef {
   better?: "higher" | "lower";
   /** 对比表里更优值旁的小标签，例如 Largest。 */
   betterLabel?: string;
+  /** 在同类里比大小时的说法（功能 10.1），例如 Heavier than / Lighter than。 */
+  compare?: { more: string; less: string };
   /** 选项值的显示名。 */
   optionLabels?: Record<string, string>;
 }
@@ -81,6 +83,7 @@ export const PARAMETERS: readonly ParameterDef[] = [
     better: "higher",
     betterLabel: "Largest",
     description: "Nominal diameter of the burr set.",
+    compare: { more: "Larger than", less: "Smaller than" },
   },
   {
     key: "burr_material",
@@ -127,6 +130,7 @@ export const PARAMETERS: readonly ParameterDef[] = [
     better: "higher",
     betterLabel: "Fastest",
     description: "Grams of coffee ground per second.",
+    compare: { more: "Faster than", less: "Slower than" },
   },
   {
     key: "scale_dosing",
@@ -143,6 +147,7 @@ export const PARAMETERS: readonly ParameterDef[] = [
     better: "higher",
     betterLabel: "Largest",
     description: "Most beans the hopper holds.",
+    compare: { more: "Larger than", less: "Smaller than" },
   },
   {
     key: "weight",
@@ -152,10 +157,32 @@ export const PARAMETERS: readonly ParameterDef[] = [
     better: "lower",
     betterLabel: "Lightest",
     description: "Weight without packaging.",
+    compare: { more: "Heavier than", less: "Lighter than" },
   },
-  { key: "height", label: "Height", group: "size", format: "length", description: "Overall height." },
-  { key: "width", label: "Width", group: "size", format: "length", description: "Overall width." },
-  { key: "length", label: "Depth", group: "size", format: "length", description: "Overall depth, front to back." },
+  {
+    key: "height",
+    label: "Height",
+    group: "size",
+    format: "length",
+    description: "Overall height.",
+    compare: { more: "Taller than", less: "Shorter than" },
+  },
+  {
+    key: "width",
+    label: "Width",
+    group: "size",
+    format: "length",
+    description: "Overall width.",
+    compare: { more: "Wider than", less: "Narrower than" },
+  },
+  {
+    key: "length",
+    label: "Depth",
+    group: "size",
+    format: "length",
+    description: "Overall depth, front to back.",
+    compare: { more: "Deeper than", less: "Shallower than" },
+  },
   {
     key: "power",
     label: "Power",
@@ -163,6 +190,7 @@ export const PARAMETERS: readonly ParameterDef[] = [
     format: "plain",
     unit: "W",
     description: "Rated electrical input power.",
+    compare: { more: "More powerful than", less: "Less powerful than" },
   },
   {
     key: "rpm",
@@ -171,6 +199,7 @@ export const PARAMETERS: readonly ParameterDef[] = [
     format: "plain",
     unit: "rpm",
     description: "How fast the burrs turn.",
+    compare: { more: "Faster than", less: "Slower than" },
   },
 ];
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesQuery, normalizeForSearch, suggest } from "./search";
+import { closestMatches, didYouMean, matchesQuery, normalizeForSearch, suggest } from "./search";
 
 const items = [
   { brand: "Baratza", model: "Encore ESP", aliases: ["ZCG495"] },
@@ -43,5 +43,34 @@ describe("suggest", () => {
   it("respects the limit and returns nothing for an empty query", () => {
     expect(suggest(items, "a", 2)).toHaveLength(2);
     expect(suggest(items, "")).toEqual([]);
+  });
+});
+
+describe("didYouMean", () => {
+  const catalog = [
+    ...items,
+    { brand: "Comandante", model: "C40 MK4", aliases: [] },
+    { brand: "Comandante", model: "C60 Baracuda", aliases: [] },
+    { brand: "Niche", model: "Niche Zero", aliases: [] },
+  ];
+
+  it("suggests the brand when the brand name is misspelled", () => {
+    expect(didYouMean(catalog, "comandate")).toEqual(["Comandante"]);
+    expect(didYouMean(catalog, "baratsa")).toEqual(["Baratza"]);
+  });
+
+  it("suggests the full model when the model is misspelled, swapped letters included", () => {
+    expect(didYouMean(catalog, "nich zero")).toEqual(["Niche Zero"]);
+    expect(didYouMean(catalog, "chesnut s3")).toEqual(["Timemore Chestnut S3"]);
+    expect(didYouMean(catalog, "encroe")).toEqual(["Baratza Encore ESP"]);
+  });
+
+  it("stays quiet for short or unrelated words", () => {
+    expect(didYouMean(catalog, "xyz")).toEqual([]);
+    expect(didYouMean(catalog, "blender")).toEqual([]);
+  });
+
+  it("lists the closest grinders for the search box", () => {
+    expect(closestMatches(catalog, "comandate").map((item) => item.model)).toEqual(["C40 MK4", "C60 Baracuda"]);
   });
 });

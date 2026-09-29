@@ -142,6 +142,59 @@ const SCENES = {
       await page.waitForTimeout(300);
     },
   },
+  "sort-menu": {
+    context: desktop,
+    path: "/?c=electric",
+    act: async (page) => {
+      await page.getByRole("button", { name: /^Sort:/ }).click();
+      await page.waitForTimeout(300);
+    },
+  },
+  "sort-menu-mobile": {
+    context: mobile,
+    path: "/?c=electric",
+    act: async (page) => {
+      await page.getByRole("button", { name: /^Sort:/ }).click();
+      await page.waitForTimeout(300);
+    },
+  },
+  "table-sorted": { context: desktop, path: "/?c=electric&view=table&sort=weight-desc" },
+  "product-position": {
+    context: desktop,
+    path: "/grinders/baratza-encore/",
+    act: async (page) => {
+      await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(300);
+    },
+  },
+  "product-position-dark": {
+    context: { ...desktop, colorScheme: "dark" },
+    path: "/grinders/1zpresso-j-ultra/",
+    act: async (page) => {
+      await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(300);
+    },
+  },
+  "product-specs-mobile": {
+    context: mobile,
+    path: "/grinders/baratza-encore/",
+    act: async (page) => {
+      await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, -60);
+      await page.waitForTimeout(300);
+    },
+  },
+  "search-typo": { context: desktop, path: "/?q=comandate" },
+  "search-pill-typo": {
+    context: desktop,
+    path: "/",
+    act: async (page) => {
+      await page.getByRole("combobox", { name: "Search grinders" }).fill("nich zero");
+      await page.waitForTimeout(400);
+    },
+  },
   "filters-country": {
     context: desktop,
     path: "/",

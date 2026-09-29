@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
-import { suggest, type Searchable } from "@/lib/catalog/search";
+import { closestMatches, suggest, type Searchable } from "@/lib/catalog/search";
 import { productName } from "@/lib/catalog/specs";
 import { updateUrlSearch, useUrlSearch } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
@@ -76,7 +76,10 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const inputId = useId();
-  const suggestions = useMemo(() => suggest(items, text, 6), [items, text]);
+  // 对得上的候选优先；一款都对不上时，列出写法最接近的几款（功能 9.5）。
+  const direct = useMemo(() => suggest(items, text, 6), [items, text]);
+  const fuzzy = direct.length === 0;
+  const suggestions = useMemo(() => (fuzzy ? closestMatches(items, text, 4) : direct), [fuzzy, items, text, direct]);
 
   // 按「/」直接跳到搜索框。
   useEffect(() => {
@@ -203,7 +206,8 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
         onOpenAutoFocus={(event) => event.preventDefault()}
         className="w-[min(92vw,380px)] rounded-2xl p-2 shadow-float"
       >
-        <ul id={listId} role="listbox" aria-label="Matching grinders">
+        {fuzzy ? <p className="px-2 pt-1 pb-2 text-xs font-semibold text-muted-foreground">Did you mean</p> : null}
+        <ul id={listId} role="listbox" aria-label={fuzzy ? "Did you mean" : "Matching grinders"}>
           {suggestions.map((item, index) => (
             <li key={item.slug} id={`${listId}-${index}`} role="option" aria-selected={index === active}>
               <button

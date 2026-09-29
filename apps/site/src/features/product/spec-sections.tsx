@@ -2,51 +2,83 @@ import { SourceMarks } from "@/components/catalog/source-marks";
 import { SpecLabel } from "@/components/catalog/spec-label";
 import { displaySpec } from "@/lib/catalog/display";
 import { groupedParameters } from "@/lib/catalog/parameters";
+import { positionSummary } from "@/lib/catalog/position";
 import type { GeneratedAnswer } from "@/lib/catalog/questions";
 import { sourceMeta, type SourceNumbering } from "@/lib/catalog/sources";
 import { enumValue } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
+import { SpecGroup } from "./spec-group";
 
-/** 完整参数表（功能 6.3～6.6）：按分组两列排，参数名可看解释，值带来源角标，缺的写「—」。 */
-export function SpecSections({ product, numbering }: { product: Product; numbering: SourceNumbering }) {
+/** 同类水平刻度（功能 10.1）：一条短线，圆点标出这款在同类里的位置，左小右大。 */
+function PositionScale({ fraction }: { fraction: number }) {
+  return (
+    <span aria-hidden="true" className="relative inline-block h-1 w-10 shrink-0 rounded-full bg-input">
+      <span
+        className="absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
+        style={{ left: `${String(Math.round(fraction * 100))}%` }}
+      />
+    </span>
+  );
+}
+
+/**
+ * 完整参数表（功能 6.3～6.6）：按分组两列排，参数名可看解释，值带来源角标，缺的写「—」。
+ * 数值参数下面标出在同类里的位置（功能 10.1），同类指全站在售的同一种磨豆机。
+ */
+export function SpecSections({
+  product,
+  numbering,
+  population,
+}: {
+  product: Product;
+  numbering: SourceNumbering;
+  population: readonly Product[];
+}) {
   const groups = groupedParameters(enumValue(product, "grinder_type") === "manual");
   return (
     <div>
       <h2 id="specs" className="text-[22px] font-semibold tracking-[-0.01em]">
         Specifications
       </h2>
-      {groups.map((group) => (
-        <section key={group.key} aria-labelledby={`group-${group.key}`} className="mt-8">
-          <h3 id={`group-${group.key}`} className="font-semibold">
-            {group.label}
-          </h3>
-          <dl className="mt-4 grid gap-x-10 gap-y-5 sm:grid-cols-2">
-            {group.parameters.map((def) => {
-              const value = displaySpec(def, product.specs[def.key]);
-              return (
-                <div key={def.key} className="min-w-0">
-                  <dt className="text-sm text-muted-foreground">
-                    <SpecLabel label={def.label} description={def.description} />
-                  </dt>
-                  <dd className="mt-1 break-words">
-                    {value ? (
-                      <>
-                        <span className="tabular-nums">{value.text}</span>
-                        {value.metric ? (
-                          <span className="text-muted-foreground tabular-nums"> ({value.metric})</span>
-                        ) : null}
-                        <SourceMarks marks={numbering.marksFor(def.key)} sources={numbering.sources} />
-                      </>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </section>
-      ))}
+      <div className="max-sm:mt-4 max-sm:border-t max-sm:border-border">
+        {groups.map((group, index) => (
+          <SpecGroup key={group.key} id={group.key} label={group.label} defaultOpen={index === 0}>
+            <dl className="grid gap-x-10 gap-y-5 sm:mt-4 sm:grid-cols-2">
+              {group.parameters.map((def) => {
+                const value = displaySpec(def, product.specs[def.key]);
+                const position =
+                  value && def.compare ? positionSummary(product, def.key, def.compare, population) : undefined;
+                return (
+                  <div key={def.key} className="min-w-0">
+                    <dt className="text-sm text-muted-foreground">
+                      <SpecLabel label={def.label} description={def.description} />
+                    </dt>
+                    <dd className="mt-1 break-words">
+                      {value ? (
+                        <>
+                          <span className="tabular-nums">{value.text}</span>
+                          {value.metric ? (
+                            <span className="text-muted-foreground tabular-nums"> ({value.metric})</span>
+                          ) : null}
+                          <SourceMarks marks={numbering.marksFor(def.key)} sources={numbering.sources} />
+                          {position ? (
+                            <span className="mt-1.5 flex items-center gap-2 text-[13px] leading-4 text-muted-foreground">
+                              <PositionScale fraction={position.fraction} />
+                              {position.text}
+                            </span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </SpecGroup>
+        ))}
+      </div>
     </div>
   );
 }

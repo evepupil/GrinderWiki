@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MIN_CATEGORY_SIZE, categoryById, visibleCategories } from "./categories";
 import { filterChips } from "./filter-chips";
 import { EMPTY_FILTERS } from "./filters";
-import { sortProducts } from "./sort";
+import { parseSort, sortLabel, sortProducts } from "./sort";
 import { computeSuperlatives } from "./superlatives";
 import { choice, flag, makeProduct, num, range } from "./test-fixtures";
 
@@ -25,6 +25,23 @@ describe("sortProducts", () => {
 
   it("sorts weight by the lighter end of a range", () => {
     expect(sortProducts([big, mid, light], "weight-asc").map((p) => p.slug)).toEqual(["light", "mid", "big"]);
+  });
+
+  it("sorts any numeric parameter both ways, missing values last either way", () => {
+    expect(sortProducts([light, mid, big], "weight-desc").map((p) => p.slug)).toEqual(["big", "mid", "light"]);
+    expect(sortProducts([big, mid, light], "capacity-asc").map((p) => p.slug)).toEqual(["light", "mid", "big"]);
+    expect(sortProducts([big, mid, light], "capacity-desc").map((p) => p.slug)).toEqual(["mid", "light", "big"]);
+  });
+
+  it("reads sort orders from the address and falls back to newest", () => {
+    expect(parseSort("height-asc")).toBe("height-asc");
+    expect(parseSort("burr-desc")).toBe("burr-desc");
+    expect(parseSort("name")).toBe("name");
+    expect(parseSort("height-up")).toBe("newest");
+    expect(parseSort("color-asc")).toBe("newest");
+    expect(parseSort(null)).toBe("newest");
+    expect(sortLabel("weight-desc")).toBe("Heaviest");
+    expect(sortLabel("burr-asc")).toBe("Smallest burrs");
   });
 
   it("falls back to brand and model when no release year is known", () => {
