@@ -15,6 +15,9 @@ import { httpUrlSchema, isValidHttpUrl, nonBlankString, slugSchema, sourceEviden
 // 一款产品的资料文件（kind: "product"）：先查结构，再按品类定义逐个参数查类型、选项和单位，
 // 数值参数把原文单位换算成规范单位。出错时一次列出全部问题。
 
+/** 一款最多收几张官方产品图。 */
+export const MAX_IMAGES = 6;
+
 const rangeSchema = z.object({ min: z.number(), max: z.number() }).strict();
 
 const rawFactSchema = z
@@ -57,7 +60,9 @@ const rawProductSchema = z
         })
         .strict(),
     ),
-    images: z.array(z.object({ path: nonBlankString, alt: nonBlankString, source: sourceEvidenceSchema }).strict()),
+    images: z
+      .array(z.object({ path: nonBlankString, alt: nonBlankString, source: sourceEvidenceSchema }).strict())
+      .max(MAX_IMAGES, { message: `最多 ${String(MAX_IMAGES)} 张图，只留这个型号的官方产品图` }),
     relations: relationsSchema.nullable(),
   })
   .strict();

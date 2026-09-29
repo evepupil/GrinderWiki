@@ -85,6 +85,12 @@ describe("parseProduct", () => {
     expect(issuesOf(productFile({ relations }))).toEqual(["relations.previousSlug"]);
   });
 
+  it("allows at most six product images", () => {
+    const image = { path: "images/1.png", alt: "Example", source: source() };
+    expect(issuesOf(productFile({ images: Array.from({ length: 6 }, () => image) }))).toEqual([]);
+    expect(issuesOf(productFile({ images: Array.from({ length: 7 }, () => image) }))).toEqual(["images"]);
+  });
+
   it("rejects unknown fields and a missing kind marker", () => {
     expect(issuesOf(productFile({ price: 199 }))).toEqual([""]);
     expect(issuesOf(productFile({ kind: "products" }))).toEqual(["kind"]);
