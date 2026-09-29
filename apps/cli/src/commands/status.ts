@@ -12,6 +12,8 @@ export interface BrandStatus {
   readonly total: number;
   readonly publishable: number;
   readonly withConflicts: number;
+  /** 标志图：logo、图标都有、只有一种或都没有。 */
+  readonly marks: string;
   readonly blocked: readonly { readonly slug: string; readonly reasons: readonly string[] }[];
 }
 
@@ -47,6 +49,7 @@ export function summarizeCatalog(
       total: list.length,
       publishable: list.length - blocked.length,
       withConflicts: list.filter((product) => product.unresolvedFacts.length > 0).length,
+      marks: [info?.logo ? "logo" : null, info?.icon ? "图标" : null].filter((mark) => mark !== null).join("+") || "—",
       blocked,
     };
   });
@@ -62,11 +65,11 @@ export function formatStatus(status: CatalogStatus): string {
   const lines = [
     `主库 ${String(status.total)} 款，能上网站 ${String(status.publishable)} 款，品牌 ${String(status.brands.length)} 个。`,
     "",
-    "| 品牌 | 国家 | 官网 | 主库里 | 能上网站 | 有说法不一 |",
-    "|---|---|---|---:|---:|---:|",
+    "| 品牌 | 国家 | 官网 | 标志 | 主库里 | 能上网站 | 有说法不一 |",
+    "|---|---|---|---|---:|---:|---:|",
     ...status.brands.map(
       (brand) =>
-        `| ${brand.name} | ${brand.country ?? "—"} | ${brand.website ?? "—"} | ${String(brand.total)} | ${String(brand.publishable)} | ${String(brand.withConflicts)} |`,
+        `| ${brand.name} | ${brand.country ?? "—"} | ${brand.website ?? "—"} | ${brand.marks} | ${String(brand.total)} | ${String(brand.publishable)} | ${String(brand.withConflicts)} |`,
     ),
   ];
   const blocked = status.brands.flatMap((brand) => brand.blocked);

@@ -7,10 +7,12 @@ import type { SiteContext } from "../site-config.js";
 export async function runExport(site: SiteContext): Promise<ExportResult> {
   const store = openCatalog(site.databasePath, site.siteId);
   try {
-    return await exportSiteData(store.readProducts(), site.category, {
+    return await exportSiteData(store.readProducts(), store.readBrands(), site.category, {
       dataFile: site.siteDataFile,
       imageDirectory: site.siteImageDirectory,
       imagePublicPath: "/products",
+      brandImageDirectory: site.siteBrandImageDirectory,
+      brandImagePublicPath: "/brand-marks",
     });
   } finally {
     store.close();

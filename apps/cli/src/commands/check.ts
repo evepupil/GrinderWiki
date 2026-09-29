@@ -4,14 +4,15 @@ import {
   InputError,
   parseInputFile,
   publicationIssues,
+  type BrandImageInput,
   type InputFile,
   type StoredProduct,
 } from "@wiki-forge/catalog";
-import { readAndInspectImages } from "@wiki-forge/storage";
+import { inspectLogoShape, readAndInspectBrandImage, readAndInspectImages } from "@wiki-forge/storage";
 import { errorMessage, readJsonFile, type SiteContext } from "../site-config.js";
 
 // 只检查、不写主库：苦工交资料前自己跑，主会话入库前也先跑一遍。
-// 产品文件还会真的打开每张图片，并提醒哪些地方还够不上网站的要求（不算出错）。
+// 产品文件和品牌标志图会真的打开每张图片；够不上网站要求的地方只提醒，不算出错。
 
 export interface CheckedFile {
   readonly file: string;
@@ -21,6 +22,11 @@ export interface CheckedFile {
   readonly summary: string;
 }
 
+/** 方形小图标至少要这么大，小圆标才不糊。 */
+const MIN_ICON_SIZE = 96;
+/** 横版标志裁掉空白后宽至少是高的这么多倍；更方的应该填到图标。 */
+const MIN_LOGO_RATIO = 1.5;
+
 function describe(parsed: InputFile): string {
   switch (parsed.kind) {
     case "product":
@@ -29,6 +35,85 @@ function describe(parsed: InputFile): string {
       return `品牌清单：${String(parsed.list.brands.length)} 个品牌`;
     case "models":
       return `型号清单：${parsed.list.brand} ${String(parsed.list.models.length)} 款`;
+    case "logos":
+      return `品牌标志：${String(parsed.list.logos.length)} 个品牌`;
+  }
+}
+
+interface BrandImageTarget {
+  readonly label: string;
+  readonly path: string;
+  readonly logo: BrandImageInput | null;
+  readonly icon: BrandImageInput | null;
+}
+
+/**
+ * 打开每张品牌标志图：打不开算出错。横版标志太方、底色不透明，图标不是正方形或太小，都只提醒。
+ */
+async function checkBrandImages(
+  targets: readonly BrandImageTarget[],
+  baseDirectory: string,
+): Promise<{ problems: string[]; reminders: string[] }> {
+  const problems: string[] = [];
+  const reminders: string[] = [];
+  for (const target of targets) {
+    if (target.logo !== null) {
+      try {
+        const logo = await readAndInspectBrandImage(target.logo, baseDirectory);
+        const shape = await inspectLogoShape(logo);
+        const size = `${String(shape.width)}×${String(shape.height)}`;
+        if (shape.width < shape.height * MIN_LOGO_RATIO) {
+          reminders.push(`${target.label}：横版标志接近方形（裁掉空白后 ${size}），方形的标志应填到图标`);
+        }
+        if (shape.opaque) {
+          reminders.push(`${target.label}：横版标志没有透明底，网页上会露出一块底色，尽量找透明底或矢量版`);
+        }
+      } catch (error) {
+        problems.push(`${target.path}.logo：${errorMessage(error)}`);
+      }
+    }
+    if (target.icon !== null) {
+      try {
+        const icon = await readAndInspectBrandImage(target.icon, baseDirectory);
+        const vector = icon.mimeType === "image/svg+xml";
+        if (Math.abs(icon.width - icon.height) > Math.max(icon.width, icon.height) * 0.1) {
+          reminders.push(`${target.label}：图标不是正方形（${String(icon.width)}×${String(icon.height)}）`);
+        } else if (!vector && Math.min(icon.width, icon.height) < MIN_ICON_SIZE) {
+          reminders.push(
+            `${target.label}：图标太小（${String(icon.width)}×${String(icon.height)}），至少 ${String(MIN_ICON_SIZE)} 像素`,
+          );
+        }
+      } catch (error) {
+        problems.push(`${target.path}.icon：${errorMessage(error)}`);
+      }
+    }
+  }
+  return { problems, reminders };
+}
+
+async function checkParsed(site: SiteContext, parsed: InputFile, baseDirectory: string) {
+  switch (parsed.kind) {
+    case "product": {
+      try {
+        const images = await readAndInspectImages(parsed.product.images, baseDirectory);
+        const stored: StoredProduct = { ...parsed.product, images };
+        return { problems: [], reminders: publicationIssues(stored, site.category) };
+      } catch (error) {
+        return { problems: [`images：${errorMessage(error)}`], reminders: [] };
+      }
+    }
+    case "brands":
+      return checkBrandImages(
+        parsed.list.brands.map((brand, index) => ({ ...brand, label: brand.name, path: `brands.${String(index)}` })),
+        baseDirectory,
+      );
+    case "logos":
+      return checkBrandImages(
+        parsed.list.logos.map((entry, index) => ({ ...entry, label: entry.brand, path: `logos.${String(index)}` })),
+        baseDirectory,
+      );
+    case "models":
+      return { problems: [], reminders: [] };
   }
 }
 
@@ -40,21 +125,8 @@ export async function checkFile(site: SiteContext, file: string): Promise<Checke
     const problems = error instanceof InputError ? error.issues.map(formatIssue) : [errorMessage(error)];
     return { file, parsed: null, problems, reminders: [], summary: "" };
   }
-  if (parsed.kind !== "product") return { file, parsed, problems: [], reminders: [], summary: describe(parsed) };
-
-  try {
-    const images = await readAndInspectImages(parsed.product.images, path.dirname(file));
-    const stored: StoredProduct = { ...parsed.product, images };
-    return {
-      file,
-      parsed,
-      problems: [],
-      reminders: publicationIssues(stored, site.category),
-      summary: describe(parsed),
-    };
-  } catch (error) {
-    return { file, parsed, problems: [`images：${errorMessage(error)}`], reminders: [], summary: describe(parsed) };
-  }
+  const { problems, reminders } = await checkParsed(site, parsed, path.dirname(file));
+  return { file, parsed, problems, reminders, summary: describe(parsed) };
 }
 
 export function formatCheckedFile(result: CheckedFile, root: string): string {
@@ -64,7 +136,8 @@ export function formatCheckedFile(result: CheckedFile, root: string): string {
   }
   const lines = [`合格    ${name}（${result.summary}）`];
   if (result.reminders.length > 0) {
-    lines.push("  还不能上网站：", ...result.reminders.map((reminder) => `  - ${reminder}`));
+    const heading = result.parsed?.kind === "product" ? "  还不能上网站：" : "  提醒：";
+    lines.push(heading, ...result.reminders.map((reminder) => `  - ${reminder}`));
   }
   return lines.join("\n");
 }

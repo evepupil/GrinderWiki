@@ -140,12 +140,45 @@ export interface BrandRecord {
   readonly source: SourceEvidence;
 }
 
+/** 品牌标志图的一张：path 相对资料文件所在目录；source 写图所在的官方页面。 */
+export interface BrandImageInput {
+  readonly path: string;
+  readonly source: SourceEvidence;
+}
+
+/** 主库里的品牌标志图；矢量标志原样存，导出网站时再转成普通图片。 */
+export interface StoredBrandImage {
+  readonly bytes: Uint8Array;
+  readonly mimeType: StoredImage["mimeType"] | "image/svg+xml";
+  readonly sha256: string;
+  readonly width: number;
+  readonly height: number;
+  readonly source: SourceEvidence;
+}
+
 /** 第 1 步「找品牌」交回的一条：品牌资料之外，还带给下一步用的目录页和美国销售情况。 */
 export interface BrandListEntry extends BrandRecord {
   readonly catalogUrl: string | null;
   readonly segments: readonly ("electric" | "manual")[];
   readonly usMarket: "yes" | "no" | "unknown";
   readonly notes: string | null;
+  /** 横版标志（品牌名的正式写法）。 */
+  readonly logo: BrandImageInput | null;
+  /** 方形小图标（官网的站点图标）。 */
+  readonly icon: BrandImageInput | null;
+}
+
+/** 给已有品牌补标志图的一条。 */
+export interface BrandLogoEntry {
+  readonly brand: string;
+  readonly logo: BrandImageInput | null;
+  readonly icon: BrandImageInput | null;
+  readonly notes: string | null;
+}
+
+export interface BrandLogoList {
+  readonly kind: "logos";
+  readonly logos: readonly BrandLogoEntry[];
 }
 
 export interface BrandList {

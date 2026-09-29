@@ -5,10 +5,11 @@ type Database = DatabaseConstructor.Database;
 
 // 主库的表结构和版本升级。版本 1 是旧版最早的结构；2 加了产品附加信息；
 // 3 给来源加上类别（官方、零售商、新闻稿），给品牌加上官网、国家和来源；
-// 4 品牌国家从英文国家名改成两位国家代码（例如 Italy → IT），认不出来的清空等重收。
+// 4 品牌国家从英文国家名改成两位国家代码（例如 Italy → IT），认不出来的清空等重收；
+// 5 加品牌标志图（横版标志和方形小图标）。
 // 旧库打开写入时按顺序升级，升级前由调用方先做一份升级备份。
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export const APPLICATION_ID = 1_464_225_073;
 
 const PRODUCT_METADATA_SQL = `
@@ -17,6 +18,20 @@ const PRODUCT_METADATA_SQL = `
     key TEXT NOT NULL CHECK (key IN ('brandInfo', 'relations')),
     value_json TEXT NOT NULL,
     PRIMARY KEY (product_slug, key)
+  );
+`;
+
+const BRAND_IMAGES_SQL = `
+  CREATE TABLE brand_images (
+    brand_id INTEGER NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK (role IN ('logo', 'icon')),
+    bytes BLOB NOT NULL,
+    mime_type TEXT NOT NULL CHECK (mime_type IN ('image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/svg+xml')),
+    sha256 TEXT NOT NULL,
+    width INTEGER NOT NULL CHECK (width > 0),
+    height INTEGER NOT NULL CHECK (height > 0),
+    source_id INTEGER NOT NULL REFERENCES sources(id),
+    PRIMARY KEY (brand_id, role)
   );
 `;
 
@@ -122,6 +137,8 @@ const SCHEMA_SQL = `
     source_id INTEGER NOT NULL REFERENCES sources(id),
     UNIQUE (product_slug, ordinal)
   );
+
+  ${BRAND_IMAGES_SQL}
 `;
 
 /** 品牌国家改存两位代码；主库里已有的英文国家名逐个换过去。 */
@@ -145,6 +162,7 @@ const UPGRADES: Readonly<Record<number, string | ((database: Database) => void)>
     ALTER TABLE brands ADD COLUMN source_id INTEGER REFERENCES sources(id);
   `,
   4: convertBrandCountries,
+  5: BRAND_IMAGES_SQL,
 };
 
 /** 各版本必须有的表和列：版本 1 的基础上，后面的版本逐步加。 */
@@ -190,6 +208,9 @@ function requiredColumns(version: number): Record<string, readonly string[]> {
   if (version >= 3) {
     columns["sources"] = [...(BASE_COLUMNS["sources"] ?? []), "kind"];
     columns["brands"] = [...(BASE_COLUMNS["brands"] ?? []), "website", "country", "source_id"];
+  }
+  if (version >= 5) {
+    columns["brand_images"] = ["brand_id", "role", "bytes", "mime_type", "sha256", "width", "height", "source_id"];
   }
   return columns;
 }

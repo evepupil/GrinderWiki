@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
@@ -6,7 +6,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseProduct } from "@wiki-forge/catalog";
 import { productFile, source, testCategory } from "../../catalog/src/test-fixtures.js";
-import { openCatalog, SCHEMA_VERSION } from "./index.js";
+import { inspectLogoShape, openCatalog, readAndInspectBrandImage, SCHEMA_VERSION } from "./index.js";
 import { APPLICATION_ID, convertBrandCountries } from "./migrations.js";
 
 let directory: string;
@@ -73,10 +73,10 @@ describe("catalog store", () => {
     expect(count.n).toBe(4);
   });
 
-  it("keeps brand details even before any of the brand's products arrive", () => {
+  it("keeps brand details even before any of the brand's products arrive", async () => {
     const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
     try {
-      store.saveBrands([
+      await store.saveBrands([
         { name: "Comandante", website: "https://www.comandantegrinder.com", country: "DE", source: source() },
       ]);
       expect(store.readBrands()).toEqual([
@@ -86,11 +86,71 @@ describe("catalog store", () => {
           country: "DE",
           source: source(),
           productCount: 0,
+          logo: null,
+          icon: null,
         },
       ]);
     } finally {
       store.close();
     }
+  });
+
+  it("saves brand logos and icons, vector logos included, and replaces them by role", async () => {
+    mkdirSync(join(directory, "logos"), { recursive: true });
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="50"><rect width="200" height="50" fill="#111"/></svg>';
+    writeFileSync(join(directory, "logos", "logo.svg"), svg);
+    await sharp({ create: { width: 128, height: 128, channels: 4, background: "#d62f45" } })
+      .png()
+      .toFile(join(directory, "logos", "icon.png"));
+    const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
+    try {
+      await store.saveBrands(
+        [
+          {
+            name: "Comandante",
+            website: "https://www.comandantegrinder.com",
+            country: "DE",
+            source: source(),
+            logo: { path: "logos/logo.svg", source: source() },
+            icon: null,
+          },
+        ],
+        directory,
+      );
+      await store.saveBrandLogos(
+        [{ brand: "Comandante", logo: null, icon: { path: "logos/icon.png", source: source() }, notes: null }],
+        directory,
+      );
+      const [brand] = store.readBrands();
+      expect(brand?.logo?.mimeType).toBe("image/svg+xml");
+      expect(brand?.icon).toMatchObject({ mimeType: "image/png", width: 128, height: 128 });
+      await expect(
+        store.saveBrandLogos(
+          [{ brand: "Nobody", logo: { path: "logos/logo.svg", source: source() }, icon: null, notes: null }],
+          directory,
+        ),
+      ).rejects.toThrow("主库里没有品牌");
+    } finally {
+      store.close();
+    }
+  });
+
+  it("measures a logo without its empty border and tells whether it has a see-through background", async () => {
+    mkdirSync(join(directory, "logos"), { recursive: true });
+    const bar = { input: { create: { width: 200, height: 40, channels: 4 as const, background: "#111111" } } };
+    await sharp({ create: { width: 300, height: 300, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([bar])
+      .png()
+      .toFile(join(directory, "logos", "padded.png"));
+    await sharp({ create: { width: 300, height: 100, channels: 3, background: "#ffffff" } })
+      .composite([bar])
+      .jpeg()
+      .toFile(join(directory, "logos", "boxed.jpg"));
+    const padded = await readAndInspectBrandImage({ path: "logos/padded.png", source: source() }, directory);
+    const boxed = await readAndInspectBrandImage({ path: "logos/boxed.jpg", source: source() }, directory);
+    expect(await inspectLogoShape(padded)).toEqual({ width: 200, height: 40, opaque: false });
+    expect(await inspectLogoShape(boxed)).toMatchObject({ opaque: true });
   });
 
   it("does not write through a read-only store", async () => {

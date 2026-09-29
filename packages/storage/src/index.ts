@@ -2,14 +2,37 @@ import { closeSync, mkdirSync, openSync, realpathSync, statSync, unlinkSync } fr
 import { dirname, resolve } from "node:path";
 import Database from "better-sqlite3";
 import type DatabaseConstructor from "better-sqlite3";
-import type { BrandRecord, CategoryDefinition, ProductInput, StoredProduct } from "@wiki-forge/catalog";
+import type {
+  BrandImageInput,
+  BrandLogoEntry,
+  BrandRecord,
+  CategoryDefinition,
+  ProductInput,
+  StoredProduct,
+} from "@wiki-forge/catalog";
 import { backupCatalog } from "./backup.js";
-import { readAndInspectImages } from "./images.js";
+import { readAndInspectBrandImage, readAndInspectImages } from "./images.js";
 import { assertCurrentSchema, initializeSchema, upgradeSchema, verifySchema } from "./migrations.js";
 import { createMigrationBackup } from "./migration-backup.js";
-import { CatalogRepository, type StoredBrand } from "./repository.js";
+import { CatalogRepository, type BrandImages, type StoredBrand } from "./repository.js";
 
 // 本机主库的唯一入口。命令只通过这里读写，不直接写 SQL。
+
+/** 品牌资料，可以顺带标志图。 */
+export type BrandWithImages = BrandRecord & {
+  readonly logo?: BrandImageInput | null;
+  readonly icon?: BrandImageInput | null;
+};
+
+async function readBrandImages(
+  brand: { readonly logo?: BrandImageInput | null; readonly icon?: BrandImageInput | null },
+  imageBaseDirectory: string,
+): Promise<BrandImages> {
+  return {
+    ...(brand.logo ? { logo: await readAndInspectBrandImage(brand.logo, imageBaseDirectory) } : {}),
+    ...(brand.icon ? { icon: await readAndInspectBrandImage(brand.icon, imageBaseDirectory) } : {}),
+  };
+}
 
 export interface OpenCatalogOptions {
   readonly readonly?: boolean;
@@ -18,7 +41,10 @@ export interface OpenCatalogOptions {
 export interface CatalogStore {
   /** 保存一款已检查过的产品，图片路径相对 imageBaseDirectory；同一款再存就是整体更新。 */
   saveProduct(product: ProductInput, category: CategoryDefinition, imageBaseDirectory: string): Promise<void>;
-  saveBrands(brands: readonly BrandRecord[]): void;
+  /** 保存品牌资料；带了标志图的一起存，图片路径相对 imageBaseDirectory。 */
+  saveBrands(brands: readonly BrandWithImages[], imageBaseDirectory?: string): Promise<void>;
+  /** 给已有品牌补标志图。 */
+  saveBrandLogos(entries: readonly BrandLogoEntry[], imageBaseDirectory: string): Promise<void>;
   readProducts(): StoredProduct[];
   readBrands(): StoredBrand[];
   backup(destination: string): Promise<string>;
@@ -59,9 +85,18 @@ class SqliteCatalogStore implements CatalogStore {
     this.repository.saveProduct(product, images, definitions);
   }
 
-  saveBrands(brands: readonly BrandRecord[]): void {
+  async saveBrands(brands: readonly BrandWithImages[], imageBaseDirectory = "."): Promise<void> {
     this.assertWritable();
-    this.repository.saveBrands(brands);
+    const images = new Map<string, BrandImages>();
+    for (const brand of brands) images.set(brand.name, await readBrandImages(brand, imageBaseDirectory));
+    this.repository.saveBrands(brands, images);
+  }
+
+  async saveBrandLogos(entries: readonly BrandLogoEntry[], imageBaseDirectory: string): Promise<void> {
+    this.assertWritable();
+    const images = new Map<string, BrandImages>();
+    for (const entry of entries) images.set(entry.brand, await readBrandImages(entry, imageBaseDirectory));
+    this.repository.saveBrandImages(images);
   }
 
   readProducts(): StoredProduct[] {
@@ -159,6 +194,6 @@ export function openCatalog(databasePath: string, siteId: string, options?: Open
   }
 }
 
-export { readAndInspectImages } from "./images.js";
+export { inspectLogoShape, readAndInspectBrandImage, readAndInspectImages, type LogoShape } from "./images.js";
 export { SCHEMA_VERSION } from "./migrations.js";
 export type { StoredBrand } from "./repository.js";

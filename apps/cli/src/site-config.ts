@@ -21,6 +21,8 @@ export interface SiteContext {
   /** 网站读取的数据文件和网页图片目录。 */
   readonly siteDataFile: string;
   readonly siteImageDirectory: string;
+  /** 网站上的品牌标志图目录。 */
+  readonly siteBrandImageDirectory: string;
 }
 
 /** 从本文件的位置往上找仓库根目录，命令不依赖当前所在目录。 */
@@ -71,6 +73,7 @@ export function loadSiteContext(siteId: string, projectRoot = findProjectRoot())
     inboxDirectory: path.join(siteDirectory, "inbox"),
     siteDataFile: path.join(projectRoot, "apps", "site", "src", "data", `${siteId}.json`),
     siteImageDirectory: path.join(projectRoot, "apps", "site", "public", "products"),
+    siteBrandImageDirectory: path.join(projectRoot, "apps", "site", "public", "brand-marks"),
   };
 }
 

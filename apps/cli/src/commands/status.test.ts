@@ -22,8 +22,24 @@ describe("summarizeCatalog", () => {
     const status = summarizeCatalog(
       [stored("a-one", "Alpha", true), stored("a-two", "Alpha", false)],
       [
-        { name: "Alpha", website: "https://alpha.example", country: "IT", source: source(), productCount: 2 },
-        { name: "Beta", website: "https://beta.example", country: null, source: source(), productCount: 0 },
+        {
+          name: "Alpha",
+          website: "https://alpha.example",
+          country: "IT",
+          source: source(),
+          productCount: 2,
+          logo: null,
+          icon: null,
+        },
+        {
+          name: "Beta",
+          website: "https://beta.example",
+          country: null,
+          source: source(),
+          productCount: 0,
+          logo: null,
+          icon: null,
+        },
       ],
       testCategory,
     );

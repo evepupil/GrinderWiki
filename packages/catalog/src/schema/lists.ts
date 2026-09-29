@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { COUNTRY_CODE_MESSAGE, isCountryCode } from "../countries.js";
 import { InputError, issuesFromZod, type InputIssue } from "../issues.js";
-import type { BrandList, ModelList } from "../types.js";
+import type { BrandList, BrandLogoList, ModelList } from "../types.js";
 import { httpUrlSchema, nonBlankString, slugSchema, sourceEvidenceSchema } from "./primitives.js";
 
-// 第 1 步交回的品牌清单（kind: "brands"）和第 2 步交回的型号清单（kind: "models"）。
+// 第 1 步交回的品牌清单（kind: "brands"）、第 2 步交回的型号清单（kind: "models"），
+// 以及给已有品牌补标志图的清单（kind: "logos"）。
+
+const brandImageSchema = z.object({ path: nonBlankString, source: sourceEvidenceSchema }).strict();
 
 const brandListSchema = z
   .object({
@@ -21,6 +24,8 @@ const brandListSchema = z
             segments: z.array(z.enum(["electric", "manual"])).min(1, { message: "至少写一类：electric 或 manual" }),
             usMarket: z.enum(["yes", "no", "unknown"]),
             notes: nonBlankString.nullable(),
+            logo: brandImageSchema.nullable().optional(),
+            icon: brandImageSchema.nullable().optional(),
           })
           .strict(),
       )
@@ -71,7 +76,12 @@ export function parseBrandList(input: unknown): BrandList {
   if (issues.length > 0) throw new InputError(issues);
   return {
     kind: "brands",
-    brands: parsed.data.brands.map((brand) => ({ ...brand, name: brand.name.trim() })),
+    brands: parsed.data.brands.map((brand) => ({
+      ...brand,
+      name: brand.name.trim(),
+      logo: brand.logo ?? null,
+      icon: brand.icon ?? null,
+    })),
   };
 }
 
@@ -85,4 +95,39 @@ export function parseModelList(input: unknown): ModelList {
   });
   if (issues.length > 0) throw new InputError(issues);
   return parsed.data;
+}
+
+const logoListSchema = z
+  .object({
+    kind: z.literal("logos"),
+    logos: z
+      .array(
+        z
+          .object({
+            brand: nonBlankString,
+            logo: brandImageSchema.nullable(),
+            icon: brandImageSchema.nullable(),
+            notes: nonBlankString.nullable(),
+          })
+          .strict(),
+      )
+      .min(1, { message: "至少要有一个品牌" }),
+  })
+  .strict();
+
+export function parseLogoList(input: unknown): BrandLogoList {
+  const parsed = logoListSchema.safeParse(input);
+  if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
+  const repeated = duplicates(parsed.data.logos.map((entry) => entry.brand));
+  const issues: InputIssue[] = [];
+  parsed.data.logos.forEach((entry, index) => {
+    if (repeated.has(entry.brand.trim().toLowerCase())) {
+      issues.push({ path: `logos.${String(index)}.brand`, message: "品牌重复出现" });
+    }
+    if (entry.logo === null && entry.icon === null && entry.notes === null) {
+      issues.push({ path: `logos.${String(index)}`, message: "logo 和 icon 都找不到时，在 notes 里写明找过哪些地方" });
+    }
+  });
+  if (issues.length > 0) throw new InputError(issues);
+  return { kind: "logos", logos: parsed.data.logos.map((entry) => ({ ...entry, brand: entry.brand.trim() })) };
 }

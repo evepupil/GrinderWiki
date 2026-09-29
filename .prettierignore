@@ -10,3 +10,4 @@ apps/site/out
 apps/site/next-env.d.ts
 apps/site/src/data
 apps/site/public/products
+apps/site/public/brand-marks

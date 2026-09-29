@@ -10,6 +10,7 @@ import type {
   ProductRelations,
   SourceEvidence,
   SourceKind,
+  StoredBrandImage,
   StoredImage,
   StoredProduct,
   Unit,
@@ -68,6 +69,22 @@ interface BrandRow {
   readonly excerpt: string | null;
   readonly kind: SourceKind | null;
   readonly product_count: number;
+  readonly id: number;
+}
+
+interface BrandImageRow extends SourceRow {
+  readonly role: "logo" | "icon";
+  readonly bytes: Buffer;
+  readonly mime_type: StoredBrandImage["mimeType"];
+  readonly sha256: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** 一个品牌这次要写入的标志图；没给的那种保持原样。 */
+export interface BrandImages {
+  readonly logo?: StoredBrandImage;
+  readonly icon?: StoredBrandImage;
 }
 
 /** 主库里的品牌：只从产品里带出来的品牌还没有官网、国家和来源。 */
@@ -77,6 +94,8 @@ export interface StoredBrand {
   readonly country: string | null;
   readonly source: SourceEvidence | null;
   readonly productCount: number;
+  readonly logo: StoredBrandImage | null;
+  readonly icon: StoredBrandImage | null;
 }
 
 const SOURCE_COLUMNS = "s.url, s.title, s.retrieved_at, s.excerpt, s.kind";
@@ -196,7 +215,32 @@ function deleteOrphanSources(database: Database): void {
       AND NOT EXISTS (SELECT 1 FROM candidate_sources WHERE source_id = sources.id)
       AND NOT EXISTS (SELECT 1 FROM product_images WHERE source_id = sources.id)
       AND NOT EXISTS (SELECT 1 FROM brands WHERE source_id = sources.id)
+      AND NOT EXISTS (SELECT 1 FROM brand_images WHERE source_id = sources.id)
   `);
+}
+
+/** 按角色替换一个品牌的标志图。 */
+function writeBrandImages(database: Database, brandId: number, images: BrandImages): void {
+  const remove = database.prepare("DELETE FROM brand_images WHERE brand_id = ? AND role = ?");
+  const insert = database.prepare(
+    `INSERT INTO brand_images (brand_id, role, bytes, mime_type, sha256, width, height, source_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  for (const role of ["logo", "icon"] as const) {
+    const image = images[role];
+    if (image === undefined) continue;
+    remove.run(brandId, role);
+    insert.run(
+      brandId,
+      role,
+      Buffer.from(image.bytes),
+      image.mimeType,
+      image.sha256,
+      image.width,
+      image.height,
+      insertSource(database, image.source),
+    );
+  }
 }
 
 export class CatalogRepository {
@@ -287,12 +331,27 @@ export class CatalogRepository {
   }
 
   /** 保存品牌清单里的官网、国家和来源；同名品牌整体更新。 */
-  saveBrands(brands: readonly BrandRecord[]): void {
+  saveBrands(brands: readonly BrandRecord[], images: ReadonlyMap<string, BrandImages> = new Map()): void {
     const save = this.database.transaction(() => {
       const update = this.database.prepare("UPDATE brands SET website = ?, country = ?, source_id = ? WHERE id = ?");
       for (const brand of brands) {
         const brandId = ensureBrand(this.database, brand.name);
         update.run(brand.website, brand.country, insertSource(this.database, brand.source), brandId);
+        writeBrandImages(this.database, brandId, images.get(brand.name) ?? {});
+      }
+      deleteOrphanSources(this.database);
+    });
+    save.immediate();
+  }
+
+  /** 给已有品牌补标志图；主库里没有的品牌报错，要先入库品牌清单。 */
+  saveBrandImages(images: ReadonlyMap<string, BrandImages>): void {
+    const save = this.database.transaction(() => {
+      const find = this.database.prepare("SELECT id FROM brands WHERE name = ?");
+      for (const [name, brandImages] of images) {
+        const brand = find.get(name) as { readonly id: number } | undefined;
+        if (brand === undefined) throw new Error(`主库里没有品牌「${name}」，先入库它的品牌清单`);
+        writeBrandImages(this.database, brand.id, brandImages);
       }
       deleteOrphanSources(this.database);
     });
@@ -302,13 +361,32 @@ export class CatalogRepository {
   readBrands(): StoredBrand[] {
     const rows = this.database
       .prepare(
-        `SELECT b.name, b.website, b.country, ${SOURCE_COLUMNS},
+        `SELECT b.id, b.name, b.website, b.country, ${SOURCE_COLUMNS},
                 (SELECT COUNT(*) FROM products AS p WHERE p.brand_id = b.id) AS product_count
          FROM brands AS b
          LEFT JOIN sources AS s ON s.id = b.source_id
          ORDER BY b.name`,
       )
       .all() as BrandRow[];
+    const imageRows = this.database.prepare(
+      `SELECT bi.role, bi.bytes, bi.mime_type, bi.sha256, bi.width, bi.height, ${SOURCE_COLUMNS}
+       FROM brand_images AS bi JOIN sources AS s ON s.id = bi.source_id
+       WHERE bi.brand_id = ?`,
+    );
+    const imagesOf = (brandId: number): { logo: StoredBrandImage | null; icon: StoredBrandImage | null } => {
+      const found: { logo: StoredBrandImage | null; icon: StoredBrandImage | null } = { logo: null, icon: null };
+      for (const row of imageRows.all(brandId) as BrandImageRow[]) {
+        found[row.role] = {
+          bytes: Uint8Array.from(row.bytes),
+          mimeType: row.mime_type,
+          sha256: row.sha256,
+          width: row.width,
+          height: row.height,
+          source: toSourceEvidence(row),
+        };
+      }
+      return found;
+    };
     return rows.map((row) => ({
       name: row.name,
       website: row.website,
@@ -318,6 +396,7 @@ export class CatalogRepository {
           ? null
           : { url: row.url, title: row.title, retrievedAt: row.retrieved_at, excerpt: row.excerpt, kind: row.kind },
       productCount: row.product_count,
+      ...imagesOf(row.id),
     }));
   }
 

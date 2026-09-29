@@ -29,7 +29,11 @@ export async function runIngest(site: SiteContext, files: readonly string[]): Pr
             lines.push({ file, status: "saved", message: formatCheckedFile(checked, site.projectRoot) });
             break;
           case "brands":
-            store.saveBrands(checked.parsed.list.brands);
+            await store.saveBrands(checked.parsed.list.brands, path.dirname(file));
+            lines.push({ file, status: "saved", message: formatCheckedFile(checked, site.projectRoot) });
+            break;
+          case "logos":
+            await store.saveBrandLogos(checked.parsed.list.logos, path.dirname(file));
             lines.push({ file, status: "saved", message: formatCheckedFile(checked, site.projectRoot) });
             break;
           case "models":

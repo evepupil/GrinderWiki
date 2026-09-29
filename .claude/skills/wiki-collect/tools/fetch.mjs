@@ -211,7 +211,53 @@ function pageExtras(html, base) {
   const pdfs = new Set();
   for (const match of html.matchAll(/href=["']([^"']+\.pdf(?:\?[^"']*)?)["']/gi))
     pdfs.add(absolute(decodeEntities(match[1]), base));
-  return { title, images: [...images].filter(Boolean).slice(0, 20), pdfs: [...pdfs].filter(Boolean).slice(0, 10) };
+  return {
+    title,
+    images: [...images].filter(Boolean).slice(0, 20),
+    pdfs: [...pdfs].filter(Boolean).slice(0, 10),
+    ...brandMarks(html, base),
+  };
+}
+
+/** 品牌标志线索：站点图标（link rel=icon、apple-touch-icon）和名字里带 logo 的图片。 */
+function brandMarks(html, base) {
+  const icons = [];
+  for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = match[0];
+    const rel = /rel=["']([^"']+)["']/i.exec(tag)?.[1] ?? "";
+    if (!/icon/i.test(rel)) continue;
+    const href = /href=["']([^"']+)["']/i.exec(tag)?.[1];
+    if (!href) continue;
+    const sizes = /sizes=["']([^"']+)["']/i.exec(tag)?.[1] ?? "";
+    icons.push(`${rel}${sizes ? ` ${sizes}` : ""}：${absolute(decodeEntities(href), base)}`);
+  }
+  const logos = new Set();
+  for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (!/logo/i.test(tag)) continue;
+    const src = /(?:data-src|src)=["']([^"']+)["']/i.exec(tag)?.[1];
+    if (src && !src.startsWith("data:")) logos.add(absolute(decodeEntities(src), base));
+  }
+  return { icons: icons.slice(0, 10), logos: [...logos].filter(Boolean).slice(0, 10) };
+}
+
+/** 页面里直接写在网页中的矢量 logo（带 logo 字样的 svg 标签），存成文件，最多 3 个。 */
+function saveInlineLogos(html, finalUrl, evidenceDirectory) {
+  const saved = [];
+  for (const match of html.matchAll(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi)) {
+    const opening = /<svg\b[^>]*>/i.exec(match[0])?.[0] ?? "";
+    if (!/logo/i.test(opening)) continue;
+    let svg = match[0];
+    if (!/xmlns=/i.test(opening)) svg = svg.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+    const path = join(
+      evidenceDirectory,
+      evidenceName(finalUrl, "svg").replace(/\.svg$/, `-inline-logo-${saved.length + 1}.svg`),
+    );
+    writeFileSync(path, svg);
+    saved.push(path);
+    if (saved.length === 3) break;
+  }
+  return saved;
 }
 
 /** Shopify 商店的产品页：取同一产品的 .js 数据（标题、各版本、全部图片）。 */
@@ -298,6 +344,7 @@ async function fetchPage(options) {
     const html = result.body.toString("utf8");
     text = htmlToText(html);
     extras = pageExtras(html, result.finalUrl);
+    extras.inlineLogos = saveInlineLogos(html, result.finalUrl, evidenceDirectory);
     products = productsFromJsonLd(html);
     shopify = await shopifyProduct(html, result.finalUrl, evidenceDirectory).catch(() => null);
     if (result.status === 200)
@@ -343,6 +390,10 @@ async function fetchPage(options) {
       ),
     );
   }
+  if (extras.icons?.length > 0)
+    report.push("", "站点图标（做方形小图标用，优先 apple-touch-icon 或 192 以上的 PNG）：", ...extras.icons);
+  if (extras.logos?.length > 0) report.push("", "带 logo 字样的图片：", ...extras.logos);
+  if (extras.inlineLogos?.length > 0) report.push("", "页面里内嵌的矢量 logo，已存成文件：", ...extras.inlineLogos);
   if (extras.images.length > 0) report.push("", "图片地址：", ...extras.images);
   if (extras.pdfs.length > 0) report.push("", "页面上的 PDF（说明书、规格表常在这里）：", ...extras.pdfs);
   const hits = findLines(text, options.find);
@@ -370,10 +421,15 @@ async function fetchImage(options) {
   const metadata = await sharp(result.body)
     .metadata()
     .catch(() => null);
-  if (metadata === null || !["jpeg", "png", "webp", "avif", "heif"].includes(metadata.format)) {
-    throw new Error(`这个网址不是能打开的图片（${result.type || "未知类型"}）`);
+  if (metadata === null || !["jpeg", "png", "webp", "avif", "heif", "svg"].includes(metadata.format)) {
+    const ico = /icon|ico/i.test(result.type) || /\.ico(\?|$)/i.test(result.finalUrl);
+    throw new Error(
+      ico
+        ? "ICO 格式的图标打不开，换 apple-touch-icon 或 PNG 格式的图标"
+        : `这个网址不是能打开的图片（${result.type || "未知类型"}）`,
+    );
   }
-  const extension = { jpeg: "jpg", png: "png", webp: "webp", avif: "avif", heif: "avif" }[metadata.format];
+  const extension = { jpeg: "jpg", png: "png", webp: "webp", avif: "avif", heif: "avif", svg: "svg" }[metadata.format];
   const base =
     options.name ??
     new URL(result.finalUrl).pathname
