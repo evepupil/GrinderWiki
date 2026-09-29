@@ -1,0 +1,114 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { parseInputFile } from "./input.js";
+import { InputError } from "./issues.js";
+import { publicationIssues } from "./publication.js";
+import { parseCategory } from "./schema/category.js";
+import { parseBrandList, parseModelList } from "./schema/lists.js";
+import { parseProduct } from "./schema/product.js";
+import { productFile, source, testCategory } from "./test-fixtures.js";
+import type { StoredProduct } from "./types.js";
+
+const brand = {
+  name: "Comandante",
+  website: "https://www.comandantegrinder.com",
+  country: "Germany",
+  source: source({ url: "https://www.comandantegrinder.com/about" }),
+  catalogUrl: "https://www.comandantegrinder.com/shop",
+  segments: ["manual"],
+  usMarket: "yes",
+  notes: null,
+};
+
+function pathsOf(parse: () => unknown): string[] {
+  try {
+    parse();
+  } catch (error) {
+    if (error instanceof InputError) return error.issues.map((issue) => issue.path);
+    throw error;
+  }
+  return [];
+}
+
+describe("brand and model lists", () => {
+  it("accepts a brand list and flags repeated brands", () => {
+    expect(parseBrandList({ kind: "brands", brands: [brand] }).brands[0]?.country).toBe("Germany");
+    expect(
+      pathsOf(() => parseBrandList({ kind: "brands", brands: [brand, { ...brand, name: " comandante " }] })),
+    ).toEqual(["brands.0.name", "brands.1.name"]);
+  });
+
+  it("requires a catalog source for a model list and unique slugs", () => {
+    const model = {
+      model: "C40 MK4",
+      slug: "comandante-c40-mk4",
+      officialUrl: "https://www.comandantegrinder.com/c40",
+      availability: "available",
+      notes: null,
+    };
+    const list = { kind: "models", brand: "Comandante", models: [model], sources: [source()] };
+    expect(parseModelList(list).models).toHaveLength(1);
+    expect(pathsOf(() => parseModelList({ ...list, sources: [] }))).toEqual(["sources"]);
+    expect(pathsOf(() => parseModelList({ ...list, models: [model, model] }))).toEqual([
+      "models.0.slug",
+      "models.1.slug",
+    ]);
+  });
+
+  it("dispatches a file by its kind marker", () => {
+    expect(parseInputFile({ kind: "brands", brands: [brand] }, testCategory).kind).toBe("brands");
+    expect(parseInputFile(productFile(), testCategory).kind).toBe("product");
+    expect(pathsOf(() => parseInputFile({ brands: [brand] }, testCategory))).toEqual(["kind"]);
+  });
+});
+
+describe("publicationIssues", () => {
+  function stored(overrides: Partial<StoredProduct> = {}): StoredProduct {
+    const product = parseProduct(productFile(), testCategory);
+    const image = {
+      bytes: new Uint8Array([1]),
+      mimeType: "image/png" as const,
+      sha256: "x",
+      width: 1,
+      height: 1,
+      alt: "a",
+      source: source(),
+    };
+    return { ...product, images: [image], ...overrides };
+  }
+
+  it("passes a product with enough sourced facts, the required type and an image", () => {
+    expect(publicationIssues(stored(), testCategory)).toEqual([]);
+  });
+
+  it("explains what is missing before a product can go on the site", () => {
+    const product = stored();
+    const rest = Object.fromEntries(
+      Object.entries(product.facts).filter(([key]) => key !== "grinder_type" && key !== "burr_diameter"),
+    );
+    expect(publicationIssues(stored({ facts: rest, images: [] }), testCategory)).toEqual([
+      "grinder_type：必填参数还没有确定的值",
+      "有来源的参数只有 2 个，至少要 3 个",
+      "还没有产品图",
+    ]);
+  });
+
+  it("does not count conflicting values as confirmed", () => {
+    const product = stored();
+    const unresolvedFacts = [{ key: "grinder_type", candidates: [] }];
+    expect(publicationIssues({ ...product, unresolvedFacts }, testCategory)).toContain(
+      "grinder_type：必填参数还没有确定的值",
+    );
+  });
+});
+
+describe("site category file", () => {
+  it("parses the grinder category definition", () => {
+    const raw: unknown = JSON.parse(
+      readFileSync(new URL("../../../sites/grinders/category.json", import.meta.url), "utf8"),
+    );
+    const category = parseCategory(raw);
+    expect(category.parameters.map((parameter) => parameter.key)).toContain("burr_diameter");
+    expect(category.minimumFacts).toBe(5);
+  });
+});

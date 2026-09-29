@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+import { runBackup } from "./commands/backup.js";
+import { checkFile, formatCheckedFile } from "./commands/check.js";
+import { runExport } from "./commands/export.js";
+import { runIngest } from "./commands/ingest.js";
+import { formatStatus, runStatus } from "./commands/status.js";
+import { collectInputFiles } from "./input-files.js";
+import { errorMessage, loadSiteContext, parseSiteId } from "./site-config.js";
+
+// 本机数据命令入口：pnpm wiki <命令> --site <站点> ...
+
+const USAGE = [
+  "用法：",
+  "  pnpm wiki check  --site <站点> (--file <资料文件>... | --dir <目录>...)  只检查，不写主库",
+  "  pnpm wiki ingest --site <站点> (--file <资料文件>... | --dir <目录>...)  检查后写进主库",
+  "  pnpm wiki backup --site <站点> [--out <新文件>]                          备份主库",
+  "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片",
+  "  pnpm wiki status --site <站点>                                          按品牌看主库现状",
+].join("\n");
+
+interface Options {
+  readonly site: string | undefined;
+  readonly files: readonly string[];
+  readonly dirs: readonly string[];
+  readonly out: string | undefined;
+}
+
+function parseOptions(args: readonly string[]): Options {
+  let site: string | undefined;
+  let out: string | undefined;
+  const files: string[] = [];
+  const dirs: string[] = [];
+  for (let index = 0; index < args.length; index += 1) {
+    const flag = args[index];
+    const value = args[index + 1];
+    if (value === undefined || value.startsWith("--")) throw new Error(`${String(flag)} 后面要跟一个值`);
+    index += 1;
+    switch (flag) {
+      case "--site":
+        site = value;
+        break;
+      case "--file":
+        files.push(value);
+        break;
+      case "--dir":
+        dirs.push(value);
+        break;
+      case "--out":
+        out = value;
+        break;
+      default:
+        throw new Error(`不认识的参数：${String(flag)}`);
+    }
+  }
+  return { site, files, dirs, out };
+}
+
+async function main(argv: readonly string[]): Promise<number> {
+  const [command, ...rest] = argv;
+  if (command === undefined || command === "help" || command === "--help" || command === "-h") {
+    process.stdout.write(`${USAGE}\n`);
+    return command === undefined ? 1 : 0;
+  }
+
+  const options = parseOptions(rest);
+  const site = loadSiteContext(parseSiteId(options.site));
+
+  switch (command) {
+    case "check": {
+      const results = await Promise.all(
+        collectInputFiles(options.files, options.dirs).map((file) => checkFile(site, file)),
+      );
+      for (const result of results) process.stdout.write(`${formatCheckedFile(result, site.projectRoot)}\n`);
+      const failed = results.filter((result) => result.problems.length > 0).length;
+      process.stdout.write(
+        `\n共 ${String(results.length)} 个文件，${String(results.length - failed)} 个合格，${String(failed)} 个不合格\n`,
+      );
+      return failed > 0 ? 1 : 0;
+    }
+    case "ingest": {
+      const lines = await runIngest(site, collectInputFiles(options.files, options.dirs));
+      for (const line of lines) process.stdout.write(`${line.message}\n`);
+      const count = (status: string): number => lines.filter((line) => line.status === status).length;
+      process.stdout.write(
+        `\n入库 ${String(count("saved"))} 个，跳过 ${String(count("skipped"))} 个，失败 ${String(count("failed"))} 个\n`,
+      );
+      return count("failed") > 0 ? 1 : 0;
+    }
+    case "backup": {
+      process.stdout.write(`备份写到：${await runBackup(site, options.out)}\n`);
+      return 0;
+    }
+    case "export": {
+      const result = await runExport(site);
+      process.stdout.write(`导出 ${String(result.exported)} 款到网站数据，跳过 ${String(result.skipped.length)} 款\n`);
+      for (const skipped of result.skipped)
+        process.stdout.write(`  - ${skipped.slug}：${skipped.reasons.join("；")}\n`);
+      return 0;
+    }
+    case "status": {
+      process.stdout.write(`${formatStatus(runStatus(site))}\n`);
+      return 0;
+    }
+    default:
+      process.stderr.write(`不认识的命令：${command}\n${USAGE}\n`);
+      return 1;
+  }
+}
+
+main(process.argv.slice(2)).then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: unknown) => {
+    process.stderr.write(`${errorMessage(error)}\n`);
+    process.exitCode = 1;
+  },
+);

@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import type { ProductFact, SourceEvidence } from "@wiki-forge/catalog";
+import { cleanQuote, groupSources, toSiteSpec } from "./site-data.js";
+
+function source(url: string, excerpt: string, overrides: Partial<SourceEvidence> = {}): SourceEvidence {
+  return { url, title: "Page", retrievedAt: "2026-09-29T10:00:00Z", excerpt, kind: "official", ...overrides };
+}
+
+describe("groupSources", () => {
+  it("numbers each web page once and keeps every parameter's own quote", () => {
+    const facts: Record<string, ProductFact> = {
+      weight: { value: 640, unit: "g", sources: [source("https://a.com/p", "Weight 640 g")] },
+      burr_diameter: {
+        value: 48,
+        unit: "mm",
+        sources: [source("https://a.com/p", "48 mm burrs"), source("https://b.com/r", "48mm", { kind: "retailer" })],
+      },
+    };
+    const { sources, citations } = groupSources(facts);
+    expect(sources).toEqual([
+      { url: "https://a.com/p", title: "Page", retrievedAt: "2026-09-29", kind: "official" },
+      { url: "https://b.com/r", title: "Page", retrievedAt: "2026-09-29", kind: "retailer" },
+    ]);
+    expect(citations).toEqual({
+      burr_diameter: [
+        { source: 0, quote: "48 mm burrs" },
+        { source: 1, quote: "48mm" },
+      ],
+      weight: [{ source: 0, quote: "Weight 640 g" }],
+    });
+  });
+});
+
+describe("cleanQuote", () => {
+  it("removes Chinese notes left in old excerpts", () => {
+    expect(cleanQuote("Weight: 640g（官网规格表）；Capacity：35g")).toBe("Weight: 640g; Capacity: 35g");
+  });
+});
+
+describe("toSiteSpec", () => {
+  it("shapes each value type for the site", () => {
+    expect(toSiteSpec({ value: { min: 35, max: 40 }, unit: "g", sources: [] }, undefined)).toEqual({
+      kind: "range",
+      min: 35,
+      max: 40,
+      unit: "g",
+    });
+    expect(toSiteSpec({ value: ["espresso"], unit: null, sources: [] }, undefined)).toEqual({
+      kind: "multiselect",
+      value: ["espresso"],
+    });
+    expect(
+      toSiteSpec(
+        { value: "flat", unit: null, sources: [] },
+        {
+          key: "burr_shape",
+          label: "Shape",
+          description: "d",
+          group: "g",
+          type: "enum",
+          unit: null,
+          options: ["flat"],
+          sortable: false,
+        },
+      ),
+    ).toEqual({ kind: "enum", value: "flat" });
+  });
+});

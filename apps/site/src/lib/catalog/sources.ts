@@ -65,3 +65,16 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 export function formatCheckedDate(isoDate: string): string {
   return dateFormat.format(new Date(`${isoDate}T00:00:00Z`));
 }
+
+const KIND_LABELS: Record<Source["kind"], string | null> = {
+  official: null,
+  retailer: "Retailer",
+  press: "Press",
+};
+
+/** 来源下面那行小字：站点名、非官方来源的类别、核查日期，例如「seattlecoffeegear.com · Retailer · Checked Sep 26, 2026」。 */
+export function sourceMeta(source: Source): string {
+  return [sourceHost(source.url), KIND_LABELS[source.kind], `Checked ${formatCheckedDate(source.retrievedAt)}`]
+    .filter((part) => part !== null)
+    .join(" · ");
+}

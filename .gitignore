@@ -46,6 +46,8 @@ blob-report/
 Thumbs.db
 Desktop.ini
 
-# 旧库导出的样板数据和网页图片，随时可用 pnpm data:legacy 重新生成
+# 主库导出的网站数据和网页图片，随时可用 pnpm wiki export --site grinders 重新生成
+# 苦工交来的资料、原网页存档和图片，入库后只留本机
+sites/*/inbox/
 apps/site/src/data/
 apps/site/public/products/

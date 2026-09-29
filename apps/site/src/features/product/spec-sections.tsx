@@ -3,7 +3,7 @@ import { SpecLabel } from "@/components/catalog/spec-label";
 import { displaySpec } from "@/lib/catalog/display";
 import { groupedParameters } from "@/lib/catalog/parameters";
 import type { GeneratedAnswer } from "@/lib/catalog/questions";
-import { formatCheckedDate, sourceHost, type SourceNumbering } from "@/lib/catalog/sources";
+import { sourceMeta, type SourceNumbering } from "@/lib/catalog/sources";
 import { enumValue } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
 
@@ -97,9 +97,7 @@ export function SourceList({ numbering }: { numbering: SourceNumbering }) {
               >
                 {source.title}
               </a>
-              <p className="text-sm text-muted-foreground">
-                {sourceHost(source.url)} · Checked {formatCheckedDate(source.retrievedAt)}
-              </p>
+              <p className="text-sm text-muted-foreground">{sourceMeta(source)}</p>
             </div>
           </li>
         ))}

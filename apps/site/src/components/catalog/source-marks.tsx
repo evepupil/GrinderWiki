@@ -2,7 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatCheckedDate, sourceHost, type CitationMark, type NumberedSource } from "@/lib/catalog/sources";
+import { sourceMeta, type CitationMark, type NumberedSource } from "@/lib/catalog/sources";
 
 /**
  * 参数值旁的来源角标（功能 6.4、8.10）：像论文脚注的小编号，点开是来源网页、核查日期和原文摘录。
@@ -41,9 +41,7 @@ export function SourceMarks({
                 <span className="min-w-0">{source.title}</span>
                 <ArrowUpRight className="mt-0.5 size-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
               </a>
-              <p className="text-sm text-muted-foreground">
-                {sourceHost(source.url)} · Checked {formatCheckedDate(source.retrievedAt)}
-              </p>
+              <p className="text-sm text-muted-foreground">{sourceMeta(source)}</p>
               {mark.quote !== "" ? (
                 <blockquote className="mt-3 border-l-2 border-input pl-3 text-sm leading-relaxed">
                   “{mark.quote}”

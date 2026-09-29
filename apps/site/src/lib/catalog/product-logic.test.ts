@@ -33,8 +33,8 @@ describe("numberSources", () => {
   const product = makeProduct({
     slug: "duo",
     sources: [
-      { url: "https://example.com/manual.pdf", title: "Manual", retrievedAt: "2026-09-26" },
-      { url: "https://example.com/duo", title: "Product page", retrievedAt: "2026-09-25" },
+      { url: "https://example.com/manual.pdf", title: "Manual", retrievedAt: "2026-09-26", kind: "official" },
+      { url: "https://example.com/duo", title: "Product page", retrievedAt: "2026-09-25", kind: "official" },
     ],
     citations: {
       grinder_type: [{ source: 0, quote: "Electric grinder" }],
