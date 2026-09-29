@@ -74,6 +74,7 @@ sites/<站点>/inbox/                    苦工交资料的地方，不进 git
   - 有没有把运输重量当成产品重量；
   - 图片是不是这个型号。
 - 复核交回的问题逐条判真伪，成立的退回原来的收集苦工改，改完重新 check、ingest。
+- 复核苦工看不到图片内容。每批导出后跑 `node .claude/skills/wiki-collect/tools/image-sheet.mjs --site <站点>`，把每款的主图拼成总览图，主会话逐张看：场景照、只拍一部分的特写、别的型号的图，退回换一张整台机器、干净背景的产品图。
 
 ## 并行和节奏
 
@@ -93,6 +94,7 @@ pnpm wiki ingest --site grinders --dir sites/grinders/inbox/products/<品牌标�
 pnpm wiki backup --site grinders   # 每批入库后备份一次
 pnpm wiki status --site grinders   # 按品牌看现状，抄进数据进度
 pnpm wiki export --site grinders   # 导出网站数据和图片，再 pnpm build 看页面
+pnpm wiki remove --site grinders --slug <型号标识>   # 核实后超出范围的（例如美国买不到），删之前自动备份
 ```
 
 - 同一款再交就整体更新，入库可以反复执行。
@@ -115,15 +117,17 @@ pnpm wiki export --site grinders   # 导出网站数据和图片，再 pnpm buil
 
 ## 附带的文件
 
-| 文件                         | 给谁看             | 讲什么                                     |
-| ---------------------------- | ------------------ | ------------------------------------------ |
-| `templates/任务书-找品牌.md` | 主会话填好发给苦工 | 第 1 步                                    |
-| `templates/任务书-列型号.md` | 同上               | 第 2 步                                    |
-| `templates/任务书-收一款.md` | 同上               | 第 3 步                                    |
-| `templates/任务书-复核.md`   | 同上               | 第 4 步                                    |
-| `templates/任务书-补标志.md` | 同上               | 给已有品牌补横版标志和方形小图标           |
-| `references/资料格式.md`     | 苦工               | 三种文件的格式、完整样例、单位写法         |
-| `references/取网页.md`       | 苦工               | 取单页工具怎么用、去哪找参数、打不开怎么办 |
-| `references/来源规则.md`     | 苦工、复核         | 来源类别、原话怎么摘、说法不一怎么办       |
-| `tools/fetch.mjs`            | 苦工               | 取单页工具                                 |
-| `sites/<站点>/收集说明.md`   | 苦工、主会话       | 这个品类的参数怎么看、常见坑、找品牌的起点 |
+| 文件                         | 给谁看             | 讲什么                                                 |
+| ---------------------------- | ------------------ | ------------------------------------------------------ |
+| `templates/任务书-找品牌.md` | 主会话填好发给苦工 | 第 1 步                                                |
+| `templates/任务书-列型号.md` | 同上               | 第 2 步                                                |
+| `templates/任务书-收一款.md` | 同上               | 第 3 步                                                |
+| `templates/任务书-复核.md`   | 同上               | 第 4 步                                                |
+| `templates/任务书-补标志.md` | 同上               | 给已有品牌补横版标志和方形小图标                       |
+| `references/资料格式.md`     | 苦工               | 三种文件的格式、完整样例、单位写法                     |
+| `references/取网页.md`       | 苦工               | 取单页工具怎么用、去哪找参数、打不开怎么办             |
+| `references/来源规则.md`     | 苦工、复核         | 来源类别、原话怎么摘、说法不一怎么办                   |
+| `tools/fetch.mjs`            | 苦工               | 取单页工具                                             |
+| `tools/brief.mjs`            | 主会话             | 拿品牌清单、型号清单批量填任务书                       |
+| `tools/image-sheet.mjs`      | 主会话             | 把每款的主图拼成总览图，逐张看有没有场景照、特写、错图 |
+| `sites/<站点>/收集说明.md`   | 苦工、主会话       | 这个品类的参数怎么看、常见坑、找品牌的起点             |
