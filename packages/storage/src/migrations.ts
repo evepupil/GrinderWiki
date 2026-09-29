@@ -6,10 +6,11 @@ type Database = DatabaseConstructor.Database;
 // 主库的表结构和版本升级。版本 1 是旧版最早的结构；2 加了产品附加信息；
 // 3 给来源加上类别（官方、零售商、新闻稿），给品牌加上官网、国家和来源；
 // 4 品牌国家从英文国家名改成两位国家代码（例如 Italy → IT），认不出来的清空等重收；
-// 5 加品牌标志图（横版标志和方形小图标）。
+// 5 加品牌标志图（横版标志和方形小图标）；
+// 6 给各表引用来源的列加索引：每次入库都要清一遍没人用的来源，没有索引时要逐行读图片表，主库一大就很慢。
 // 旧库打开写入时按顺序升级，升级前由调用方先做一份升级备份。
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 export const APPLICATION_ID = 1_464_225_073;
 
 const PRODUCT_METADATA_SQL = `
@@ -33,6 +34,16 @@ const BRAND_IMAGES_SQL = `
     source_id INTEGER NOT NULL REFERENCES sources(id),
     PRIMARY KEY (brand_id, role)
   );
+`;
+
+/** 清没人用的来源时按这些列查，每列一个索引。 */
+const SOURCE_INDEXES_SQL = `
+  CREATE INDEX IF NOT EXISTS product_sources_source ON product_sources(source_id);
+  CREATE INDEX IF NOT EXISTS parameter_sources_source ON parameter_sources(source_id);
+  CREATE INDEX IF NOT EXISTS candidate_sources_source ON candidate_sources(source_id);
+  CREATE INDEX IF NOT EXISTS product_images_source ON product_images(source_id);
+  CREATE INDEX IF NOT EXISTS brands_source ON brands(source_id);
+  CREATE INDEX IF NOT EXISTS brand_images_source ON brand_images(source_id);
 `;
 
 function metadataTableSql(version: number): string {
@@ -139,6 +150,8 @@ const SCHEMA_SQL = `
   );
 
   ${BRAND_IMAGES_SQL}
+
+  ${SOURCE_INDEXES_SQL}
 `;
 
 /** 品牌国家改存两位代码；主库里已有的英文国家名逐个换过去。 */
@@ -163,6 +176,7 @@ const UPGRADES: Readonly<Record<number, string | ((database: Database) => void)>
   `,
   4: convertBrandCountries,
   5: BRAND_IMAGES_SQL,
+  6: SOURCE_INDEXES_SQL,
 };
 
 /** 各版本必须有的表和列：版本 1 的基础上，后面的版本逐步加。 */

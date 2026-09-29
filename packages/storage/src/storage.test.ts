@@ -246,6 +246,10 @@ describe("schema upgrade", () => {
 
     const database = new Database(path, { readonly: true });
     expect(database.pragma("user_version", { simple: true })).toBe(SCHEMA_VERSION);
+    const index = database
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'product_images_source'")
+      .get();
+    expect(index).toEqual({ name: "product_images_source" });
     database.close();
   });
 
