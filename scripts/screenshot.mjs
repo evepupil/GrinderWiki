@@ -106,6 +106,9 @@ const SCENES = {
   "country-desktop": { context: desktop, path: "/countries/united-states/" },
   "country-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/countries/taiwan/" },
   "country-mobile": { context: mobile, path: "/countries/china/", fullPage: true },
+  "country-italy": { context: desktop, path: "/countries/italy/" },
+  "brand-mahlkonig": { context: desktop, path: "/brands/mahlkonig/" },
+  "product-x54-full": { context: desktop, path: "/grinders/mahlkonig-x54/", fullPage: true },
   "home-countries": {
     context: desktop,
     path: "/",
