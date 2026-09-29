@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "./logo";
 import { LanguageMenu, MainMenu } from "./main-menu";
 import { PrimaryNav } from "./primary-nav";
@@ -14,12 +15,12 @@ export function SiteHeader({ searchItems }: { searchItems: readonly SearchItem[]
           <SearchPill items={searchItems} />
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <a
+          <Link
             href="/rankings/"
             className="hidden h-10 items-center rounded-full px-4 text-sm font-medium transition-colors hover:bg-muted xl:inline-flex"
           >
             Rankings
-          </a>
+          </Link>
           <LanguageMenu className="hidden md:grid" />
           <MainMenu />
         </div>

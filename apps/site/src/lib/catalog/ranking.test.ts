@@ -63,12 +63,18 @@ describe("categories", () => {
     expect(categoryById("nope").id).toBe("all");
   });
 
+  const scaled = Array.from({ length: MIN_CATEGORY_SIZE }, (_, i) =>
+    makeProduct({ slug: `s${i}`, specs: { scale_dosing: flag(true) } }),
+  );
+  const plain = makeProduct({ slug: "plain" });
+
   it("hides categories that do not have enough products yet", () => {
-    const scaled = Array.from({ length: MIN_CATEGORY_SIZE }, (_, i) =>
-      makeProduct({ slug: `s${i}`, specs: { scale_dosing: flag(true) } }),
-    );
-    expect(visibleCategories(scaled.slice(0, MIN_CATEGORY_SIZE - 1)).map((c) => c.id)).toEqual(["all"]);
-    expect(visibleCategories(scaled).map((c) => c.id)).toEqual(["all", "scale"]);
+    expect(visibleCategories([plain, ...scaled.slice(0, MIN_CATEGORY_SIZE - 1)]).map((c) => c.id)).toEqual(["all"]);
+    expect(visibleCategories([plain, ...scaled]).map((c) => c.id)).toEqual(["all", "scale"]);
+  });
+
+  it("hides categories that match every product, since they narrow nothing", () => {
+    expect(visibleCategories(scaled).map((c) => c.id)).toEqual(["all"]);
   });
 });
 

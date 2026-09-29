@@ -9,6 +9,8 @@ import {
   Scale,
   type LucideIcon,
 } from "lucide-react";
+import { BrandAvatar } from "@/components/catalog/brand-avatar";
+import { brandHref } from "@/lib/catalog/brands";
 import { displayInline } from "@/lib/catalog/display";
 import { parameterDef } from "@/lib/catalog/parameters";
 import type { Highlight, HighlightKind } from "@/lib/catalog/summary";
@@ -89,16 +91,11 @@ export function BrandRow({ product, count }: { product: Product; count: number }
   const host = new URL(product.officialUrl).hostname.replace(/^www\./, "");
   return (
     <div className="flex items-center gap-4">
-      <span
-        aria-hidden="true"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-sm font-semibold text-background"
-      >
-        {/^\d/.test(product.brand) ? product.brand.slice(0, 2) : product.brand[0]}
-      </span>
+      <BrandAvatar name={product.brand} />
       <div className="min-w-0">
         <p className="font-semibold">
           Made by{" "}
-          <a href={`/?brand=${encodeURIComponent(product.brand)}`} className="underline underline-offset-2">
+          <a href={brandHref(product.brand)} className="underline underline-offset-2">
             {product.brand}
           </a>
         </p>

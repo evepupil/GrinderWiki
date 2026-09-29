@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { brandHref } from "@/lib/catalog/brands";
 import { compareHref } from "@/lib/catalog/similar";
 import type { Product } from "@/lib/catalog/types";
 import { ShareButton } from "./share-button";
@@ -24,7 +25,7 @@ export function ProductHeader({ product, name }: { product: Product; name: strin
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <a href={`/?brand=${encodeURIComponent(product.brand)}`} className="hover:text-foreground hover:underline">
+            <a href={brandHref(product.brand)} className="hover:text-foreground hover:underline">
               {product.brand}
             </a>
           </li>

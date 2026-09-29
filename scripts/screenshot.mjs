@@ -92,6 +92,18 @@ const SCENES = {
       await page.waitForTimeout(400);
     },
   },
+  "brands-desktop": { context: desktop, path: "/brands/" },
+  "brand-desktop": { context: desktop, path: "/brands/baratza/" },
+  "brand-mobile": { context: mobile, path: "/brands/1zpresso/", fullPage: true },
+  "rankings-desktop": { context: desktop, path: "/rankings/", fullPage: true },
+  "ranking-desktop": { context: desktop, path: "/rankings/lightest-hand/", fullPage: true },
+  "ranking-mobile": { context: mobile, path: "/rankings/largest-burrs/" },
+  "glossary-desktop": { context: desktop, path: "/glossary/", fullPage: true },
+  "term-desktop": { context: desktop, path: "/glossary/burr-size/", fullPage: true },
+  "term-options": { context: desktop, path: "/glossary/burr-shape/", fullPage: true },
+  "term-mobile": { context: mobile, path: "/glossary/weight/", fullPage: true },
+  "notfound-desktop": { context: desktop, path: "/no-such-page/" },
+  "table-desktop": { context: desktop, path: "/?c=electric&view=table" },
   "filters-desktop": {
     context: desktop,
     path: "/",
@@ -144,7 +156,15 @@ try {
     await context.route(`${ORIGIN}/**`, (route) => {
       const url = new URL(route.request().url());
       const file = resolveFile(url.pathname);
-      if (!file) return route.fulfill({ status: 404, body: "not found" });
+      // 不存在的网址返回构建出的 404 页，和静态托管的行为一致。
+      if (!file) {
+        const notFound = join(OUT_DIR, "404.html");
+        return route.fulfill({
+          status: 404,
+          body: readFileSync(notFound),
+          headers: { "content-type": TYPES[".html"] },
+        });
+      }
       return route.fulfill({
         status: 200,
         body: readFileSync(file),
@@ -169,6 +189,26 @@ try {
       });
       await page.waitForLoadState("networkidle");
     }
+    // 懒加载的图片可能在网络空闲之后才开始下载，下载完也要再解码才画得出来：
+    // 等画面里的图片都解码完再截，否则会截到空白的图片底块。
+    // 横向滚动条里藏在右边的图片不在画面里，不会加载，不用等。
+    const imagesReady = await page.evaluate(async () => {
+      const inView = [...document.images].filter((img) => {
+        const box = img.getBoundingClientRect();
+        return (
+          box.width > 0 &&
+          box.bottom > 0 &&
+          box.top < window.innerHeight &&
+          box.right > 0 &&
+          box.left < window.innerWidth
+        );
+      });
+      const decoded = Promise.all(inView.map((img) => img.decode().catch(() => undefined))).then(() => true);
+      const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 5000));
+      return Promise.race([decoded, timeout]);
+    });
+    if (!imagesReady) errors.push("images in view did not finish loading");
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.screenshot({ path: join(SHOT_DIR, `${name}.png`), fullPage: scene.fullPage === true });
     console.log(`${name}: ok${errors.length ? `, errors: ${errors.join(" | ")}` : ""}`);
     await context.close();

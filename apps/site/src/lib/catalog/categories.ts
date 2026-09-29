@@ -104,7 +104,14 @@ export function categoryById(id: string | null | undefined): Category {
   return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0]!;
 }
 
-/** 只保留有足够产品的分类；「All」始终保留。 */
+/**
+ * 只保留有足够产品、又真能缩小范围的分类；「All」始终保留。
+ * 品牌页里一个品牌全是电动的，「Electric」和「All」是同一批产品，就不显示。
+ */
 export function visibleCategories(products: readonly Product[]): Category[] {
-  return CATEGORIES.filter((c) => c.id === "all" || products.filter(c.matches).length >= MIN_CATEGORY_SIZE);
+  return CATEGORIES.filter((c) => {
+    if (c.id === "all") return true;
+    const count = products.filter(c.matches).length;
+    return count >= MIN_CATEGORY_SIZE && count < products.length;
+  });
 }

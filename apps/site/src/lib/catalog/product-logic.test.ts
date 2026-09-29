@@ -144,7 +144,8 @@ describe("positionOf", () => {
 describe("comparison rules", () => {
   it("marks the better value only when the parameter has a direction and values differ", () => {
     expect([...bestProducts([encore, duo], def("burr_diameter"))]).toEqual(["niche-duo"]);
-    expect(bestProducts([encore, duo], def("weight")).size).toBe(0);
+    expect([...bestProducts([encore, duo], def("weight"))]).toEqual(["encore"]);
+    expect(bestProducts([encore, duo], def("power")).size).toBe(0);
     expect(bestProducts([encore, esp], def("burr_diameter")).size).toBe(0);
     expect(bestProducts([encore, q], def("burr_diameter")).size).toBe(0);
   });

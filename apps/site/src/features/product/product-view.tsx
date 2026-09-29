@@ -37,7 +37,8 @@ export function ProductView({ product, products }: { product: Product; products:
   const highlights = highlightsOf(product, listed);
   const similar = similarProducts(product, listed, 10);
   const pairs = comparisonPartners(product, listed, 3).map((partner) => [product, partner] as const);
-  const brandCount = products.filter((p) => p.brand === product.brand).length;
+  // 和品牌列表、品牌页默认列出的款数一致：只算在售的。
+  const brandCount = listed.filter((p) => p.brand === product.brand).length;
 
   return (
     <>

@@ -194,37 +194,40 @@ function FilterPanel({ scope, allProducts, brands, filters, onApply, onDone }: P
           />
         </FilterSection>
 
-        <FilterSection title="Brand">
-          <div className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-            {brands.map((brand) => {
-              const count = brandCounts.get(brand) ?? 0;
-              const checked = draft.brands.includes(brand);
-              const disabled = count === 0 && !checked;
-              return (
-                <label
-                  key={brand}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-4 text-base",
-                    disabled && "cursor-not-allowed opacity-40",
-                  )}
-                >
-                  <Checkbox
-                    checked={checked}
-                    disabled={disabled}
-                    onCheckedChange={(state) =>
-                      update({
-                        brands: state === true ? [...draft.brands, brand] : draft.brands.filter((b) => b !== brand),
-                      })
-                    }
-                    className="size-6 rounded-md"
-                  />
-                  <span className="flex-1">{brand}</span>
-                  <span className="text-sm text-muted-foreground tabular-nums">{count}</span>
-                </label>
-              );
-            })}
-          </div>
-        </FilterSection>
+        {/* 品牌页上品牌已经固定，不再出现品牌一节。 */}
+        {brands.length > 1 ? (
+          <FilterSection title="Brand">
+            <div className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+              {brands.map((brand) => {
+                const count = brandCounts.get(brand) ?? 0;
+                const checked = draft.brands.includes(brand);
+                const disabled = count === 0 && !checked;
+                return (
+                  <label
+                    key={brand}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-4 text-base",
+                      disabled && "cursor-not-allowed opacity-40",
+                    )}
+                  >
+                    <Checkbox
+                      checked={checked}
+                      disabled={disabled}
+                      onCheckedChange={(state) =>
+                        update({
+                          brands: state === true ? [...draft.brands, brand] : draft.brands.filter((b) => b !== brand),
+                        })
+                      }
+                      className="size-6 rounded-md"
+                    />
+                    <span className="flex-1">{brand}</span>
+                    <span className="text-sm text-muted-foreground tabular-nums">{count}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </FilterSection>
+        ) : null}
 
         <FilterSection title="Features">
           <ToggleChip

@@ -1,3 +1,4 @@
+import { brandHref } from "@/lib/catalog/brands";
 import { displayInline } from "@/lib/catalog/display";
 import { PARAMETERS } from "@/lib/catalog/parameters";
 import type { GeneratedAnswer } from "@/lib/catalog/questions";
@@ -33,7 +34,7 @@ export function ProductStructuredData({
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Grinders", item: "/" },
-        { "@type": "ListItem", position: 2, name: product.brand, item: `/?brand=${encodeURIComponent(product.brand)}` },
+        { "@type": "ListItem", position: 2, name: product.brand, item: brandHref(product.brand) },
         { "@type": "ListItem", position: 3, name: product.model },
       ],
     },

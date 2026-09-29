@@ -1,7 +1,8 @@
 import { numericSpan } from "./specs";
 import type { Product } from "./types";
 
-// 同类之最标签（功能 10.2）：某项参数在当前展示的产品里独占第一才标，并列不标。
+// 同类之最标签（功能 10.2）：某项参数在传入的这批产品里独占第一才标，并列不标。
+// 页面上一律传全站在售的产品，所以标签的意思是「全站第一」。
 export interface SuperlativeRule {
   key: string;
   direction: "max" | "min";
