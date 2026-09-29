@@ -45,6 +45,8 @@ export interface CatalogStore {
   saveBrands(brands: readonly BrandWithImages[], imageBaseDirectory?: string): Promise<void>;
   /** 给已有品牌补标志图。 */
   saveBrandLogos(entries: readonly BrandLogoEntry[], imageBaseDirectory: string): Promise<void>;
+  /** 删掉一款产品；主库里没有这款时返回 false。 */
+  deleteProduct(slug: string): boolean;
   readProducts(): StoredProduct[];
   readBrands(): StoredBrand[];
   backup(destination: string): Promise<string>;
@@ -83,6 +85,11 @@ class SqliteCatalogStore implements CatalogStore {
     const images = await readAndInspectImages(product.images, imageBaseDirectory);
     const definitions = new Map(category.parameters.map((definition) => [definition.key, definition]));
     this.repository.saveProduct(product, images, definitions);
+  }
+
+  deleteProduct(slug: string): boolean {
+    this.assertWritable();
+    return this.repository.deleteProduct(slug);
   }
 
   async saveBrands(brands: readonly BrandWithImages[], imageBaseDirectory = "."): Promise<void> {
@@ -140,6 +147,9 @@ class SqliteCatalogStore implements CatalogStore {
  * 打开主库：文件不存在就新建；写入模式下旧版本自动升级（升级前先备份一份）；
  * 只读模式不升级，旧版本只能备份，读产品前要先用写入模式打开一次。
  */
+/** 主库被别的命令占着写的时候，最多等这么久。 */
+const LOCK_WAIT_MS = 30_000;
+
 export function openCatalog(databasePath: string, siteId: string, options?: OpenCatalogOptions): CatalogStore {
   if (databasePath.length === 0) throw new Error("Database path must not be empty");
   if (siteId.trim().length === 0 || siteId.includes("\0")) {
@@ -168,7 +178,12 @@ export function openCatalog(databasePath: string, siteId: string, options?: Open
 
   let database: DatabaseConstructor.Database | undefined;
   try {
-    database = new Database(canonicalPath, { fileMustExist: true, ...(readonlyMode ? { readonly: true } : {}) });
+    // 几路入库、导出可能同时打开主库；拿不到锁时最多等 30 秒，别直接报「数据库被锁住」。
+    database = new Database(canonicalPath, {
+      fileMustExist: true,
+      timeout: LOCK_WAIT_MS,
+      ...(readonlyMode ? { readonly: true } : {}),
+    });
     database.pragma("foreign_keys = ON");
     if (readonlyMode) database.pragma("query_only = ON");
 

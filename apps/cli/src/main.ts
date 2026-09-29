@@ -3,6 +3,7 @@ import { runBackup } from "./commands/backup.js";
 import { checkFile, formatCheckedFile } from "./commands/check.js";
 import { runExport } from "./commands/export.js";
 import { runIngest } from "./commands/ingest.js";
+import { runRemove } from "./commands/remove.js";
 import { formatStatus, runStatus } from "./commands/status.js";
 import { collectInputFiles } from "./input-files.js";
 import { errorMessage, loadSiteContext, parseSiteId } from "./site-config.js";
@@ -16,6 +17,7 @@ const USAGE = [
   "  pnpm wiki backup --site <站点> [--out <新文件>]                          备份主库",
   "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片",
   "  pnpm wiki status --site <站点>                                          按品牌看主库现状",
+  "  pnpm wiki remove --site <站点> --slug <型号标识>...                      从主库删掉产品（删之前自动备份）",
 ].join("\n");
 
 interface Options {
@@ -23,6 +25,7 @@ interface Options {
   readonly files: readonly string[];
   readonly dirs: readonly string[];
   readonly out: string | undefined;
+  readonly slugs: readonly string[];
 }
 
 function parseOptions(args: readonly string[]): Options {
@@ -30,6 +33,7 @@ function parseOptions(args: readonly string[]): Options {
   let out: string | undefined;
   const files: string[] = [];
   const dirs: string[] = [];
+  const slugs: string[] = [];
   for (let index = 0; index < args.length; index += 1) {
     const flag = args[index];
     const value = args[index + 1];
@@ -48,11 +52,14 @@ function parseOptions(args: readonly string[]): Options {
       case "--out":
         out = value;
         break;
+      case "--slug":
+        slugs.push(value);
+        break;
       default:
         throw new Error(`不认识的参数：${String(flag)}`);
     }
   }
-  return { site, files, dirs, out };
+  return { site, files, dirs, out, slugs };
 }
 
 async function main(argv: readonly string[]): Promise<number> {
@@ -96,6 +103,13 @@ async function main(argv: readonly string[]): Promise<number> {
       for (const skipped of result.skipped)
         process.stdout.write(`  - ${skipped.slug}：${skipped.reasons.join("；")}\n`);
       return 0;
+    }
+    case "remove": {
+      const result = await runRemove(site, options.slugs);
+      process.stdout.write(`删之前的备份：${result.backupPath}\n`);
+      for (const slug of result.removed) process.stdout.write(`已删：${slug}\n`);
+      for (const slug of result.missing) process.stdout.write(`主库里没有：${slug}\n`);
+      return result.missing.length > 0 ? 1 : 0;
     }
     case "status": {
       process.stdout.write(`${formatStatus(runStatus(site))}\n`);

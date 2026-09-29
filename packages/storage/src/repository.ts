@@ -215,6 +215,21 @@ function ensureBrand(database: Database, name: string): number {
   return created;
 }
 
+/** 一款产品挂着的全部资料：来源、参数、说法不一的候选、图片、关系。 */
+const PRODUCT_DETAIL_TABLES = [
+  "product_sources",
+  "parameters",
+  "unresolved_candidates",
+  "product_images",
+  "product_metadata",
+] as const;
+
+function deleteProductDetails(database: Database, slug: string): void {
+  for (const table of PRODUCT_DETAIL_TABLES) {
+    database.prepare(`DELETE FROM ${table} WHERE product_slug = ?`).run(slug);
+  }
+}
+
 /** 删掉只因产品入库顺手建出来、现在已经没有产品也没有品牌资料的品牌。 */
 function deleteOrphanBrands(database: Database): void {
   database.exec(`
@@ -293,15 +308,7 @@ export class CatalogRepository {
           product.availability,
         );
 
-      for (const table of [
-        "product_sources",
-        "parameters",
-        "unresolved_candidates",
-        "product_images",
-        "product_metadata",
-      ]) {
-        this.database.prepare(`DELETE FROM ${table} WHERE product_slug = ?`).run(product.slug);
-      }
+      deleteProductDetails(this.database, product.slug);
 
       const insertProductSource = this.database.prepare(
         "INSERT INTO product_sources (product_slug, role, source_id) VALUES (?, ?, ?)",
@@ -348,6 +355,18 @@ export class CatalogRepository {
     });
 
     save.immediate();
+  }
+
+  /** 删掉一款产品和它的全部资料，顺带清掉没人用的来源和空品牌；主库里没有这款时返回 false。 */
+  deleteProduct(slug: string): boolean {
+    const remove = this.database.transaction(() => {
+      deleteProductDetails(this.database, slug);
+      const removed = this.database.prepare("DELETE FROM products WHERE slug = ?").run(slug).changes > 0;
+      deleteOrphanBrands(this.database);
+      deleteOrphanSources(this.database);
+      return removed;
+    });
+    return remove.immediate();
   }
 
   /** 保存品牌清单里的官网、国家和来源；同名品牌整体更新。 */

@@ -88,6 +88,25 @@ describe("catalog store", () => {
     }
   });
 
+  it("removes a product with everything attached to it, and reports products it does not have", async () => {
+    await writeImage();
+    const path = join(directory, "catalog.sqlite");
+    const store = openCatalog(path, "grinders");
+    try {
+      await store.saveProduct(parseProduct(productFile({ brand: "Nobody" }), testCategory), testCategory, directory);
+      expect(store.deleteProduct("example-hand-grinder")).toBe(true);
+      expect(store.deleteProduct("example-hand-grinder")).toBe(false);
+      expect(store.readProducts()).toEqual([]);
+      expect(store.readBrands()).toEqual([]);
+    } finally {
+      store.close();
+    }
+    const database = new Database(path, { readonly: true });
+    const count = database.prepare("SELECT COUNT(*) AS n FROM sources").get() as { n: number };
+    database.close();
+    expect(count.n).toBe(0);
+  });
+
   it("keeps brand details even before any of the brand's products arrive", async () => {
     const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
     try {
