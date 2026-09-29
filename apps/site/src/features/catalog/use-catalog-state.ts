@@ -16,9 +16,12 @@ export function parseColumns(value: string | null): string[] {
 }
 
 /** 从网址读出首页的全部条件：分类、关键词、筛选、排序，以及卡片还是表格、表格显示哪些列。 */
-export function useCatalogState(knownBrands: readonly string[]) {
+export function useCatalogState(knownBrands: readonly string[], knownCountries: readonly string[]) {
   const params = useUrlSearch();
-  const filters = useMemo(() => parseFilters(params, knownBrands), [params, knownBrands]);
+  const filters = useMemo(
+    () => parseFilters(params, knownBrands, knownCountries),
+    [params, knownBrands, knownCountries],
+  );
   const colsParam = params.get("cols");
   const columns = useMemo(() => parseColumns(colsParam), [colsParam]);
   return {
@@ -29,7 +32,20 @@ export function useCatalogState(knownBrands: readonly string[]) {
     layout: (params.get("view") === "table" ? "table" : "grid") as ResultsLayout,
     columns,
     /** 条件一变，「显示更多」就从头算。 */
-    resetKey: ["c", "q", "sort", "brand", "type", "shape", "adjustment", "burr", "weight", "scale", "availability"]
+    resetKey: [
+      "c",
+      "q",
+      "sort",
+      "brand",
+      "country",
+      "type",
+      "shape",
+      "adjustment",
+      "burr",
+      "weight",
+      "scale",
+      "availability",
+    ]
       .map((key) => params.get(key) ?? "")
       .join("|"),
   };

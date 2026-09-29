@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductView } from "@/features/product/product-view";
-import { loadProducts } from "@/lib/catalog/data";
+import { loadBrands, loadCountryPageCodes, loadProducts } from "@/lib/catalog/data";
 import { productName } from "@/lib/catalog/specs";
 import { keyFactsLine, typePhrase } from "@/lib/catalog/summary";
 
@@ -29,5 +29,7 @@ export default async function ProductPage({ params }: PageProps<"/grinders/[slug
   const { slug } = await params;
   const products = loadProducts();
   const product = products.find((p) => p.slug === slug) ?? notFound();
-  return <ProductView product={product} products={products} />;
+  const brand = loadBrands().find((b) => b.name === product.brand);
+  const countryLinked = brand?.country != null && loadCountryPageCodes().has(brand.country);
+  return <ProductView product={product} products={products} brand={brand} countryLinked={countryLinked} />;
 }

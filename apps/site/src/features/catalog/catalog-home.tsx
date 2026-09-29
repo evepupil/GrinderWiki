@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { CompareToggle } from "@/components/catalog/card-actions";
 import { ProductCard } from "@/components/catalog/product-card";
 import { visibleCategories, type Category } from "@/lib/catalog/categories";
+import { countryName, type CountryShelf } from "@/lib/catalog/countries";
 import { filterChips } from "@/lib/catalog/filter-chips";
 import { activeFilterCount, matchesFilters } from "@/lib/catalog/filters";
 import { buildRankings } from "@/lib/catalog/rankings";
@@ -21,20 +22,38 @@ import { ResultsTable } from "./results-table";
 import { ResultsView, type ResultChip } from "./results-view";
 import { catalogActions, useCatalogState } from "./use-catalog-state";
 
-const NO_BRANDS: readonly string[] = [];
+const NONE: readonly string[] = [];
+const NO_COUNTRIES: readonly CountryShelf[] = [];
 
 /**
  * 首页（产品列表页，功能 16.1）。没有任何条件时按 Airbnb 首页分组展示；
  * 选了分类、搜索或筛选后变成结果网格。全部条件都在网址里。
- * 传入品牌时就是品牌页的产品列表（功能 11.2）：只在这个品牌里筛，品牌条件固定。
+ * 传入 onlyBrands 时只在这几个品牌里筛：品牌页（功能 11.2）传一个品牌，国家页传这个国家的全部品牌。
+ * 只剩一个品牌或一个国家时，筛选里就不再出现那一组。countries 是首页「按国家看」的入口，只有首页传。
  */
-export function CatalogHome({ products, brand }: { products: readonly Product[]; brand?: string }) {
-  const pool = useMemo(() => (brand ? products.filter((p) => p.brand === brand) : products), [products, brand]);
-  const brands = useMemo(
-    () => (brand ? NO_BRANDS : [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b))),
-    [products, brand],
+export function CatalogHome({
+  products,
+  onlyBrands,
+  countries: countryShelves = NO_COUNTRIES,
+}: {
+  products: readonly Product[];
+  onlyBrands?: readonly string[];
+  countries?: readonly CountryShelf[];
+}) {
+  const restricted = onlyBrands !== undefined;
+  const pool = useMemo(
+    () => (onlyBrands ? products.filter((p) => onlyBrands.includes(p.brand)) : products),
+    [products, onlyBrands],
   );
-  const { category, query, filters, sort, layout, columns, resetKey } = useCatalogState(brands);
+  const brands = useMemo(() => {
+    const names = [...new Set(pool.map((p) => p.brand))].sort((a, b) => a.localeCompare(b));
+    return names.length > 1 ? names : NONE;
+  }, [pool]);
+  const countries = useMemo(() => {
+    const codes = [...new Set(pool.flatMap((p) => (p.brandCountry === null ? [] : [p.brandCountry])))];
+    return codes.length > 1 ? codes.sort((a, b) => countryName(a).localeCompare(countryName(b))) : NONE;
+  }, [pool]);
+  const { category, query, filters, sort, layout, columns, resetKey } = useCatalogState(brands, countries);
   const [compare, setCompare] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -54,15 +73,14 @@ export function CatalogHome({ products, brand }: { products: readonly Product[];
       ),
     [scope, filters, sort],
   );
-  const pairs = useMemo(() => (brand ? [] : popularComparisons(available, 3)), [available, brand]);
+  const pairs = useMemo(() => (restricted ? [] : popularComparisons(available, 3)), [available, restricted]);
   const rankings = useMemo(
-    () => (brand ? [] : buildRankings(available).filter((ranking) => ranking.scope === "all")),
-    [available, brand],
+    () => (restricted ? [] : buildRankings(available).filter((ranking) => ranking.scope === "all")),
+    [available, restricted],
   );
 
   const filterCount = activeFilterCount(filters);
-  const browsing =
-    brand === undefined && category.id === "all" && query === "" && filterCount === 0 && sort === "newest";
+  const browsing = !restricted && category.id === "all" && query === "" && filterCount === 0 && sort === "newest";
 
   const toggleCompare = useCallback((slug: string) => {
     setCompare((current) => {
@@ -126,6 +144,7 @@ export function CatalogHome({ products, brand }: { products: readonly Product[];
           products={available}
           pairs={pairs}
           rankings={rankings}
+          countries={countryShelves}
           renderCard={renderCard}
           onSeeAll={catalogActions.selectCategory}
         />
@@ -133,7 +152,7 @@ export function CatalogHome({ products, brand }: { products: readonly Product[];
         <ResultsView
           key={resetKey}
           title={resultsTitle(results.length, category, query)}
-          headingLevel={brand ? "h2" : "h1"}
+          headingLevel={restricted ? "h2" : "h1"}
           results={results}
           sort={sort}
           onSortChange={catalogActions.setSort}
@@ -153,6 +172,7 @@ export function CatalogHome({ products, brand }: { products: readonly Product[];
         scope={scope}
         allProducts={products}
         brands={brands}
+        countries={countries}
         filters={filters}
         onApply={catalogActions.applyFilters}
       />

@@ -16,6 +16,7 @@ import {
   OPTION_VALUES,
   type FilterState,
 } from "@/lib/catalog/filters";
+import { countryName } from "@/lib/catalog/countries";
 import { gramsToPounds, poundsToGrams } from "@/lib/catalog/format";
 import { booleanValue } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
@@ -30,6 +31,8 @@ interface FilterDialogProps {
   /** 全部产品，滑块两端按它定，换分类时刻度不跳。 */
   allProducts: readonly Product[];
   brands: readonly string[];
+  /** 品牌所在国家，两位国家代码；只有一个国家时不显示这一组。 */
+  countries: readonly string[];
   filters: FilterState;
   onApply: (filters: FilterState) => void;
 }
@@ -51,7 +54,7 @@ export function FilterDialog({ open, onOpenChange, ...panelProps }: FilterDialog
 
 type PanelProps = Omit<FilterDialogProps, "open" | "onOpenChange"> & { onDone: () => void };
 
-function FilterPanel({ scope, allProducts, brands, filters, onApply, onDone }: PanelProps) {
+function FilterPanel({ scope, allProducts, brands, countries, filters, onApply, onDone }: PanelProps) {
   const [draft, setDraft] = useState<FilterState>(filters);
   const update = (patch: Partial<FilterState>) => setDraft((current) => ({ ...current, ...patch }));
 
@@ -60,6 +63,7 @@ function FilterPanel({ scope, allProducts, brands, filters, onApply, onDone }: P
 
   const matching = useMemo(() => scope.filter((p) => matchesFilters(p, draft)).length, [scope, draft]);
   const brandCounts = useMemo(() => countOptions(scope, draft, "brands", brands), [scope, draft, brands]);
+  const countryCounts = useMemo(() => countOptions(scope, draft, "countries", countries), [scope, draft, countries]);
   const typeCounts = useMemo(() => countOptions(scope, draft, "type", OPTION_VALUES.type), [scope, draft]);
   const shapeCounts = useMemo(() => countOptions(scope, draft, "shape", OPTION_VALUES.shape), [scope, draft]);
   const adjustmentCounts = useMemo(
@@ -221,6 +225,41 @@ function FilterPanel({ scope, allProducts, brands, filters, onApply, onDone }: P
                       className="size-6 rounded-md"
                     />
                     <span className="flex-1">{brand}</span>
+                    <span className="text-sm text-muted-foreground tabular-nums">{count}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </FilterSection>
+        ) : null}
+
+        {countries.length > 1 ? (
+          <FilterSection title="Brand country">
+            <div className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+              {countries.map((code) => {
+                const count = countryCounts.get(code) ?? 0;
+                const checked = draft.countries.includes(code);
+                const disabled = count === 0 && !checked;
+                return (
+                  <label
+                    key={code}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-4 text-base",
+                      disabled && "cursor-not-allowed opacity-40",
+                    )}
+                  >
+                    <Checkbox
+                      checked={checked}
+                      disabled={disabled}
+                      onCheckedChange={(state) =>
+                        update({
+                          countries:
+                            state === true ? [...draft.countries, code] : draft.countries.filter((c) => c !== code),
+                        })
+                      }
+                      className="size-6 rounded-md"
+                    />
+                    <span className="flex-1">{countryName(code)}</span>
                     <span className="text-sm text-muted-foreground tabular-nums">{count}</span>
                   </label>
                 );

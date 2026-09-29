@@ -10,6 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { BrandAvatar } from "@/components/catalog/brand-avatar";
+import { CountryName } from "@/components/catalog/country-name";
+import type { BrandInfo } from "@/lib/catalog/brands";
 import { brandHref } from "@/lib/catalog/brands";
 import { displayInline } from "@/lib/catalog/display";
 import { parameterDef } from "@/lib/catalog/parameters";
@@ -86,12 +88,24 @@ export function SuperlativeBox({
 }
 
 /** 品牌一行，照 Airbnb 的房东一行：圆形首字母、品牌名、本站有几款、官网（功能 6.10、11.2）。 */
-export function BrandRow({ product, count }: { product: Product; count: number }) {
-  const site = new URL(product.officialUrl).origin;
-  const host = new URL(product.officialUrl).hostname.replace(/^www\./, "");
+export function BrandRow({
+  product,
+  brand,
+  count,
+  countryLinked,
+}: {
+  product: Product;
+  brand: BrandInfo | undefined;
+  count: number;
+  /** 品牌所在国家有国家页时，国家名链过去。 */
+  countryLinked: boolean;
+}) {
+  const site = brand?.site ?? new URL(product.officialUrl).origin;
+  const host = brand?.host ?? new URL(product.officialUrl).hostname.replace(/^www\./, "");
+  const country = brand?.country ?? null;
   return (
     <div className="flex items-center gap-4">
-      <BrandAvatar name={product.brand} />
+      <BrandAvatar name={product.brand} icon={brand?.icon ?? null} />
       <div className="min-w-0">
         <p className="font-semibold">
           Made by{" "}
@@ -100,6 +114,11 @@ export function BrandRow({ product, count }: { product: Product; count: number }
           </a>
         </p>
         <p className="text-sm text-muted-foreground">
+          {country !== null ? (
+            <>
+              <CountryName code={country} linked={countryLinked} /> ·{" "}
+            </>
+          ) : null}
           {count} {count === 1 ? "grinder" : "grinders"} here ·{" "}
           <a href={site} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
             {host}

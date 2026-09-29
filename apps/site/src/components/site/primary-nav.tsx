@@ -8,9 +8,10 @@ const TABS = [
   { href: "/glossary/", label: "Glossary" },
 ] as const;
 
-/** 产品页和对比页也算在「Grinders」下。 */
+/** 产品页和对比页也算在「Grinders」下，国家页算在「Brands」下（面包屑也是 Brands / 国家）。 */
 function isCurrent(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/" || pathname.startsWith("/grinders") || pathname.startsWith("/compare");
+  if (href === "/brands/") return pathname.startsWith(href) || pathname.startsWith("/countries/");
   return pathname.startsWith(href);
 }
 

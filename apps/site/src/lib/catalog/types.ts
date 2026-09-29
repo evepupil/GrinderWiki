@@ -68,10 +68,36 @@ export const productSchema = z
     "citation points to a missing source",
   );
 
-export const catalogSchema = z.object({ products: z.array(productSchema) });
+/** 品牌标志图：tone 是标志本身的深浅，light（白标）要配深色底块。 */
+const brandMarkSchema = z.object({
+  src: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  tone: z.enum(["dark", "light"]),
+});
+
+/** 品牌资料：官网、所在国家（两位国家代码）、横版标志和方形小图标。 */
+const brandRecordSchema = z.object({
+  name: z.string().min(1),
+  website: z.url().nullable(),
+  country: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .nullable(),
+  logo: brandMarkSchema.nullable(),
+  icon: brandMarkSchema.nullable(),
+});
+
+export const catalogSchema = z.object({
+  products: z.array(productSchema),
+  brands: z.array(brandRecordSchema).default([]),
+});
 
 export type Spec = z.infer<typeof specSchema>;
-export type Product = z.infer<typeof productSchema>;
+/** 一款产品；brandCountry 是读数据时按品牌资料补上的品牌所在国家。 */
+export type Product = z.infer<typeof productSchema> & { brandCountry: string | null };
+export type BrandRecord = z.infer<typeof brandRecordSchema>;
+export type BrandMark = z.infer<typeof brandMarkSchema>;
 export type Source = z.infer<typeof sourceSchema>;
 
 /** 数值范围，两端都含。 */

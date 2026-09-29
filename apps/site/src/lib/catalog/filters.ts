@@ -5,6 +5,8 @@ import type { NumericRange, Product } from "./types";
 
 export interface FilterState {
   brands: string[];
+  /** 品牌所在国家，两位国家代码。 */
+  countries: string[];
   /** 磨豆机类型：electric / manual；null 表示不限。 */
   type: string | null;
   /** 磨盘形状：flat / conical。 */
@@ -22,10 +24,11 @@ export interface FilterState {
 }
 
 export type FilterKey = keyof FilterState;
-export type OptionFacet = "brands" | "type" | "shape" | "adjustment";
+export type OptionFacet = "brands" | "countries" | "type" | "shape" | "adjustment";
 
 export const EMPTY_FILTERS: FilterState = {
   brands: [],
+  countries: [],
   type: null,
   shape: null,
   adjustment: null,
@@ -41,7 +44,7 @@ export const OPTION_VALUES = {
   adjustment: ["stepped", "stepless"],
 } as const;
 
-const SPEC_KEY_OF: Record<Exclude<OptionFacet, "brands">, string> = {
+const SPEC_KEY_OF: Record<Exclude<OptionFacet, "brands" | "countries">, string> = {
   type: "grinder_type",
   shape: "burr_shape",
   adjustment: "adjustment",
@@ -57,6 +60,12 @@ export function matchesFilters(product: Product, filters: FilterState, ignore?: 
   if (ignore !== "includeUnavailable" && !filters.includeUnavailable && product.availability !== "available")
     return false;
   if (ignore !== "brands" && filters.brands.length > 0 && !filters.brands.includes(product.brand)) return false;
+  if (
+    ignore !== "countries" &&
+    filters.countries.length > 0 &&
+    (product.brandCountry === null || !filters.countries.includes(product.brandCountry))
+  )
+    return false;
   for (const facet of ["type", "shape", "adjustment"] as const) {
     const wanted = filters[facet];
     if (ignore !== facet && wanted !== null && enumValue(product, SPEC_KEY_OF[facet]) !== wanted) return false;
@@ -70,7 +79,9 @@ export function matchesFilters(product: Product, filters: FilterState, ignore?: 
 }
 
 function optionOf(product: Product, facet: OptionFacet): string | undefined {
-  return facet === "brands" ? product.brand : enumValue(product, SPEC_KEY_OF[facet]);
+  if (facet === "brands") return product.brand;
+  if (facet === "countries") return product.brandCountry ?? undefined;
+  return enumValue(product, SPEC_KEY_OF[facet]);
 }
 
 /** 每个选项「选了还剩几款」：按其他条件筛完，再看这一项取该值的有几款（功能 7.9）。 */
@@ -114,6 +125,7 @@ export function histogram(products: readonly Product[], key: string, bounds: Num
 export function activeFilterCount(filters: FilterState): number {
   return (
     filters.brands.length +
+    filters.countries.length +
     [filters.type, filters.shape, filters.adjustment, filters.burr, filters.weight].filter((v) => v !== null).length +
     (filters.scale ? 1 : 0) +
     (filters.includeUnavailable ? 1 : 0)
@@ -135,13 +147,22 @@ function pick<T extends string>(value: string | null, allowed: readonly T[]): T 
   return allowed.find((option) => option === value) ?? null;
 }
 
-export function parseFilters(params: URLSearchParams, knownBrands: readonly string[]): FilterState {
+export function parseFilters(
+  params: URLSearchParams,
+  knownBrands: readonly string[],
+  knownCountries: readonly string[] = [],
+): FilterState {
   const brands = (params.get("brand") ?? "")
     .split(",")
     .map((brand) => brand.trim())
     .filter((brand) => knownBrands.includes(brand));
+  const countries = (params.get("country") ?? "")
+    .split(",")
+    .map((code) => code.trim().toUpperCase())
+    .filter((code) => knownCountries.includes(code));
   return {
     brands: [...new Set(brands)],
+    countries: [...new Set(countries)],
     type: pick(params.get("type"), OPTION_VALUES.type),
     shape: pick(params.get("shape"), OPTION_VALUES.shape),
     adjustment: pick(params.get("adjustment"), OPTION_VALUES.adjustment),
@@ -157,6 +178,7 @@ const round = (value: number) => String(Math.round(value));
 export function writeFilters(filters: FilterState, params: URLSearchParams): void {
   const set = (key: string, value: string | null) => (value === null ? params.delete(key) : params.set(key, value));
   set("brand", filters.brands.length > 0 ? filters.brands.join(",") : null);
+  set("country", filters.countries.length > 0 ? filters.countries.join(",") : null);
   set("type", filters.type);
   set("shape", filters.shape);
   set("adjustment", filters.adjustment);

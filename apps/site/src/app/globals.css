@@ -32,6 +32,7 @@
   --color-brand-foreground: var(--brand-foreground);
   /* 产品图底块。 */
   --color-tile: var(--tile);
+  --color-tile-inverse: var(--tile-inverse);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -65,6 +66,7 @@
   --brand: #d62f45;
   --brand-foreground: #ffffff;
   --tile: #ffffff;
+  --tile-inverse: #222222;
   --radius: 0.75rem;
 }
 

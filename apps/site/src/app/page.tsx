@@ -1,6 +1,7 @@
 import { CatalogHome } from "@/features/catalog/catalog-home";
-import { loadProducts } from "@/lib/catalog/data";
+import { countryShelves } from "@/lib/catalog/countries";
+import { loadBrands, loadProducts } from "@/lib/catalog/data";
 
 export default function HomePage() {
-  return <CatalogHome products={loadProducts()} />;
+  return <CatalogHome products={loadProducts()} countries={countryShelves(loadBrands())} />;
 }

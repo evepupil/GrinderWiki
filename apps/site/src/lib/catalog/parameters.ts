@@ -15,7 +15,7 @@ export type GroupKey = (typeof GROUPS)[number]["key"];
 
 /** 显示方式：数值类按单位换算，其余按原样或选项名显示。 */
 export type ParameterFormat =
-  "enum" | "text" | "boolean" | "list" | "burr" | "weight" | "capacity" | "length" | "plain";
+  "enum" | "text" | "boolean" | "list" | "burr" | "weight" | "capacity" | "length" | "plain" | "country";
 
 export interface ParameterDef {
   key: string;
@@ -55,6 +55,13 @@ export const PARAMETERS: readonly ParameterDef[] = [
     group: "basics",
     format: "plain",
     description: "Year the grinder first went on sale.",
+  },
+  {
+    key: "made_in",
+    label: "Made in",
+    group: "basics",
+    format: "country",
+    description: "Where the grinder is made, as the manufacturer states it.",
   },
   { key: "body_material", label: "Body", group: "basics", format: "text", description: "Main material of the body." },
   { key: "handle", label: "Handle", group: "basics", format: "text", description: "Handle design or material." },

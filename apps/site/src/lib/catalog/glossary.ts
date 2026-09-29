@@ -24,7 +24,11 @@ const GUIDES: Record<string, string[]> = {
     "This is the manufacturer's own list. Espresso needs fine, precise adjustment; filter methods need even, coarser grounds.",
   ],
   release_year: [
-    "We show a year only when the manufacturer states it. A recent release often brings newer burrs and features.",
+    "We show a year only when the manufacturer or its launch announcement states it. A recent release often brings newer burrs and features.",
+  ],
+  made_in: [
+    'Taken from the manufacturer\'s own "Made in" or "Manufactured in" statement; we leave it blank otherwise.',
+    "Where a grinder is made can differ from where the brand is based, so the two are listed separately.",
   ],
   body_material: [
     "Metal bodies feel sturdier and add weight; plastic keeps a grinder light. The burrs affect the grind far more than the body.",

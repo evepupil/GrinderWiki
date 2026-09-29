@@ -15,11 +15,13 @@ import { choice, flag, makeProduct, num, range } from "./test-fixtures";
 const encore = makeProduct({
   slug: "encore",
   brand: "Baratza",
+  brandCountry: "US",
   specs: { grinder_type: choice("electric"), burr_shape: choice("conical"), burr_diameter: num(40), weight: num(3100) },
 });
 const duo = makeProduct({
   slug: "duo",
   brand: "Niche",
+  brandCountry: "GB",
   specs: {
     grinder_type: choice("electric"),
     burr_shape: choice("flat"),
@@ -31,6 +33,7 @@ const duo = makeProduct({
 const q = makeProduct({
   slug: "q",
   brand: "1Zpresso",
+  brandCountry: "TW",
   specs: { grinder_type: choice("manual"), burr_shape: choice("conical"), weight: range(480, 520) },
 });
 const forteBg = makeProduct({
@@ -53,6 +56,12 @@ describe("matchesFilters", () => {
     const filters = with_({ brands: ["Baratza", "1Zpresso"], shape: "conical" });
     expect(all.filter((p) => matchesFilters(p, filters)).map((p) => p.slug)).toEqual(["encore", "q"]);
     expect(all.filter((p) => matchesFilters(p, with_({ type: "manual" }))).map((p) => p.slug)).toEqual(["q"]);
+  });
+
+  it("matches the brand's country and leaves out brands without one", () => {
+    const nowhere = makeProduct({ slug: "nowhere" });
+    const filters = with_({ countries: ["US", "TW"] });
+    expect([...all, nowhere].filter((p) => matchesFilters(p, filters)).map((p) => p.slug)).toEqual(["encore", "q"]);
   });
 
   it("matches numeric ranges by overlap and never guesses missing values", () => {
@@ -78,6 +87,11 @@ describe("countOptions", () => {
     const counts = countOptions(all, with_({ shape: "flat" }), "brands", ["Baratza", "Niche", "1Zpresso"]);
     expect(Object.fromEntries(counts)).toEqual({ Baratza: 0, Niche: 1, "1Zpresso": 0 });
   });
+
+  it("counts countries under the other chosen conditions", () => {
+    const counts = countOptions(all, with_({ type: "electric" }), "countries", ["GB", "TW", "US"]);
+    expect(Object.fromEntries(counts)).toEqual({ GB: 1, TW: 0, US: 1 });
+  });
 });
 
 describe("activeFilterCount", () => {
@@ -86,6 +100,7 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount(with_({ brands: ["A", "B"], shape: "flat", burr: { min: 1, max: 2 }, scale: true }))).toBe(
       5,
     );
+    expect(activeFilterCount(with_({ countries: ["IT", "DE"] }))).toBe(2);
   });
 });
 
@@ -115,6 +130,14 @@ describe("URL round trip", () => {
     writeFilters(filters, params);
     expect(params.get("c")).toBe("electric");
     expect(parseFilters(params, brands)).toEqual(filters);
+  });
+
+  it("reads countries case-insensitively and keeps only known ones", () => {
+    const filters = with_({ countries: ["IT", "US"] });
+    const params = new URLSearchParams();
+    writeFilters(filters, params);
+    expect(params.get("country")).toBe("IT,US");
+    expect(parseFilters(new URLSearchParams("country=it,us,XX,it"), brands, ["IT", "US"])).toEqual(filters);
   });
 
   it("ignores values outside the whitelist and malformed ranges", () => {

@@ -1,3 +1,4 @@
+import { countryName } from "./countries";
 import { formatBurr, formatCapacity, formatLength, formatWeight } from "./format";
 import type { ParameterDef } from "./parameters";
 import type { NumericRange, Spec } from "./types";
@@ -27,7 +28,7 @@ export function displaySpec(def: ParameterDef, spec: Spec | undefined): DisplayV
     case "enum":
       return { text: def.optionLabels?.[spec.value] ?? capitalize(spec.value) };
     case "text":
-      return { text: spec.value };
+      return { text: def.format === "country" ? countryName(spec.value) : spec.value };
     case "boolean":
       return { text: spec.value ? "Yes" : "No" };
     case "multiselect":

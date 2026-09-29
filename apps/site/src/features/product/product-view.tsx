@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { BrandInfo } from "@/lib/catalog/brands";
 import { PARAMETERS } from "@/lib/catalog/parameters";
 import { productQuestions } from "@/lib/catalog/questions";
 import { comparisonPartners, similarProducts } from "@/lib/catalog/similar";
@@ -24,7 +25,18 @@ function Block({ children }: { children: ReactNode }) {
  * 产品页（页面清单 2），照 Airbnb 房源页的结构：标题行、首图、左栏正文 + 右栏吸顶参数卡，
  * 底部是相近型号和热门对比。整页在构建时生成，正文直接在网页里（功能 12.2）。
  */
-export function ProductView({ product, products }: { product: Product; products: readonly Product[] }) {
+export function ProductView({
+  product,
+  products,
+  brand,
+  countryLinked,
+}: {
+  product: Product;
+  products: readonly Product[];
+  /** 这款的品牌资料（官网、国家、图标）；还没收到时为空。 */
+  brand: BrandInfo | undefined;
+  countryLinked: boolean;
+}) {
   const name = productName(product);
   const listed = products.filter((p) => p.availability === "available");
   const badges = computeSuperlatives(listed);
@@ -56,7 +68,7 @@ export function ProductView({ product, products }: { product: Product; products:
               {badge ? <SuperlativeBox badge={badge} product={product} population={listed.length} /> : null}
             </section>
             <Block>
-              <BrandRow product={product} count={brandCount} />
+              <BrandRow product={product} brand={brand} count={brandCount} countryLinked={countryLinked} />
             </Block>
             {highlights.length > 0 ? (
               <Block>

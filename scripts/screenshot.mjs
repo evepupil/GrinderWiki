@@ -95,6 +95,63 @@ const SCENES = {
     },
   },
   "brands-desktop": { context: desktop, path: "/brands/" },
+  "brands-desktop-full": { context: desktop, path: "/brands/", fullPage: true },
+  "brands-mobile": { context: mobile, path: "/brands/", fullPage: true },
+  "brands-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/brands/" },
+  "brand-timemore": { context: desktop, path: "/brands/timemore/" },
+  "brand-timemore-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/brands/timemore/" },
+  "brand-comandante": { context: desktop, path: "/brands/comandante/" },
+  "brand-niche": { context: desktop, path: "/brands/niche/" },
+  "brand-eureka-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/brands/eureka/" },
+  "country-desktop": { context: desktop, path: "/countries/united-states/" },
+  "country-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/countries/taiwan/" },
+  "country-mobile": { context: mobile, path: "/countries/china/", fullPage: true },
+  "home-countries": {
+    context: desktop,
+    path: "/",
+    act: async (page) => {
+      await page.getByRole("heading", { name: "Browse by country" }).scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, -120);
+      await page.waitForTimeout(300);
+    },
+  },
+  "home-countries-dark": {
+    context: { ...desktop, colorScheme: "dark" },
+    path: "/",
+    act: async (page) => {
+      await page.getByRole("heading", { name: "Browse by country" }).scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, -120);
+      await page.waitForTimeout(300);
+    },
+  },
+  "home-countries-mobile": {
+    context: mobile,
+    path: "/",
+    act: async (page) => {
+      await page.getByRole("heading", { name: "Browse by country" }).scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, -120);
+      await page.waitForTimeout(300);
+    },
+  },
+  "product-brand-row": {
+    context: desktop,
+    path: "/grinders/timemore-chestnut-s3/",
+    act: async (page) => {
+      await page.getByText("Made by").scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, -120);
+      await page.waitForTimeout(300);
+    },
+  },
+  "filters-country": {
+    context: desktop,
+    path: "/",
+    act: async (page) => {
+      await page.getByRole("button", { name: /^Filters/ }).click();
+      await page.getByRole("dialog").waitFor();
+      await page.getByRole("dialog").getByText("Brand country").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+    },
+  },
   "brand-desktop": { context: desktop, path: "/brands/baratza/" },
   "brand-mobile": { context: mobile, path: "/brands/1zpresso/", fullPage: true },
   "rankings-desktop": { context: desktop, path: "/rankings/", fullPage: true },

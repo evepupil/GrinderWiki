@@ -1,6 +1,7 @@
-import type { Product } from "./types";
+import type { BrandMark, BrandRecord, Product } from "./types";
 
-// 品牌（功能 11.1、11.2）：由产品资料归并出来，官网取产品官方页面所在的网站。
+// 品牌（功能 11.1、11.2）：由产品资料归并出来，再补上品牌资料里的官网、国家和标志图；
+// 没有品牌资料时，官网取产品官方页面所在的网站。
 
 export interface BrandInfo {
   name: string;
@@ -9,6 +10,10 @@ export interface BrandInfo {
   site: string;
   /** 显示用的站点名，例如 baratza.com。 */
   host: string;
+  /** 品牌所在国家的两位代码；还没收到时为空。 */
+  country: string | null;
+  logo: BrandMark | null;
+  icon: BrandMark | null;
   products: Product[];
 }
 
@@ -26,17 +31,22 @@ export function brandHref(name: string): string {
   return `/brands/${brandSlug(name)}/`;
 }
 
-export function brandsOf(products: readonly Product[]): BrandInfo[] {
+export function brandsOf(products: readonly Product[], records: readonly BrandRecord[] = []): BrandInfo[] {
+  const recordOf = new Map(records.map((record) => [record.name, record]));
   const byName = new Map<string, Product[]>();
   for (const product of products) byName.set(product.brand, [...(byName.get(product.brand) ?? []), product]);
   return [...byName.entries()]
     .map(([name, list]) => {
-      const url = new URL(list[0]!.officialUrl);
+      const record = recordOf.get(name);
+      const url = new URL(record?.website ?? list[0]!.officialUrl);
       return {
         name,
         slug: brandSlug(name),
-        site: url.origin,
+        site: record?.website ?? url.origin,
         host: url.hostname.replace(/^www\./, ""),
+        country: record?.country ?? null,
+        logo: record?.logo ?? null,
+        icon: record?.icon ?? null,
         products: list,
       };
     })

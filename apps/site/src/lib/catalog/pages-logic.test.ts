@@ -79,6 +79,17 @@ describe("brands", () => {
     ]);
   });
 
+  it("takes the website, country and marks from the brand records", () => {
+    const mark = { src: "/brand-marks/niche-icon.webp", width: 256, height: 256, tone: "dark" as const };
+    const records = [
+      { name: "Niche", website: "https://www.nichecoffee.co.uk", country: "GB", logo: null, icon: mark },
+    ];
+    const niche = brandsOf(products, records).find((b) => b.name === "Niche");
+    expect(niche).toMatchObject({ site: "https://www.nichecoffee.co.uk", host: "nichecoffee.co.uk", country: "GB" });
+    expect(niche?.icon).toEqual(mark);
+    expect(brandsOf(products, records).find((b) => b.name === "Baratza")).toMatchObject({ country: null, icon: null });
+  });
+
   it("makes readable slugs and initials", () => {
     expect(brandSlug("Café Crème & Co.")).toBe("cafe-creme-co");
     expect(brandInitials("1Zpresso")).toBe("1Z");
@@ -88,10 +99,11 @@ describe("brands", () => {
 
 describe("glossary", () => {
   it("has one page per parameter with a readable slug", () => {
-    expect(GLOSSARY).toHaveLength(21);
+    expect(GLOSSARY).toHaveLength(22);
+    expect(termBySlug("made-in")?.key).toBe("made_in");
     expect(termBySlug("burr-size")?.key).toBe("burr_diameter");
     expect(termBySlug("grinder-type")?.guide.length).toBeGreaterThan(0);
-    expect(new Set(GLOSSARY.map((t) => t.slug)).size).toBe(21);
+    expect(new Set(GLOSSARY.map((t) => t.slug)).size).toBe(22);
   });
 
   it("summarizes numeric values with the middle half", () => {

@@ -1,11 +1,13 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { ComparisonCard } from "@/components/catalog/comparison-card";
+import { CountryCard } from "@/components/catalog/country-card";
 import { ProductCarousel } from "@/components/catalog/product-carousel";
 import { RankingCard } from "@/components/catalog/ranking-card";
+import { SectionHeading } from "@/components/catalog/section-heading";
 import { categoryById, MIN_CATEGORY_SIZE, type CategoryId } from "@/lib/catalog/categories";
+import type { CountryShelf } from "@/lib/catalog/countries";
 import type { Ranking } from "@/lib/catalog/rankings";
 import { sortProducts, type SortId } from "@/lib/catalog/sort";
 import type { Product } from "@/lib/catalog/types";
@@ -25,26 +27,14 @@ interface BrowseSectionsProps {
   pairs: readonly (readonly [Product, Product])[];
   /** 首页上的单项排行入口（功能 1.1、10.5）。 */
   rankings: readonly Ranking[];
+  /** 按品牌所在国家分的入口，只有首页有。 */
+  countries: readonly CountryShelf[];
   renderCard: (product: Product, options: { priority: boolean }) => ReactNode;
   onSeeAll: (category: CategoryId, sort: SortId) => void;
 }
 
-function SectionHeading({ title, href }: { title: string; href: string }) {
-  return (
-    <h2 className="mb-4 text-xl font-semibold tracking-[-0.01em] md:text-[22px]">
-      <a href={href} className="group inline-flex items-center gap-1 rounded-md">
-        {title}
-        <ChevronRight
-          className="size-5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
-          strokeWidth={2.5}
-          aria-hidden="true"
-        />
-      </a>
-    </h2>
-  );
-}
-
-export function BrowseSections({ products, pairs, rankings, renderCard, onSeeAll }: BrowseSectionsProps) {
+export function BrowseSections({ products, pairs, rankings, countries, renderCard, onSeeAll }: BrowseSectionsProps) {
+  const bySlug = new Map(products.map((product) => [product.slug, product]));
   return (
     <div className="pb-16">
       <h1 className="sr-only">Coffee grinder specifications</h1>
@@ -64,9 +54,24 @@ export function BrowseSections({ products, pairs, rankings, renderCard, onSeeAll
         );
       })}
 
+      {countries.length > 1 ? (
+        <section className="mx-auto max-w-[1168px] px-5 pt-8 md:px-6 md:pt-10">
+          <SectionHeading title="Browse by country" href="/brands/" className="mb-4" />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-5 lg:grid-cols-4">
+            {countries.map((country) => (
+              <CountryCard
+                key={country.code}
+                country={country}
+                showcase={country.showcase.flatMap((slug) => bySlug.get(slug) ?? [])}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {pairs.length > 0 ? (
         <section className="mx-auto max-w-[1168px] px-5 pt-8 md:px-6 md:pt-10">
-          <SectionHeading title="Popular comparisons" href="/compare/" />
+          <SectionHeading title="Popular comparisons" href="/compare/" className="mb-4" />
           <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {pairs.map((pair) => (
               <ComparisonCard key={`${pair[0].slug}-${pair[1].slug}`} pair={pair} />
@@ -77,7 +82,7 @@ export function BrowseSections({ products, pairs, rankings, renderCard, onSeeAll
 
       {rankings.length > 0 ? (
         <section className="mx-auto max-w-[1168px] px-5 pt-8 md:px-6 md:pt-10">
-          <SectionHeading title="Rankings" href="/rankings/" />
+          <SectionHeading title="Rankings" href="/rankings/" className="mb-4" />
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-5 lg:grid-cols-4">
             {rankings.map((ranking) => (
               <RankingCard key={ranking.slug} ranking={ranking} />

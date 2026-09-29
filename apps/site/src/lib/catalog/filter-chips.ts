@@ -1,3 +1,4 @@
+import { countryName } from "./countries";
 import type { FilterState } from "./filters";
 import { formatBurr, formatWeight } from "./format";
 import { ADJUSTMENT_LABELS, BURR_SHAPE_LABELS, GRINDER_TYPE_LABELS, labelOf } from "./labels";
@@ -15,6 +16,13 @@ export function filterChips(filters: FilterState): FilterChip[] {
     label: brand,
     without: { ...filters, brands: filters.brands.filter((b) => b !== brand) },
   }));
+  for (const code of filters.countries) {
+    chips.push({
+      id: `country:${code}`,
+      label: countryName(code),
+      without: { ...filters, countries: filters.countries.filter((c) => c !== code) },
+    });
+  }
   if (filters.type !== null) {
     chips.push({
       id: "type",
