@@ -46,6 +46,8 @@ const SCENES = {
   "product-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/grinders/baratza-forte-ap/" },
   "product-mobile-full": { context: mobile, path: "/grinders/baratza-encore/", fullPage: true },
   "product-manual-full": { context: desktop, path: "/grinders/1zpresso-j-ultra/", fullPage: true },
+  "product-eureka-full": { context: desktop, path: "/grinders/eureka-mignon-specialita/", fullPage: true },
+  "product-retailer-full": { context: desktop, path: "/grinders/comandante-c60-baracuda/", fullPage: true },
   "product-source": {
     context: desktop,
     path: "/grinders/niche-duo/",
