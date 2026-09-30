@@ -1,13 +1,21 @@
 // 用本机 Edge 给静态导出的网站截图，看实际画面（界面不写单测，只做实际画面检查）。
 // 不启动服务：浏览器的请求被拦下来，直接从构建产物目录里取文件。
-// 用法：node scripts/screenshot.mjs [场景名...]，截图在 artifacts/screens/。
+// 截哪些页面分两批：
+// - 通用页面：每个站都有的首页、结果页、产品页、对比、品牌、国家、术语、排行、404。
+//   具体截哪一款产品、哪个品牌，从构建产物里按名字排序取前几个，换了站也不用改。
+// - 站点自己的页面：sites/<站点>/screens.mjs（可以没有），写指定型号、筛选组合、要点按钮的场景；
+//   名字和通用页面相同时以站点的为准。
+// 用法：node scripts/screenshot.mjs [--locale de] [页面名...]，截图在 artifacts/screens/。
+// 加 --locale 时截这种语言的同一批页面（网址前面加语言前缀，文件名后面加语言），要点按钮的场景跳过（按钮文字随语言变）。
 import { chromium } from "playwright";
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const OUT_DIR = "apps/site/out";
 const SHOT_DIR = "artifacts/screens";
-const ORIGIN = "http://grinder.local";
+const BUNDLE_FILE = "apps/site/src/data/site.json";
+const ORIGIN = "http://site.local";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -29,237 +37,97 @@ function resolveFile(pathname) {
 }
 
 const desktop = { viewport: { width: 1440, height: 900 } };
+const laptop = { viewport: { width: 1024, height: 768 } };
+const tablet = { viewport: { width: 800, height: 900 } };
 const mobile = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
+const dark = { ...desktop, colorScheme: "dark" };
 
-const SCENES = {
-  "home-desktop": { context: desktop, path: "/" },
-  "home-desktop-full": { context: desktop, path: "/", fullPage: true },
-  "home-mobile": { context: mobile, path: "/" },
-  "home-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/" },
-  "results-desktop": { context: desktop, path: "/?c=electric" },
-  "filtered-desktop": { context: desktop, path: "/?shape=flat&burr=50-70&sort=weight-asc" },
-  "empty-desktop": { context: desktop, path: "/?c=manual&shape=flat" },
-  "results-mobile": { context: mobile, path: "/?c=manual" },
-  "product-desktop": { context: desktop, path: "/specs/niche-duo/" },
-  "product-desktop-full": { context: desktop, path: "/specs/niche-duo/", fullPage: true },
-  "product-baratza": { context: desktop, path: "/specs/baratza-forte-ap/" },
-  "product-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/specs/baratza-forte-ap/" },
-  "product-mobile-full": { context: mobile, path: "/specs/baratza-encore/", fullPage: true },
-  "product-manual-full": { context: desktop, path: "/specs/1zpresso-j-ultra/", fullPage: true },
-  "product-eureka-full": { context: desktop, path: "/specs/eureka-mignon-specialita/", fullPage: true },
-  "product-retailer-full": { context: desktop, path: "/specs/comandante-c60-baracuda/", fullPage: true },
-  "product-source": {
-    context: desktop,
-    path: "/specs/niche-duo/",
-    act: async (page) => {
-      await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
-      await page
-        .getByRole("button", { name: /^Source 1/ })
-        .first()
-        .click();
-      await page.waitForTimeout(400);
-    },
-  },
-  "compare-two": { context: desktop, path: "/compare/?items=niche-duo,niche-zero" },
-  "compare-two-full": { context: desktop, path: "/compare/?items=niche-duo,niche-zero", fullPage: true },
-  "compare-four-scrolled": {
-    context: desktop,
-    path: "/compare/?items=niche-duo,fellow-ode-brew-grinder-gen-2,baratza-forte-ap,baratza-vario-w-plus",
-    act: async (page) => {
-      await page.mouse.wheel(0, 900);
-      await page.waitForTimeout(500);
-    },
-  },
-  "compare-diff": {
-    context: desktop,
-    path: "/compare/?items=baratza-encore,baratza-encore-esp",
-    act: async (page) => {
-      await page.getByRole("switch").click();
-      await page.waitForTimeout(300);
-    },
-  },
-  "compare-one": { context: desktop, path: "/compare/?items=baratza-encore" },
-  "compare-empty": { context: desktop, path: "/compare/", fullPage: true },
-  "compare-mobile": {
-    context: mobile,
-    path: "/compare/?items=niche-duo,niche-zero,baratza-forte-ap",
-    fullPage: true,
-  },
-  "compare-picker": {
-    context: desktop,
-    path: "/compare/?items=niche-duo",
-    act: async (page) => {
-      await page.getByRole("button", { name: "Add a grinder" }).first().click();
-      await page.getByRole("dialog").waitFor();
-      await page.waitForTimeout(400);
-    },
-  },
-  "brands-desktop": { context: desktop, path: "/brands/" },
-  "brands-desktop-full": { context: desktop, path: "/brands/", fullPage: true },
-  "brands-mobile": { context: mobile, path: "/brands/", fullPage: true },
-  "brands-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/brands/" },
-  "brand-timemore": { context: desktop, path: "/brands/timemore/" },
-  "brand-timemore-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/brands/timemore/" },
-  "brand-comandante": { context: desktop, path: "/brands/comandante/" },
-  "brand-niche": { context: desktop, path: "/brands/niche/" },
-  "brand-eureka-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/brands/eureka/" },
-  "country-desktop": { context: desktop, path: "/countries/united-states/" },
-  "country-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/countries/taiwan/" },
-  "country-mobile": { context: mobile, path: "/countries/china/", fullPage: true },
-  "country-italy": { context: desktop, path: "/countries/italy/" },
-  "brand-mahlkonig": { context: desktop, path: "/brands/mahlkonig/" },
-  "product-x54-full": { context: desktop, path: "/specs/mahlkonig-x54/", fullPage: true },
-  "home-countries": {
-    context: desktop,
-    path: "/",
-    act: async (page) => {
-      await page.getByRole("heading", { name: "Browse by country" }).scrollIntoViewIfNeeded();
-      await page.mouse.wheel(0, -120);
-      await page.waitForTimeout(300);
-    },
-  },
-  "home-countries-dark": {
-    context: { ...desktop, colorScheme: "dark" },
-    path: "/",
-    act: async (page) => {
-      await page.getByRole("heading", { name: "Browse by country" }).scrollIntoViewIfNeeded();
-      await page.mouse.wheel(0, -120);
-      await page.waitForTimeout(300);
-    },
-  },
-  "home-countries-mobile": {
-    context: mobile,
-    path: "/",
-    act: async (page) => {
-      await page.getByRole("heading", { name: "Browse by country" }).scrollIntoViewIfNeeded();
-      await page.mouse.wheel(0, -120);
-      await page.waitForTimeout(300);
-    },
-  },
-  "product-brand-row": {
-    context: desktop,
-    path: "/specs/timemore-chestnut-s3/",
-    act: async (page) => {
-      await page.getByText("Made by").scrollIntoViewIfNeeded();
-      await page.mouse.wheel(0, -120);
-      await page.waitForTimeout(300);
-    },
-  },
-  "sort-menu": {
-    context: desktop,
-    path: "/?c=electric",
-    act: async (page) => {
-      await page.getByRole("button", { name: /^Sort:/ }).click();
-      await page.waitForTimeout(300);
-    },
-  },
-  "sort-menu-mobile": {
-    context: mobile,
-    path: "/?c=electric",
-    act: async (page) => {
-      await page.getByRole("button", { name: /^Sort:/ }).click();
-      await page.waitForTimeout(300);
-    },
-  },
-  "table-sorted": { context: desktop, path: "/?c=electric&view=table&sort=weight-desc" },
-  "product-position": {
-    context: desktop,
-    path: "/specs/baratza-encore/",
-    act: async (page) => {
-      await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
-      await page.mouse.wheel(0, 200);
-      await page.waitForTimeout(300);
-    },
-  },
-  "product-position-dark": {
-    context: { ...desktop, colorScheme: "dark" },
-    path: "/specs/1zpresso-j-ultra/",
-    act: async (page) => {
-      await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
-      await page.mouse.wheel(0, 200);
-      await page.waitForTimeout(300);
-    },
-  },
-  "product-specs-mobile": {
-    context: mobile,
-    path: "/specs/baratza-encore/",
-    act: async (page) => {
-      await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
-      await page.mouse.wheel(0, -60);
-      await page.waitForTimeout(300);
-    },
-  },
-  "search-typo": { context: desktop, path: "/?q=comandate" },
-  "search-pill-typo": {
-    context: desktop,
-    path: "/",
-    act: async (page) => {
-      await page.getByRole("combobox", { name: "Search grinders" }).fill("nich zero");
-      await page.waitForTimeout(400);
-    },
-  },
-  "filters-country": {
-    context: desktop,
-    path: "/",
-    act: async (page) => {
-      await page.getByRole("button", { name: /^Filters/ }).click();
-      await page.getByRole("dialog").waitFor();
-      await page.getByRole("dialog").getByText("Brand country").scrollIntoViewIfNeeded();
-      await page.waitForTimeout(400);
-    },
-  },
-  "brand-desktop": { context: desktop, path: "/brands/baratza/" },
-  "brand-mobile": { context: mobile, path: "/brands/1zpresso/", fullPage: true },
-  "rankings-desktop": { context: desktop, path: "/rankings/", fullPage: true },
-  "ranking-desktop": { context: desktop, path: "/rankings/lightest-hand/", fullPage: true },
-  "ranking-mobile": { context: mobile, path: "/rankings/largest-burrs/" },
-  "glossary-desktop": { context: desktop, path: "/glossary/", fullPage: true },
-  "term-desktop": { context: desktop, path: "/glossary/burr-size/", fullPage: true },
-  "term-options": { context: desktop, path: "/glossary/burr-shape/", fullPage: true },
-  "term-mobile": { context: mobile, path: "/glossary/weight/", fullPage: true },
-  "notfound-desktop": { context: desktop, path: "/no-such-page/" },
-  "table-desktop": { context: desktop, path: "/?c=electric&view=table" },
-  "filters-desktop": {
-    context: desktop,
-    path: "/",
-    act: async (page) => {
-      await page.getByRole("button", { name: /^Filters/ }).click();
-      await page.getByRole("dialog").waitFor();
-      await page.waitForTimeout(400);
-    },
-  },
-  "filters-mobile": {
-    context: mobile,
-    path: "/",
-    act: async (page) => {
-      await page.getByRole("button", { name: /^Filters/ }).click();
-      await page.getByRole("dialog").waitFor();
-      await page.waitForTimeout(400);
-    },
-  },
-  "search-desktop": {
-    context: desktop,
-    path: "/",
-    act: async (page) => {
-      await page.getByRole("combobox", { name: "Search grinders" }).fill("ba");
-      await page.waitForTimeout(400);
-    },
-  },
-  "compare-desktop": {
-    context: desktop,
-    path: "/",
-    act: async (page) => {
-      const buttons = page.getByRole("button", { name: /to comparison$/ });
-      await buttons.nth(0).click();
-      await buttons.nth(2).click();
-      await page.mouse.move(10, 10);
-      await page.waitForTimeout(500);
-    },
-  },
-};
+/** 构建产物里某一类页面的网址片段（例如 specs 下的每款产品），按名字排序。 */
+function pagesUnder(section) {
+  const dir = join(OUT_DIR, section);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => existsSync(join(dir, name, "index.html")))
+    .sort();
+}
 
-const wanted = process.argv.slice(2);
-const names = wanted.length > 0 ? wanted : Object.keys(SCENES);
+/** 每个站都有的页面。某类页面这个站没有（例如没有国家页）就不截。 */
+function genericScenes(bundle) {
+  const scenes = {
+    "home-desktop": { context: desktop, path: "/" },
+    "home-desktop-full": { context: desktop, path: "/", fullPage: true },
+    "home-laptop": { context: laptop, path: "/" },
+    "home-tablet": { context: tablet, path: "/" },
+    "home-mobile": { context: mobile, path: "/" },
+    "home-dark": { context: dark, path: "/" },
+    "compare-empty": { context: desktop, path: "/compare/", fullPage: true },
+    "brands-desktop": { context: desktop, path: "/brands/" },
+    "brands-desktop-full": { context: desktop, path: "/brands/", fullPage: true },
+    "brands-mobile": { context: mobile, path: "/brands/", fullPage: true },
+    "brands-dark": { context: dark, path: "/brands/" },
+    "glossary-desktop": { context: desktop, path: "/glossary/", fullPage: true },
+    "rankings-desktop": { context: desktop, path: "/rankings/", fullPage: true },
+    "notfound-desktop": { context: desktop, path: "/no-such-page/" },
+  };
+  const firstScene = bundle.display.scenes[0]?.id;
+  if (firstScene !== undefined) {
+    scenes["results-desktop"] = { context: desktop, path: `/?c=${firstScene}` };
+    scenes["results-mobile"] = { context: mobile, path: `/?c=${firstScene}` };
+    scenes["table-desktop"] = { context: desktop, path: `/?c=${firstScene}&view=table` };
+  }
+  const products = pagesUnder("specs");
+  if (products.length > 0) {
+    const product = `/specs/${products[0]}/`;
+    scenes["product-desktop"] = { context: desktop, path: product };
+    scenes["product-desktop-full"] = { context: desktop, path: product, fullPage: true };
+    scenes["product-dark"] = { context: dark, path: product };
+    scenes["product-mobile-full"] = { context: mobile, path: product, fullPage: true };
+  }
+  if (products.length > 1) {
+    const items = products.slice(0, 3).join(",");
+    scenes["compare-two"] = { context: desktop, path: `/compare/?items=${products.slice(0, 2).join(",")}` };
+    scenes["compare-two-full"] = {
+      context: desktop,
+      path: `/compare/?items=${products.slice(0, 2).join(",")}`,
+      fullPage: true,
+    };
+    scenes["compare-mobile"] = { context: mobile, path: `/compare/?items=${items}`, fullPage: true };
+  }
+  const single = (name, section, context, fullPage = false) => {
+    const first = pagesUnder(section)[0];
+    if (first !== undefined) scenes[name] = { context, path: `/${section}/${first}/`, fullPage };
+  };
+  single("brand-desktop", "brands", desktop);
+  single("brand-mobile", "brands", mobile, true);
+  single("country-desktop", "countries", desktop);
+  single("country-mobile", "countries", mobile, true);
+  single("term-desktop", "glossary", desktop, true);
+  single("term-mobile", "glossary", mobile, true);
+  single("ranking-desktop", "rankings", desktop, true);
+  single("ranking-mobile", "rankings", mobile);
+  return scenes;
+}
+
+async function siteScenes(siteId) {
+  const file = join("sites", siteId, "screens.mjs");
+  if (!existsSync(file)) return {};
+  const module = await import(pathToFileURL(file).href);
+  return module.default({ desktop, laptop, tablet, mobile, dark });
+}
+
+if (!existsSync(join(OUT_DIR, "index.html"))) {
+  throw new Error(`还没有构建产物：先在 apps/site 里跑 pnpm build（${OUT_DIR}）`);
+}
+const bundle = JSON.parse(readFileSync(BUNDLE_FILE, "utf8"));
+const SCENES = { ...genericScenes(bundle), ...(await siteScenes(bundle.site.id)) };
+
+const args = process.argv.slice(2);
+const localeIndex = args.indexOf("--locale");
+const locale = localeIndex === -1 ? null : args[localeIndex + 1];
+const wanted = args.filter((_, index) => localeIndex === -1 || (index !== localeIndex && index !== localeIndex + 1));
+const names = (wanted.length > 0 ? wanted : Object.keys(SCENES)).filter(
+  (name) => locale === null || !SCENES[name]?.act,
+);
 mkdirSync(SHOT_DIR, { recursive: true });
 
 const browser = await chromium.launch({ channel: "msedge" });
@@ -290,7 +158,7 @@ try {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-    await page.goto(`${ORIGIN}${scene.path}`, { waitUntil: "networkidle" });
+    await page.goto(`${ORIGIN}${locale === null ? "" : `/${locale}`}${scene.path}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     if (scene.act) await scene.act(page);
     if (scene.fullPage === true) {
@@ -324,8 +192,9 @@ try {
     });
     if (!imagesReady) errors.push("images in view did not finish loading");
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    await page.screenshot({ path: join(SHOT_DIR, `${name}.png`), fullPage: scene.fullPage === true });
-    console.log(`${name}: ok${errors.length ? `, errors: ${errors.join(" | ")}` : ""}`);
+    const shot = locale === null ? name : `${name}-${locale}`;
+    await page.screenshot({ path: join(SHOT_DIR, `${shot}.png`), fullPage: scene.fullPage === true });
+    console.log(`${shot}: ok${errors.length ? `, errors: ${errors.join(" | ")}` : ""}`);
     await context.close();
   }
 } finally {
