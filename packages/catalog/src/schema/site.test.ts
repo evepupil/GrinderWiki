@@ -47,10 +47,10 @@ describe("parseSite", () => {
     expect(() => parseSite({ ...site, origin: "https://example.com/grinders" })).toThrow(InputError);
   });
 
-  it("takes an optional Cloudflare Pages project name", () => {
-    expect(parseSite({ ...site, pagesProject: "grinder-wiki" }).pagesProject).toBe("grinder-wiki");
-    expect(parseSite(site)).not.toHaveProperty("pagesProject");
-    expect(() => parseSite({ ...site, pagesProject: "Grinder Wiki" })).toThrow(InputError);
-    expect(() => parseSite({ ...site, pagesProject: "grinder-" })).toThrow(InputError);
+  it("takes an optional Cloudflare Worker name", () => {
+    expect(parseSite({ ...site, workerName: "grinder-wiki" }).workerName).toBe("grinder-wiki");
+    expect(parseSite(site)).not.toHaveProperty("workerName");
+    expect(() => parseSite({ ...site, workerName: "Grinder Wiki" })).toThrow(InputError);
+    expect(() => parseSite({ ...site, workerName: "grinder-" })).toThrow(InputError);
   });
 });

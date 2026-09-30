@@ -8,7 +8,7 @@ export {
   internalPath,
   isNoindexPage,
   isNotFoundPage,
-  PAGES_FREE_LIMITS,
+  FREE_PLAN_LIMITS,
   resolvesToFile,
   sitemapLocations,
   urlPathOf,

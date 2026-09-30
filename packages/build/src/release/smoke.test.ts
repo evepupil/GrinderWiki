@@ -17,7 +17,12 @@ function site(routes: Record<string, FetchedResponse | Error>): Fetcher {
   };
 }
 
-const base = { baseUrl: "https://abc.demo.pages.dev", pages: ["/", "/specs/a/"], files: ["/robots.txt"], wait: noWait };
+const base = {
+  baseUrl: "https://abc-demo.yeton.workers.dev",
+  pages: ["/", "/specs/a/"],
+  files: ["/robots.txt"],
+  wait: noWait,
+};
 
 describe("smoke test after publishing", () => {
   it("passes when pages open, a missing page is a 404 and the files are there", async () => {
@@ -29,7 +34,7 @@ describe("smoke test after publishing", () => {
     });
     const checks = await smokeTest({ ...base, expectNoindex: true }, fetcher);
     expect(checks.map((check) => check.ok)).toEqual([true, true, true, true]);
-    expect(checks[2]?.url).toBe(`https://abc.demo.pages.dev${MISSING_PATH}`);
+    expect(checks[2]?.url).toBe(`https://abc-demo.yeton.workers.dev${MISSING_PATH}`);
   });
 
   it("catches a temporary address that search engines could index, and an official one that they could not", async () => {

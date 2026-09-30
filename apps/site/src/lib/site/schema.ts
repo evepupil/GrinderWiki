@@ -29,7 +29,7 @@ const siteConfigSchema = z.object({
   adsEnabled: z.boolean(),
   defaultLocale: z.string().min(2),
   locales: z.array(localeSchema).min(1),
-  pagesProject: z.string().optional(),
+  workerName: z.string().optional(),
 });
 
 /** 品类定义里的参数：类型、存储单位、可选值、格式要求（来自 category.json）。 */

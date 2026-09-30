@@ -10,7 +10,7 @@ import {
   indexNowKeyPath,
   internalPath,
   listOutputFiles,
-  PAGES_FREE_LIMITS,
+  FREE_PLAN_LIMITS,
   readOutputPages,
   readOutputText,
   sitemapLocations,
@@ -23,7 +23,8 @@ import {
   type SmokeCheck,
 } from "@wiki-forge/build";
 import { publishedLocales } from "@wiki-forge/catalog";
-import { deployToPages, ensurePagesProject } from "../cloudflare-pages.js";
+import { deployWorker, uploadPreviewVersion, writeWorkerConfig, type WorkerUpload } from "../cloudflare-workers.js";
+import { domainOnCloudflare } from "../domain.js";
 import { readNotifiedPages, writeNotifiedPages } from "../release-state.js";
 import type { SiteContext } from "../site-config.js";
 import { runExport } from "./export.js";
@@ -33,17 +34,18 @@ import { runExport } from "./export.js";
 // 体检有错误就停下，不上传；上传失败、抽查不通过、通知失败都如实报出来。
 
 export interface DeployOptions {
-  /** true：发到 preview 分支（https://preview.<项目>.pages.dev），不动正式版本，也不通知搜索引擎。 */
+  /** true：只上传一个预览版本（https://preview-<名字>.<账号子域>.workers.dev），不动线上版本，也不通知搜索引擎。 */
   readonly preview: boolean;
   /** true：只导出、构建、体检，不上传。 */
   readonly dryRun: boolean;
 }
 
 export interface DeployResult {
-  /** 只体检不上传时为 null。 */
+  /** 这次上传能马上打开、拿来抽查的网址；只体检不上传时为 null。 */
   readonly deploymentUrl: string | null;
-  readonly branchUrl: string | null;
-  /** 这次上传的专属网址上的抽查。 */
+  /** 之后一直能用的临时网址（正式发布）或预览别名（预览）；只体检不上传时为 null。 */
+  readonly stableUrl: string | null;
+  /** 这次上传的网址上的抽查。 */
   readonly smoke: readonly SmokeCheck[];
   /** 正式域名上的抽查；没发正式版本或域名还没接上时为空。 */
   readonly originSmoke: readonly SmokeCheck[];
@@ -53,7 +55,7 @@ export interface DeployResult {
   readonly warnings: readonly ReleaseProblem[];
 }
 
-/** 构建产物里必须有的：首页、404 页、Pages 的响应头规则、给搜索引擎和 AI 的说明。 */
+/** 构建产物里必须有的：首页、404 页、响应头规则、给搜索引擎和 AI 的说明。 */
 const REQUIRED_FILES = ["index.html", "404.html", "_headers", "robots.txt", "llms.txt", "llms-full.txt"];
 
 type Log = (line: string) => void;
@@ -136,7 +138,7 @@ export async function runDeploy(site: SiteContext, options: DeployOptions, log: 
   const problems = checkRelease(
     files,
     pages,
-    { origin, limits: PAGES_FREE_LIMITS, requiredFiles: REQUIRED_FILES },
+    { origin, limits: FREE_PLAN_LIMITS, requiredFiles: REQUIRED_FILES },
     sitemap,
   );
   const errors = problems.filter((problem) => problem.severity === "error");
@@ -148,33 +150,40 @@ export async function runDeploy(site: SiteContext, options: DeployOptions, log: 
   if (errors.length > 0) throw new Error(`体检没通过，没有上传：\n${describeProblems(errors)}`);
   if (options.dryRun) {
     notes.push("只体检，没有上传");
-    return { deploymentUrl: null, branchUrl: null, smoke: [], originSmoke: [], indexNow: null, notes, warnings };
+    return { deploymentUrl: null, stableUrl: null, smoke: [], originSmoke: [], indexNow: null, notes, warnings };
   }
 
-  const project = requireSetting(site.site.pagesProject, "site.json 还没写 pagesProject（Cloudflare Pages 项目名）");
-  const branch = options.preview ? "preview" : "main";
-  if ((await ensurePagesProject(project, site.projectRoot)) === "created") {
-    log(`新建了 Cloudflare Pages 项目 ${project}`);
+  const workerName = requireSetting(site.site.workerName, "site.json 还没写 workerName（Cloudflare Worker 的名字）");
+  // 正式域名已经接入 Cloudflare（在 Cloudflare 买的域名就是）时一起绑上；还没接入就只发到临时网址。
+  const customDomain = (await domainOnCloudflare(origin)) ? new URL(origin).hostname : null;
+  if (customDomain === null) notes.push(`正式域名 ${origin} 还没接入 Cloudflare：只发到临时网址`);
+  const configFile = path.join(site.projectRoot, "artifacts", "deploy", site.siteId, "wrangler.json");
+  writeWorkerConfig(configFile, { name: workerName, outDirectory: site.siteOutDirectory, customDomain });
+  let deployment: WorkerUpload;
+  if (options.preview) {
+    log(`上传预览版本到 Cloudflare Workers：${workerName}`);
+    deployment = await uploadPreviewVersion(configFile, site.projectRoot, "preview");
+  } else {
+    log(`发布到 Cloudflare Workers：${workerName}${customDomain === null ? "" : `，绑定 ${customDomain}`}`);
+    deployment = await deployWorker(configFile, site.projectRoot);
   }
-  log(`上传到 Cloudflare Pages：项目 ${project}，分支 ${branch}`);
-  const deployment = await deployToPages(site.siteOutDirectory, project, branch, site.projectRoot);
 
   const productPage = files.find((file) => /^specs\/[^/]+\/index\.html$/.test(file.path));
   const smokePages = ["/", ...(productPage ? [urlPathOf(productPage.path)] : [])];
   const smokeFiles = ["/robots.txt", "/sitemap.xml", "/llms.txt", "/share/site.png", indexNowKeyPath(origin)];
   const fetcher = (url: string) => fetch(url, { redirect: "manual" });
-  log(`抽查 ${deployment.deploymentUrl} …`);
+  log(`抽查 ${deployment.checkUrl} …`);
   const smoke = await smokeTest(
-    { baseUrl: deployment.deploymentUrl, pages: smokePages, files: smokeFiles, expectNoindex: true },
+    { baseUrl: deployment.checkUrl, pages: smokePages, files: smokeFiles, expectNoindex: true },
     fetcher,
   );
 
   let originSmoke: SmokeCheck[] = [];
   let indexNow: IndexNowResult | null = null;
   if (options.preview) {
-    notes.push("预览分支：不动正式版本，不通知搜索引擎");
-  } else if (!(await originIsLive(origin))) {
-    notes.push(`正式域名 ${origin} 还没接上：跳过正式域名的抽查和通知搜索引擎`);
+    notes.push("预览版本：线上版本没动，不通知搜索引擎");
+  } else if (customDomain === null || !(await originIsLive(origin))) {
+    notes.push(`正式域名 ${origin} 还打不开：跳过正式域名的抽查和通知搜索引擎`);
   } else {
     log(`抽查正式域名 ${origin} …`);
     originSmoke = await smokeTest(
@@ -193,5 +202,13 @@ export async function runDeploy(site: SiteContext, options: DeployOptions, log: 
       notes.push("正式域名的抽查没通过：先不通知搜索引擎");
     }
   }
-  return { ...deployment, smoke, originSmoke, indexNow, notes, warnings };
+  return {
+    deploymentUrl: deployment.checkUrl,
+    stableUrl: deployment.stableUrl,
+    smoke,
+    originSmoke,
+    indexNow,
+    notes,
+    warnings,
+  };
 }
