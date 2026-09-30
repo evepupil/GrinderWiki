@@ -5,13 +5,16 @@ export interface Searchable {
   aliases: readonly string[];
 }
 
-/** 搜索用的规范写法：忽略大小写、重音、空格和连字符（功能 9.3）。 */
+/**
+ * 搜索用的规范写法：忽略大小写、重音、空格和连字符（功能 9.3）。
+ * 只留字母和数字，各种文字都算字母，日文、中文型号名也搜得到。
+ */
 export function normalizeForSearch(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]/g, "");
+    .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 function haystack(item: Searchable): string[] {

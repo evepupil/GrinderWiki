@@ -1,7 +1,11 @@
-import { CatalogHome } from "@/features/catalog/catalog-home";
-import { countryShelves } from "@/lib/catalog/countries";
-import { loadBrands, loadProducts } from "@/lib/catalog/data";
+import { HomePage, homeMetadata } from "@/views/home-page";
 
-export default function HomePage() {
-  return <CatalogHome products={loadProducts()} countries={countryShelves(loadBrands())} />;
+// 首页（产品列表页）。页面内容在 src/views，英语（根目录）和其他语言（/de/…）共用。
+
+export function generateMetadata() {
+  return homeMetadata();
+}
+
+export default function Page() {
+  return <HomePage />;
 }

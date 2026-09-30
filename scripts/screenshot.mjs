@@ -40,17 +40,17 @@ const SCENES = {
   "filtered-desktop": { context: desktop, path: "/?shape=flat&burr=50-70&sort=weight-asc" },
   "empty-desktop": { context: desktop, path: "/?c=manual&shape=flat" },
   "results-mobile": { context: mobile, path: "/?c=manual" },
-  "product-desktop": { context: desktop, path: "/grinders/niche-duo/" },
-  "product-desktop-full": { context: desktop, path: "/grinders/niche-duo/", fullPage: true },
-  "product-baratza": { context: desktop, path: "/grinders/baratza-forte-ap/" },
-  "product-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/grinders/baratza-forte-ap/" },
-  "product-mobile-full": { context: mobile, path: "/grinders/baratza-encore/", fullPage: true },
-  "product-manual-full": { context: desktop, path: "/grinders/1zpresso-j-ultra/", fullPage: true },
-  "product-eureka-full": { context: desktop, path: "/grinders/eureka-mignon-specialita/", fullPage: true },
-  "product-retailer-full": { context: desktop, path: "/grinders/comandante-c60-baracuda/", fullPage: true },
+  "product-desktop": { context: desktop, path: "/specs/niche-duo/" },
+  "product-desktop-full": { context: desktop, path: "/specs/niche-duo/", fullPage: true },
+  "product-baratza": { context: desktop, path: "/specs/baratza-forte-ap/" },
+  "product-dark": { context: { ...desktop, colorScheme: "dark" }, path: "/specs/baratza-forte-ap/" },
+  "product-mobile-full": { context: mobile, path: "/specs/baratza-encore/", fullPage: true },
+  "product-manual-full": { context: desktop, path: "/specs/1zpresso-j-ultra/", fullPage: true },
+  "product-eureka-full": { context: desktop, path: "/specs/eureka-mignon-specialita/", fullPage: true },
+  "product-retailer-full": { context: desktop, path: "/specs/comandante-c60-baracuda/", fullPage: true },
   "product-source": {
     context: desktop,
-    path: "/grinders/niche-duo/",
+    path: "/specs/niche-duo/",
     act: async (page) => {
       await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
       await page
@@ -108,7 +108,7 @@ const SCENES = {
   "country-mobile": { context: mobile, path: "/countries/china/", fullPage: true },
   "country-italy": { context: desktop, path: "/countries/italy/" },
   "brand-mahlkonig": { context: desktop, path: "/brands/mahlkonig/" },
-  "product-x54-full": { context: desktop, path: "/grinders/mahlkonig-x54/", fullPage: true },
+  "product-x54-full": { context: desktop, path: "/specs/mahlkonig-x54/", fullPage: true },
   "home-countries": {
     context: desktop,
     path: "/",
@@ -138,7 +138,7 @@ const SCENES = {
   },
   "product-brand-row": {
     context: desktop,
-    path: "/grinders/timemore-chestnut-s3/",
+    path: "/specs/timemore-chestnut-s3/",
     act: async (page) => {
       await page.getByText("Made by").scrollIntoViewIfNeeded();
       await page.mouse.wheel(0, -120);
@@ -164,7 +164,7 @@ const SCENES = {
   "table-sorted": { context: desktop, path: "/?c=electric&view=table&sort=weight-desc" },
   "product-position": {
     context: desktop,
-    path: "/grinders/baratza-encore/",
+    path: "/specs/baratza-encore/",
     act: async (page) => {
       await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
       await page.mouse.wheel(0, 200);
@@ -173,7 +173,7 @@ const SCENES = {
   },
   "product-position-dark": {
     context: { ...desktop, colorScheme: "dark" },
-    path: "/grinders/1zpresso-j-ultra/",
+    path: "/specs/1zpresso-j-ultra/",
     act: async (page) => {
       await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
       await page.mouse.wheel(0, 200);
@@ -182,7 +182,7 @@ const SCENES = {
   },
   "product-specs-mobile": {
     context: mobile,
-    path: "/grinders/baratza-encore/",
+    path: "/specs/baratza-encore/",
     act: async (page) => {
       await page.getByRole("heading", { name: "Specifications" }).scrollIntoViewIfNeeded();
       await page.mouse.wheel(0, -60);

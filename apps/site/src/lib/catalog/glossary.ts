@@ -1,112 +1,52 @@
+import type { I18n } from "@/lib/i18n/translator";
+import type { ParamDef } from "@/lib/site/model";
+import { categoryTitle } from "./categories";
 import { booleanValue, enumValue, numericSpan } from "./specs";
-import { PARAMETERS, type ParameterDef } from "./parameters";
 import type { Product } from "./types";
 
 // 术语（功能 11.3、11.4）：每个参数一页，写是什么、怎么看；常见范围由数据算出。
-// 这里是知识类说明，只讲参数本身，不评价具体产品。
-
-/** 术语页用的名称：参数表里简短的叫法在术语页上补全。 */
-const NAMES: Partial<Record<string, string>> = {
-  grinder_type: "Grinder type",
-  body_material: "Body material",
-  length: "Depth",
-  capacity: "Hopper capacity",
-  settings: "Grind settings",
-};
-
-/** 「怎么看」的说明，一到两段。 */
-const GUIDES: Record<string, string[]> = {
-  grinder_type: [
-    "Electric grinders suit daily use and larger batches, and are the usual choice for espresso at home.",
-    "Manual grinders need no power, are quiet and travel well, but take more time and effort for each dose.",
-  ],
-  brew_methods: [
-    "This is the manufacturer's own list. Espresso needs fine, precise adjustment; filter methods need even, coarser grounds.",
-  ],
-  release_year: [
-    "We show a year only when the manufacturer or its launch announcement states it. A recent release often brings newer burrs and features.",
-  ],
-  made_in: [
-    'Taken from the manufacturer\'s own "Made in" or "Manufactured in" statement; we leave it blank otherwise.',
-    "Where a grinder is made can differ from where the brand is based, so the two are listed separately.",
-  ],
-  body_material: [
-    "Metal bodies feel sturdier and add weight; plastic keeps a grinder light. The burrs affect the grind far more than the body.",
-  ],
-  handle: [
-    "On hand grinders, a longer handle takes less effort to turn, and folding or removable handles pack smaller.",
-  ],
-  burr_shape: [
-    "Both shapes can grind well. Flat burrs are common in larger electric grinders; conical burrs are common in hand grinders and compact electric models.",
-  ],
-  burr_diameter: [
-    "Bigger burrs have more cutting surface, so they usually grind faster and stay cooler.",
-    "Compare sizes within the same shape: a 48 mm conical set and a 48 mm flat set are not equivalent.",
-  ],
-  burr_material: [
-    "Most burrs are hardened steel; some are ceramic or coated. Material mostly affects how long the burrs stay sharp.",
-  ],
-  burr_model: ["Makers often reuse burr sets across models. The same burr model means the same cutting geometry."],
-  adjustment: [
-    "Stepped grinders click between fixed settings, which makes a setting easy to return to.",
-    "Stepless grinders adjust continuously, which allows fine tuning between steps — useful for espresso.",
-  ],
-  settings: [
-    "More settings mean finer control, but the count alone doesn't tell you how big each step is. Check the adjustment step when it's listed.",
-  ],
-  adjustment_resolution: [
-    "A smaller step means finer control. Makers state it in different ways — microns per click, or macro and micro steps — so compare like with like.",
-  ],
-  grind_speed: [
-    "Grams of ground coffee per second. It matters for larger batches; for a single dose the difference is a few seconds.",
-  ],
-  scale_dosing: ["A built-in scale lets the grinder stop at a target weight, so you don't need a separate scale."],
-  capacity: [
-    "A big hopper suits people who store beans in the grinder. Single-dose grinders have small hoppers because you weigh and grind one dose at a time.",
-  ],
-  weight: [
-    "Heavier electric grinders tend to be sturdier and stay put on the counter. For hand grinders, lighter is easier to hold and to carry.",
-  ],
-  height: ["Check the height against the space under your cabinets, with the hopper fitted."],
-  width: ["Width tells you how much counter space the grinder needs."],
-  length: ["Depth matters on shallow counters and shelves."],
-  power: [
-    "Rated motor power in watts. It hints at how easily the motor handles dense beans; burr size and design matter more.",
-  ],
-  rpm: ["How fast the burrs turn, in revolutions per minute. Slower burrs can reduce heat and static."],
-};
+// 这里是知识类说明，只讲参数本身，不评价具体产品。名称和说明在语言文件的 params 里：
+// term 是术语页上的全称（没写就用参数名），guide 是「怎么看」的一两段话。
 
 export interface GlossaryTerm {
   key: string;
   slug: string;
   name: string;
   summary: string;
-  guide: string[];
-  def: ParameterDef;
+  guide: readonly string[];
+  def: ParamDef;
 }
 
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+const cache = new WeakMap<I18n, readonly GlossaryTerm[]>();
+
+/** 全部术语，按这种语言的名称排序；网址片段各语言共用。 */
+export function glossaryTerms(i18n: I18n): readonly GlossaryTerm[] {
+  const cached = cache.get(i18n);
+  if (cached) return cached;
+  const terms = i18n.site.params
+    .map((def) => ({
+      key: def.key,
+      slug: i18n.site.spec.termSlugs[def.key] ?? def.key,
+      name: i18n.maybe(["params", def.key, "term"]) ?? i18n.t(["params", def.key, "name"]),
+      summary: i18n.t(["params", def.key, "description"]),
+      guide: i18n.paragraphs(["params", def.key, "guide"]),
+      def,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, i18n.locale.tag));
+  cache.set(i18n, terms);
+  return terms;
 }
 
-export const GLOSSARY: readonly GlossaryTerm[] = PARAMETERS.map((def) => {
-  const name = NAMES[def.key] ?? def.label;
-  return { key: def.key, slug: slugify(name), name, summary: def.description, guide: GUIDES[def.key] ?? [], def };
-}).sort((a, b) => a.name.localeCompare(b.name));
-
-export function termBySlug(slug: string): GlossaryTerm | undefined {
-  return GLOSSARY.find((term) => term.slug === slug);
+export function termBySlug(i18n: I18n, slug: string): GlossaryTerm | undefined {
+  return glossaryTerms(i18n).find((term) => term.slug === slug);
 }
 
-export function termHref(term: Pick<GlossaryTerm, "slug">): string {
-  return `/glossary/${term.slug}/`;
+export function termForKey(i18n: I18n, key: string): GlossaryTerm | undefined {
+  return glossaryTerms(i18n).find((term) => term.key === key);
 }
 
-export function termForKey(key: string): GlossaryTerm | undefined {
-  return GLOSSARY.find((term) => term.key === key);
+export function termHref(i18n: I18n, term: Pick<GlossaryTerm, "slug">): string {
+  return i18n.path(`/glossary/${term.slug}/`);
 }
 
 /** 数值参数的分布：全部取值的最小、最大、中位数，以及中间一半落在哪（功能 9.3）。 */
@@ -158,30 +98,12 @@ export function optionShares(products: readonly Product[], key: string): { value
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
 }
 
-/** 术语页底部「按这个参数看产品」的入口（功能 9.4、12.10）。 */
-export function browseLinksFor(key: string): { href: string; label: string }[] {
-  switch (key) {
-    case "burr_diameter":
-      return [{ href: "/?sort=burr-desc", label: "Grinders by burr size" }];
-    case "weight":
-      return [{ href: "/?sort=weight-asc", label: "Grinders by weight" }];
-    case "capacity":
-      return [{ href: "/?sort=capacity-desc", label: "Grinders by hopper capacity" }];
-    case "burr_shape":
-      return [
-        { href: "/?c=flat", label: "Flat burr grinders" },
-        { href: "/?c=conical", label: "Conical burr grinders" },
-      ];
-    case "adjustment":
-      return [{ href: "/?c=stepless", label: "Stepless grinders" }];
-    case "grinder_type":
-      return [
-        { href: "/?c=electric", label: "Electric grinders" },
-        { href: "/?c=manual", label: "Hand grinders" },
-      ];
-    case "scale_dosing":
-      return [{ href: "/?c=scale", label: "Grinders with a built-in scale" }];
-    default:
-      return [];
-  }
+/** 术语页底部「按这个参数看产品」的入口（功能 9.4、12.10），来自站点包的 glossary.links。 */
+export function browseLinksFor(i18n: I18n, key: string): { href: string; label: string }[] {
+  const home = i18n.path("/");
+  return (i18n.site.display.glossary.links[key] ?? []).map((link) =>
+    "scene" in link
+      ? { href: `${home}?c=${link.scene}`, label: categoryTitle(i18n, link.scene) }
+      : { href: `${home}?sort=${link.sort}`, label: i18n.t(["glossaryLinks", link.label]) },
+  );
 }

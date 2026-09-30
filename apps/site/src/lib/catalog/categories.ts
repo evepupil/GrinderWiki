@@ -1,117 +1,67 @@
-import { booleanValue, enumValue, listValue, numericSpan } from "./specs";
+import type { I18n } from "@/lib/i18n/translator";
+import { matchesCondition, type SiteModel } from "@/lib/site/model";
 import type { Product } from "./types";
 
-// 首页图标条里的场景和常用分类（功能 1.1、7.8）。
+// 首页图标条里的场景和常用分类（功能 1.1、7.8），来自站点包的 display.json；「全部」由模板自带。
 // 每一类都只按已入库的参数判断，不靠人工挑选。
 
-export const CATEGORY_IDS = [
-  "all",
-  "electric",
-  "manual",
-  "flat",
-  "conical",
-  "large-burrs",
-  "stepless",
-  "portable",
-  "scale",
-  "espresso",
-  "pour-over",
-] as const;
-
-export type CategoryId = (typeof CATEGORY_IDS)[number];
+export const ALL_CATEGORY = "all";
 
 export interface Category {
-  id: CategoryId;
-  label: string;
-  /** 结果页标题里用的复数名称，例如「electric grinders」。 */
-  plural: string;
+  id: string;
+  /** 图标名，见 components/site/site-icon.tsx。 */
+  icon: string;
   matches: (product: Product) => boolean;
 }
 
-/** 大磨盘的起点：60 mm 及以上。 */
-export const LARGE_BURR_MM = 60;
-/** 便携手摇：手摇且不超过 800 克，沿用旧版品类配置里的场景定义。 */
-export const PORTABLE_MAX_GRAMS = 800;
 /** 一类少于 3 款时不显示，避免数据还没补齐时出现几乎空的分类。 */
 export const MIN_CATEGORY_SIZE = 3;
 
-export const CATEGORIES: readonly Category[] = [
-  { id: "all", label: "All", plural: "grinders", matches: () => true },
-  {
-    id: "electric",
-    label: "Electric",
-    plural: "electric grinders",
-    matches: (p) => enumValue(p, "grinder_type") === "electric",
-  },
-  {
-    id: "manual",
-    label: "Hand grinders",
-    plural: "hand grinders",
-    matches: (p) => enumValue(p, "grinder_type") === "manual",
-  },
-  {
-    id: "flat",
-    label: "Flat burrs",
-    plural: "flat burr grinders",
-    matches: (p) => enumValue(p, "burr_shape") === "flat",
-  },
-  {
-    id: "conical",
-    label: "Conical burrs",
-    plural: "conical burr grinders",
-    matches: (p) => enumValue(p, "burr_shape") === "conical",
-  },
-  {
-    id: "large-burrs",
-    label: "Large burrs",
-    plural: "grinders with 60 mm+ burrs",
-    matches: (p) => (numericSpan(p, "burr_diameter")?.max ?? 0) >= LARGE_BURR_MM,
-  },
-  {
-    id: "stepless",
-    label: "Stepless",
-    plural: "stepless grinders",
-    matches: (p) => enumValue(p, "adjustment") === "stepless",
-  },
-  {
-    id: "portable",
-    label: "Portable",
-    plural: "portable hand grinders",
-    matches: (p) =>
-      enumValue(p, "grinder_type") === "manual" && (numericSpan(p, "weight")?.max ?? Infinity) <= PORTABLE_MAX_GRAMS,
-  },
-  {
-    id: "scale",
-    label: "Built-in scale",
-    plural: "grinders with a built-in scale",
-    matches: (p) => booleanValue(p, "scale_dosing") === true,
-  },
-  {
-    id: "espresso",
-    label: "Espresso",
-    plural: "espresso grinders",
-    matches: (p) => listValue(p, "brew_methods").includes("espresso"),
-  },
-  {
-    id: "pour-over",
-    label: "Pour-over",
-    plural: "pour-over grinders",
-    matches: (p) => listValue(p, "brew_methods").includes("filter"),
-  },
-];
+const cache = new WeakMap<SiteModel, readonly Category[]>();
 
-export function categoryById(id: string | null | undefined): Category {
-  return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0]!;
+export function categoriesOf(site: SiteModel): readonly Category[] {
+  const cached = cache.get(site);
+  if (cached) return cached;
+  const list: Category[] = [
+    { id: ALL_CATEGORY, icon: "layout-grid", matches: () => true },
+    ...site.display.scenes.map((scene) => ({
+      id: scene.id,
+      icon: scene.icon,
+      matches: (product: Product) => matchesCondition(site, product, scene.when),
+    })),
+  ];
+  cache.set(site, list);
+  return list;
+}
+
+export function categoryById(site: SiteModel, id: string | null | undefined): Category {
+  const list = categoriesOf(site);
+  return list.find((c) => c.id === id) ?? list[0]!;
 }
 
 /**
- * 只保留有足够产品、又真能缩小范围的分类；「All」始终保留。
- * 品牌页里一个品牌全是电动的，「Electric」和「All」是同一批产品，就不显示。
+ * 只保留有足够产品、又真能缩小范围的分类；「全部」始终保留。
+ * 品牌页里一个品牌全是电动的，「电动」和「全部」是同一批产品，就不显示。
  */
-export function visibleCategories(products: readonly Product[]): Category[] {
-  return CATEGORIES.filter((c) => {
-    if (c.id === "all") return true;
+export function visibleCategories(site: SiteModel, products: readonly Product[]): Category[] {
+  return categoriesOf(site).filter((c) => {
+    if (c.id === ALL_CATEGORY) return true;
     const count = products.filter(c.matches).length;
     return count >= MIN_CATEGORY_SIZE && count < products.length;
   });
+}
+
+/** 图标条上的短名，例如 Electric。 */
+export function categoryLabel(i18n: I18n, id: string): string {
+  return i18n.t(["scenes", id, "label"]);
+}
+
+/** 这一类的标题，例如 Electric grinders，首页分组和术语页入口用。 */
+export function categoryTitle(i18n: I18n, id: string): string {
+  return i18n.t(["scenes", id, "title"]);
+}
+
+/** 结果标题里的款数，例如 12 electric grinders。 */
+export function categoryResults(i18n: I18n, id: string, count: number): string {
+  return i18n.t(["scenes", id, "results"], { count });
 }

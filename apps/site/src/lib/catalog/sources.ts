@@ -1,3 +1,4 @@
+import type { I18n } from "@/lib/i18n/translator";
 import type { Product, Source } from "./types";
 
 /** 页面上的一个来源：编号、网页和核查日期（功能 6.4、2.11）。 */
@@ -54,27 +55,16 @@ export function sourceHost(url: string): string {
   }
 }
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-/** 核查日期，例如 Sep 26, 2026。 */
-export function formatCheckedDate(isoDate: string): string {
-  return dateFormat.format(new Date(`${isoDate}T00:00:00Z`));
-}
-
-const KIND_LABELS: Record<Source["kind"], string | null> = {
-  official: null,
-  retailer: "Retailer",
-  press: "Press",
-};
-
-/** 来源下面那行小字：站点名、非官方来源的类别、核查日期，例如「seattlecoffeegear.com · Retailer · Checked Sep 26, 2026」。 */
-export function sourceMeta(source: Source): string {
-  return [sourceHost(source.url), KIND_LABELS[source.kind], `Checked ${formatCheckedDate(source.retrievedAt)}`]
+/**
+ * 来源下面那行小字：站点名、非官方来源的类别、核查日期，
+ * 例如「seattlecoffeegear.com · Retailer · Checked Sep 26, 2026」。
+ */
+export function sourceMeta(i18n: I18n, source: Source): string {
+  return [
+    sourceHost(source.url),
+    source.kind === "official" ? null : i18n.t(["sources", source.kind]),
+    i18n.t("sources.checked", { date: i18n.date(source.retrievedAt) }),
+  ]
     .filter((part) => part !== null)
     .join(" · ");
 }

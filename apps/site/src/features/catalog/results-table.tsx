@@ -5,36 +5,15 @@ import type { ReactNode } from "react";
 import { ProductTile } from "@/components/catalog/product-tile";
 import { SpecLabel } from "@/components/catalog/spec-label";
 import { displaySpec } from "@/lib/catalog/display";
-import { parameterDef } from "@/lib/catalog/parameters";
+import { paramDescription, paramName } from "@/lib/catalog/parameters";
 import { sortFieldFor, sortIdOf, sortParts, type SortId } from "@/lib/catalog/sort";
+import { productHref } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
+import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
-/** 表格里能选的列（功能 7.13），以及默认显示的几列。 */
-export const TABLE_COLUMNS = [
-  "grinder_type",
-  "burr_shape",
-  "burr_diameter",
-  "burr_material",
-  "adjustment",
-  "settings",
-  "grind_speed",
-  "scale_dosing",
-  "capacity",
-  "weight",
-  "height",
-  "width",
-  "length",
-  "power",
-  "rpm",
-] as const;
-
-export const DEFAULT_COLUMNS: readonly string[] = ["burr_diameter", "burr_shape", "adjustment", "weight", "capacity"];
-
-const WIDE_TEXT = new Set(["settings", "burr_material"]);
-
 /**
- * 表格看法（功能 7.1）：一行一款，适合横着比数字。手机上左右滑。
+ * 表格看法（功能 7.1）：一行一款，适合横着比数字。手机上左右滑。能选哪些列来自站点包的 table。
  * 数值列的列头旁有排序按钮（功能 7.11）：第一次按常用的方向排，再按一次反过来。
  */
 export function ResultsTable({
@@ -50,20 +29,23 @@ export function ResultsTable({
   onSortChange: (sort: SortId) => void;
   renderAction: (product: Product) => ReactNode;
 }) {
-  const defs = columns.flatMap((key) => parameterDef(key) ?? []);
-  const current = sortParts(sort);
+  const i18n = useI18n();
+  const site = i18n.site;
+  const defs = columns.flatMap((key) => site.paramByKey.get(key) ?? []);
+  const current = sortParts(site, sort);
   return (
     <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
       <table className="w-full min-w-[720px] text-sm">
         <thead>
           <tr className="border-b border-border text-left text-muted-foreground">
             <th scope="col" className="py-3 pr-3 pl-4 font-medium">
-              Grinder
+              {i18n.t("catalog.productColumn")}
             </th>
             {defs.map((def) => {
-              const field = sortFieldFor(def.key);
-              const active = field && current?.field.id === field.id ? current.choice.dir : undefined;
+              const field = sortFieldFor(site, def.key);
+              const active = field && current?.field.id === field.id ? current.dir : undefined;
               const Icon = active === "asc" ? ArrowUp : active === "desc" ? ArrowDown : ArrowUpDown;
+              const name = paramName(i18n, def.key);
               return (
                 <th
                   key={def.key}
@@ -72,14 +54,14 @@ export function ResultsTable({
                   className="px-3 py-3 font-medium whitespace-nowrap"
                 >
                   <span className="inline-flex items-center gap-0.5">
-                    <SpecLabel label={def.label} description={def.description} />
+                    <SpecLabel label={name} description={paramDescription(i18n, def.key)} />
                     {field ? (
                       <button
                         type="button"
-                        aria-label={`Sort by ${def.label.toLowerCase()}`}
+                        aria-label={i18n.t("sortMenu.byColumn", { name: i18n.lower(name) })}
                         onClick={() => {
-                          const [first, second] = field.choices;
-                          onSortChange(sortIdOf(field, active === first.dir ? second.dir : first.dir));
+                          const [first, second] = field.directions;
+                          onSortChange(sortIdOf(field, active === first ? second : first));
                         }}
                         className={cn(
                           "grid size-6 place-items-center rounded-full transition-colors hover:bg-muted hover:text-foreground",
@@ -94,7 +76,7 @@ export function ResultsTable({
               );
             })}
             <th scope="col" className="w-14 px-3">
-              <span className="sr-only">Compare</span>
+              <span className="sr-only">{i18n.t("catalog.compareColumn")}</span>
             </th>
           </tr>
         </thead>
@@ -114,7 +96,7 @@ export function ResultsTable({
                     className="size-12 shrink-0 rounded-lg"
                   />
                   <div className="min-w-0">
-                    <a href={`/grinders/${product.slug}/`} className="font-medium hover:underline">
+                    <a href={productHref(i18n, product)} className="font-medium hover:underline">
                       {product.model}
                     </a>
                     <p className="text-muted-foreground">{product.brand}</p>
@@ -122,13 +104,13 @@ export function ResultsTable({
                 </div>
               </td>
               {defs.map((def) => {
-                const value = displaySpec(def, product.specs[def.key]);
+                const value = displaySpec(i18n, def.key, product.specs[def.key]);
                 return (
                   <td
                     key={def.key}
                     className={cn(
                       "px-3 py-3 tabular-nums",
-                      WIDE_TEXT.has(def.key) ? "max-w-56 min-w-40" : "whitespace-nowrap",
+                      def.type === "text" ? "max-w-56 min-w-40" : "whitespace-nowrap",
                     )}
                   >
                     {value ? (

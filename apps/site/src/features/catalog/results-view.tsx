@@ -8,13 +8,14 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { parameterDef } from "@/lib/catalog/parameters";
+import { paramName } from "@/lib/catalog/parameters";
 import type { SortId } from "@/lib/catalog/sort";
 import type { Product } from "@/lib/catalog/types";
+import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
-import { TABLE_COLUMNS } from "./results-table";
 import { SortMenu } from "./sort-menu";
 import { toolbarPill } from "./toolbar-styles";
+import type { ResultsLayout } from "./use-catalog-state";
 
 export interface ResultChip {
   id: string;
@@ -23,8 +24,6 @@ export interface ResultChip {
   /** 去掉这个条件后有几款，空结果时用来提示（功能 1.8）。 */
   countWithout: number;
 }
-
-export type ResultsLayout = "grid" | "table";
 
 /** 一次先显示这么多款，再多的点「显示更多」（功能 7.18）。 */
 export const PAGE_SIZE = 24;
@@ -52,6 +51,7 @@ interface ResultsViewProps {
 /** 选了分类、搜索或筛选之后的结果（功能 7.1、7.10、7.11、7.13、7.18、1.8）。 */
 export function ResultsView(props: ResultsViewProps) {
   const { title, headingLevel = "h1", results, chips, onClearAll, corrections, onCorrect, layout } = props;
+  const i18n = useI18n();
   const [limit, setLimit] = useState(PAGE_SIZE);
   const shown = results.slice(0, limit);
   const Heading = headingLevel;
@@ -64,13 +64,13 @@ export function ResultsView(props: ResultsViewProps) {
       </div>
 
       {chips.length > 0 ? (
-        <ul className="mt-4 flex flex-wrap items-center gap-2" aria-label="Applied filters">
+        <ul className="mt-4 flex flex-wrap items-center gap-2" aria-label={i18n.t("catalog.appliedFilters")}>
           {chips.map((chip) => (
             <li key={chip.id}>
               <button
                 type="button"
                 onClick={chip.onRemove}
-                aria-label={`Remove ${chip.label}`}
+                aria-label={i18n.t("catalog.remove", { label: chip.label })}
                 className="flex h-8 items-center gap-1.5 rounded-full border border-input bg-card pr-2.5 pl-3.5 text-sm font-medium transition hover:border-foreground"
               >
                 {chip.label}
@@ -84,7 +84,7 @@ export function ResultsView(props: ResultsViewProps) {
               onClick={onClearAll}
               className="h-8 rounded-full px-3 text-sm font-semibold underline underline-offset-2"
             >
-              Clear all
+              {i18n.t("catalog.clearAll")}
             </button>
           </li>
         </ul>
@@ -105,14 +105,14 @@ export function ResultsView(props: ResultsViewProps) {
       {results.length > limit ? (
         <div className="mt-10 flex flex-col items-center gap-3">
           <p className="text-sm text-muted-foreground tabular-nums">
-            Showing {limit} of {results.length}
+            {i18n.t("catalog.showing", { shown: limit, total: results.length })}
           </p>
           <button
             type="button"
             onClick={() => setLimit((current) => current + PAGE_SIZE)}
             className="h-12 rounded-lg bg-foreground px-6 text-base font-semibold text-background transition-opacity hover:opacity-90"
           >
-            Show more
+            {i18n.t("catalog.showMore")}
           </button>
         </div>
       ) : null}
@@ -121,6 +121,8 @@ export function ResultsView(props: ResultsViewProps) {
 }
 
 function Toolbar({ results, sort, onSortChange, layout, onLayoutChange, columns, onColumnsChange }: ResultsViewProps) {
+  const i18n = useI18n();
+  const available = i18n.site.display.table.columns;
   return (
     <div className="flex flex-wrap items-center gap-2">
       <SortMenu sort={sort} onSortChange={onSortChange} products={results} />
@@ -129,10 +131,10 @@ function Toolbar({ results, sort, onSortChange, layout, onLayoutChange, columns,
         <DropdownMenu>
           <DropdownMenuTrigger className={toolbarPill}>
             <Columns3 className="size-4" strokeWidth={2} aria-hidden="true" />
-            Columns
+            {i18n.t("catalog.columns")}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={8} className="max-h-96 min-w-56 rounded-2xl p-2 shadow-float">
-            {TABLE_COLUMNS.map((key) => {
+            {available.map((key) => {
               const checked = columns.includes(key);
               return (
                 <DropdownMenuCheckboxItem
@@ -143,14 +145,14 @@ function Toolbar({ results, sort, onSortChange, layout, onLayoutChange, columns,
                   onCheckedChange={(next) =>
                     onColumnsChange(
                       next === true
-                        ? TABLE_COLUMNS.filter((k) => k === key || columns.includes(k))
+                        ? available.filter((k) => k === key || columns.includes(k))
                         : columns.filter((k) => k !== key),
                     )
                   }
                   onSelect={(event) => event.preventDefault()}
                   className="rounded-lg py-2 text-sm"
                 >
-                  {parameterDef(key)?.label ?? key}
+                  {paramName(i18n, key)}
                 </DropdownMenuCheckboxItem>
               );
             })}
@@ -160,13 +162,13 @@ function Toolbar({ results, sort, onSortChange, layout, onLayoutChange, columns,
 
       <div
         role="radiogroup"
-        aria-label="Layout"
+        aria-label={i18n.t("catalog.layout")}
         className="flex h-9 items-center rounded-full border border-input bg-card p-0.5"
       >
         {(
           [
-            ["grid", "Cards", LayoutGrid],
-            ["table", "Table", Rows3],
+            ["grid", i18n.t("catalog.cards"), LayoutGrid],
+            ["table", i18n.t("catalog.table"), Rows3],
           ] as const
         ).map(([value, label, Icon]) => (
           <button
@@ -205,11 +207,12 @@ function EmptyResults({
   corrections: readonly string[];
   onCorrect: (query: string) => void;
 }) {
+  const i18n = useI18n();
   const helpful = chips.filter((chip) => chip.countWithout > 0);
   return (
     <div className="mx-auto mt-16 max-w-md text-center">
       <p className="text-lg font-semibold">
-        {corrections.length > 0 ? "Did you mean" : "No grinders match all of these"}
+        {i18n.t(corrections.length > 0 ? "catalog.didYouMean" : "catalog.noMatches")}
       </p>
       {corrections.length > 0 ? (
         <>
@@ -225,7 +228,7 @@ function EmptyResults({
         </>
       ) : helpful.length > 0 ? (
         <>
-          <p className="mt-2 text-muted-foreground">Remove one to see more:</p>
+          <p className="mt-2 text-muted-foreground">{i18n.t("catalog.removeOne")}</p>
           <ul className="mt-5 flex flex-wrap justify-center gap-2">
             {helpful.map((chip) => (
               <li key={chip.id}>
@@ -239,7 +242,7 @@ function EmptyResults({
         </>
       ) : (
         <button type="button" onClick={onClearAll} className="mt-4 text-sm font-semibold underline underline-offset-2">
-          Clear all
+          {i18n.t("catalog.clearAll")}
         </button>
       )}
     </div>

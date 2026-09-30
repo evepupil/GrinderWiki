@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { testI18n } from "@/lib/site/test-site";
 import { brandsOf } from "./brands";
 import {
   countriesOf,
   countriesWithPages,
+  countryCodesWithPages,
   countryHref,
   countryInSentence,
   countryName,
@@ -42,20 +44,24 @@ const records = [
   record("Fellow", null),
 ];
 const brands = brandsOf(products, records);
+const en = testI18n();
+const de = testI18n("de");
 
 describe("country names and links", () => {
-  it("turns a two-letter code into an English name and a readable link", () => {
-    expect(countryName("IT")).toBe("Italy");
-    expect(countrySlug("US")).toBe("united-states");
-    expect(countryHref("GB")).toBe("/countries/united-kingdom/");
-    expect(countryInSentence("US")).toBe("the United States");
-    expect(countryInSentence("IT")).toBe("Italy");
+  it("turns a two-letter code into a name in each language and one shared readable link", () => {
+    expect(countryName(en, "IT")).toBe("Italy");
+    expect(countryName(de, "IT")).toBe("Italien");
+    expect(countrySlug(en.site, "US")).toBe("united-states");
+    expect(countryHref(en, "GB")).toBe("/countries/united-kingdom/");
+    expect(countryHref(de, "GB")).toBe("/de/countries/united-kingdom/");
+    expect(countryInSentence(en, "US")).toBe("the United States");
+    expect(countryInSentence(en, "IT")).toBe("Italy");
   });
 });
 
 describe("countriesOf", () => {
   it("groups brands by country, counts products on sale and puts bigger countries first", () => {
-    const countries = countriesOf(brands);
+    const countries = countriesOf(en, brands);
     expect(countries.map((c) => [c.code, c.brands.map((b) => b.name), c.products.map((p) => p.slug)])).toEqual([
       ["DE", ["Comandante", "Mahlkonig"], ["c40", "c60", "x54"]],
       ["IT", ["Eureka", "Fiorenzato"], ["mignon", "libra", "f64"]],
@@ -63,14 +69,15 @@ describe("countriesOf", () => {
     ]);
   });
 
-  it("gives a page only to countries with at least three grinders on sale", () => {
-    expect(countriesWithPages(brands).map((c) => c.slug)).toEqual(["germany", "italy"]);
+  it("gives a page only to countries with at least three products on sale", () => {
+    expect(countriesWithPages(en, brands).map((c) => c.slug)).toEqual(["germany", "italy"]);
+    expect([...countryCodesWithPages(brands)].sort()).toEqual(["DE", "IT"]);
   });
 });
 
 describe("countryShelves", () => {
-  it("lists brands by grinders on sale and shows one grinder per brand first", () => {
-    const italy = countryShelves(brands).find((c) => c.code === "IT");
+  it("lists brands by products on sale and shows one product per brand first", () => {
+    const italy = countryShelves(en, brands).find((c) => c.code === "IT");
     expect(italy).toEqual({
       code: "IT",
       name: "Italy",

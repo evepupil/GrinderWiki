@@ -4,14 +4,14 @@ import { Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ProductTile } from "@/components/catalog/product-tile";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { formatBurr } from "@/lib/catalog/format";
-import { GRINDER_TYPE_LABELS, labelOf } from "@/lib/catalog/labels";
 import { matchesQuery } from "@/lib/catalog/search";
 import { distance } from "@/lib/catalog/similar";
-import { enumValue, numericSpan, productName } from "@/lib/catalog/specs";
+import { productName } from "@/lib/catalog/specs";
+import { factLine } from "@/lib/catalog/summary";
 import type { Product } from "@/lib/catalog/types";
+import { useI18n } from "@/lib/i18n/provider";
 
-interface AddGrinderDialogProps {
+interface AddProductDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -24,7 +24,7 @@ interface AddGrinderDialogProps {
 }
 
 /** 在对比页里搜一款加进来，或替换某一款（功能 8.6）。电脑上是弹窗，手机上铺满屏幕。 */
-export function AddGrinderDialog({ open, onOpenChange, ...pickerProps }: AddGrinderDialogProps) {
+export function AddProductDialog({ open, onOpenChange, ...pickerProps }: AddProductDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -37,9 +37,10 @@ export function AddGrinderDialog({ open, onOpenChange, ...pickerProps }: AddGrin
   );
 }
 
-type PickerProps = Omit<AddGrinderDialogProps, "open" | "onOpenChange"> & { onDone: () => void };
+type PickerProps = Omit<AddProductDialogProps, "open" | "onOpenChange"> & { onDone: () => void };
 
 function Picker({ title, products, selected, anchor, onPick, onDone }: PickerProps) {
+  const i18n = useI18n();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -50,9 +51,10 @@ function Picker({ title, products, selected, anchor, onPick, onDone }: PickerPro
   const list = useMemo(() => {
     const matching = products.filter((p) => matchesQuery(p, query));
     return anchor
-      ? matching.sort((a, b) => distance(anchor, a) - distance(anchor, b))
+      ? matching.sort((a, b) => distance(i18n.site, anchor, a) - distance(i18n.site, anchor, b))
       : matching.sort((a, b) => productName(a).localeCompare(productName(b)));
-  }, [products, query, anchor]);
+  }, [i18n, products, query, anchor]);
+  const searchLabel = i18n.t("search.label");
 
   return (
     <>
@@ -60,14 +62,14 @@ function Picker({ title, products, selected, anchor, onPick, onDone }: PickerPro
         <DialogClose asChild>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={i18n.t("common.close")}
             className="absolute left-4 grid size-8 place-items-center rounded-full transition-colors hover:bg-muted"
           >
             <X className="size-4" strokeWidth={2.5} aria-hidden="true" />
           </button>
         </DialogClose>
         <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
-        <DialogDescription className="sr-only">Search for a grinder to put in the comparison.</DialogDescription>
+        <DialogDescription className="sr-only">{i18n.t("compare.pickerDescription")}</DialogDescription>
       </header>
       <div className="shrink-0 px-6 pt-5 pb-3">
         <label className="flex h-12 items-center gap-3 rounded-full border border-input bg-card px-5 transition focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground">
@@ -77,8 +79,8 @@ function Picker({ title, products, selected, anchor, onPick, onDone }: PickerPro
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search grinders"
-            aria-label="Search grinders"
+            placeholder={searchLabel}
+            aria-label={searchLabel}
             className="h-full min-w-0 flex-1 bg-transparent text-sm focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
@@ -86,14 +88,7 @@ function Picker({ title, products, selected, anchor, onPick, onDone }: PickerPro
       <ul className="flex-1 overflow-y-auto px-3 pb-4">
         {list.map((product) => {
           const added = selected.includes(product.slug);
-          const burr = numericSpan(product, "burr_diameter");
-          const meta = [
-            product.brand,
-            labelOf(GRINDER_TYPE_LABELS, enumValue(product, "grinder_type")),
-            burr ? formatBurr(burr) : undefined,
-          ]
-            .filter((part) => part !== undefined)
-            .join(" · ");
+          const meta = factLine(i18n, product, i18n.site.display.picker, "picker", "short");
           return (
             <li key={product.slug}>
               <button
@@ -117,7 +112,7 @@ function Picker({ title, products, selected, anchor, onPick, onDone }: PickerPro
                   <span className="block truncate text-sm text-muted-foreground">{meta}</span>
                 </span>
                 {added ? (
-                  <span className="text-sm text-muted-foreground">Added</span>
+                  <span className="text-sm text-muted-foreground">{i18n.t("compare.added")}</span>
                 ) : (
                   <Plus className="size-5 shrink-0 text-muted-foreground" strokeWidth={2.25} aria-hidden="true" />
                 )}
@@ -126,7 +121,7 @@ function Picker({ title, products, selected, anchor, onPick, onDone }: PickerPro
           );
         })}
         {list.length === 0 ? (
-          <li className="px-3 py-12 text-center text-muted-foreground">No grinders match “{query}”.</li>
+          <li className="px-3 py-12 text-center text-muted-foreground">{i18n.t("compare.noResults", { query })}</li>
         ) : null}
       </ul>
     </>

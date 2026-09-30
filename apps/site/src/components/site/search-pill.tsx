@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Search } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,8 +11,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { displayRange } from "@/lib/catalog/display";
+import { filterAnyLabel, filterById, filterOptionLabel, filterOptions, type ParamFilter } from "@/lib/catalog/filters";
 import { closestMatches, suggest, type Searchable } from "@/lib/catalog/search";
 import { productName } from "@/lib/catalog/specs";
+import { useI18n } from "@/lib/i18n/provider";
+import type { I18n } from "@/lib/i18n/translator";
 import { updateUrlSearch, useUrlSearch } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
 
@@ -29,53 +33,64 @@ interface Choice {
   value: string | null;
 }
 
-const TYPE_CHOICES: readonly Choice[] = [
-  { id: "any", label: "Any type", value: null },
-  { id: "electric", label: "Electric", value: "electric" },
-  { id: "manual", label: "Manual", value: "manual" },
-];
-
-const BURR_CHOICES: readonly Choice[] = [
-  { id: "any", label: "Any burr size", value: null },
-  { id: "small", label: "Under 50 mm", value: "0-49" },
-  { id: "mid", label: "50–59 mm", value: "50-59" },
-  { id: "large", label: "60 mm and up", value: "60-200" },
-];
-
-function choiceFor(choices: readonly Choice[], value: string | null): Choice | undefined {
-  return choices.find((choice) => choice.value === value);
+/** 搜索框里除了型号搜索之外的一段（功能 9.4）：几选一的筛选列出选项，数值筛选列出常用区间。 */
+interface Segment {
+  filter: ParamFilter;
+  choices: readonly Choice[];
 }
 
-/** 仿 Airbnb 的胶囊搜索框：型号搜索 + 类型 + 磨盘尺寸（功能 9.1、9.2、9.4、9.6）。 */
+function segmentsOf(i18n: I18n): Segment[] {
+  return i18n.site.display.search.segments.flatMap((segment) => {
+    const filter = filterById(i18n.site, segment.filter);
+    if (filter === undefined) return [];
+    const any: Choice = { id: "any", label: filterAnyLabel(i18n, filter), value: null };
+    const choices: Choice[] =
+      filter.control === "choice"
+        ? filterOptions(i18n.site, filter).map((option) => ({
+            id: option,
+            label: filterOptionLabel(i18n, filter, option),
+            value: option,
+          }))
+        : (segment.presets ?? []).map((preset) => ({
+            id: preset.id,
+            label: i18n.t(["filters", filter.id, "presets", preset.id]),
+            value: `${preset.min}-${preset.max}`,
+          }));
+    return [{ filter, choices: [any, ...choices] }];
+  });
+}
+
+/** 网址里的值不在常用选项里时（例如在筛选面板里拖出来的区间），照实写出来。 */
+function customLabel(i18n: I18n, filter: ParamFilter, value: string): string {
+  const match = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(value);
+  if (filter.control !== "range" || match === null) return value;
+  return displayRange(i18n, filter.param, { min: Number(match[1]), max: Number(match[2]) }).text;
+}
+
+/** 仿 Airbnb 的胶囊搜索框：型号搜索 + 站点包里指定的一两个筛选（功能 9.1、9.2、9.4、9.6）。 */
 export function SearchPill({ items }: { items: readonly SearchItem[] }) {
   const params = useUrlSearch();
   const query = params.get("q") ?? "";
   // 网址里的关键词变了（前进后退、清空条件）就用新值重建输入框。
-  return (
-    <SearchPillInner
-      key={query}
-      items={items}
-      initialQuery={query}
-      type={params.get("type")}
-      burr={params.get("burr")}
-    />
-  );
+  return <SearchPillInner key={query} items={items} initialQuery={query} params={params} />;
 }
 
 interface InnerProps {
   items: readonly SearchItem[];
   initialQuery: string;
-  type: string | null;
-  burr: string | null;
+  params: URLSearchParams;
 }
 
-function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
+function SearchPillInner({ items, initialQuery, params }: InnerProps) {
+  const i18n = useI18n();
   const [text, setText] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const inputId = useId();
+  const segments = useMemo(() => segmentsOf(i18n), [i18n]);
+  const home = i18n.path("/");
   // 对得上的候选优先；一款都对不上时，列出写法最接近的几款（功能 9.5）。
   const direct = useMemo(() => suggest(items, text, 6), [items, text]);
   const fuzzy = direct.length === 0;
@@ -99,9 +114,9 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
   }, []);
 
   function applyParam(key: string, value: string | null) {
-    // 不在首页时，带着这个条件回到产品列表。
-    if (window.location.pathname !== "/") {
-      window.location.assign(value === null ? "/" : `/?${key}=${encodeURIComponent(value)}`);
+    // 不在产品列表时，带着这个条件回到产品列表。
+    if (window.location.pathname !== home) {
+      window.location.assign(value === null ? home : `${home}?${key}=${encodeURIComponent(value)}`);
       return;
     }
     updateUrlSearch((p) => (value === null ? p.delete(key) : p.set(key, value)));
@@ -111,8 +126,8 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
     setOpen(false);
     const q = value.trim();
     // 回车带着关键词去产品列表，不单独做搜索结果页。
-    if (window.location.pathname !== "/") {
-      window.location.assign(q === "" ? "/" : `/?q=${encodeURIComponent(q)}`);
+    if (window.location.pathname !== home) {
+      window.location.assign(q === "" ? home : `${home}?q=${encodeURIComponent(q)}`);
       return;
     }
     updateUrlSearch((p) => (q === "" ? p.delete("q") : p.set("q", q)));
@@ -134,9 +149,7 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
   }
 
   const activeItem = active >= 0 ? suggestions[active] : undefined;
-  const typeChoice = choiceFor(TYPE_CHOICES, type) ?? TYPE_CHOICES[0]!;
-  const burrChoice = choiceFor(BURR_CHOICES, burr);
-  const burrLabel = burrChoice?.label ?? `${burr?.replace("-", "–")} mm`;
+  const searchLabel = i18n.t("search.label");
 
   return (
     <Popover open={open && suggestions.length > 0} onOpenChange={setOpen}>
@@ -150,7 +163,7 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
           className="flex h-12 w-full items-center rounded-full border border-input bg-card shadow-pill transition-shadow hover:shadow-float md:w-auto"
         >
           <label htmlFor={inputId} className="sr-only">
-            Search grinders
+            {searchLabel}
           </label>
           <Search className="ml-4 size-4 shrink-0 md:hidden" strokeWidth={2.5} aria-hidden="true" />
           <input
@@ -165,7 +178,7 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
             autoComplete="off"
             enterKeyHint="search"
             value={text}
-            placeholder="Search grinders"
+            placeholder={searchLabel}
             onChange={(event) => {
               setText(event.target.value);
               setOpen(true);
@@ -175,25 +188,29 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
             onKeyDown={onKeyDown}
             className="h-full min-w-0 flex-1 rounded-full bg-transparent px-3 text-sm font-medium placeholder:font-medium placeholder:text-foreground focus-visible:outline-none md:w-40 md:flex-none md:pl-6 [&::-webkit-search-cancel-button]:hidden"
           />
-          <span aria-hidden="true" className="hidden h-6 w-px bg-border md:block" />
-          <SegmentMenu
-            label={typeChoice.label}
-            muted={typeChoice.value === null}
-            choices={TYPE_CHOICES}
-            selectedId={typeChoice.id}
-            onSelect={(choice) => applyParam("type", choice.value)}
-          />
-          <span aria-hidden="true" className="hidden h-6 w-px bg-border md:block" />
-          <SegmentMenu
-            label={burr === null ? BURR_CHOICES[0]!.label : burrLabel}
-            muted={burr === null}
-            choices={BURR_CHOICES}
-            selectedId={burrChoice?.id ?? ""}
-            onSelect={(choice) => applyParam("burr", choice.value)}
-          />
+          {segments.map((segment) => {
+            const value = params.get(segment.filter.id);
+            const selected = segment.choices.find((choice) => choice.value === value);
+            // 几选一的值不认识时当成不限；数值区间照实写出来。
+            const custom =
+              selected === undefined && value !== null && segment.filter.control === "range"
+                ? customLabel(i18n, segment.filter, value)
+                : undefined;
+            return (
+              <SegmentBlock key={segment.filter.id}>
+                <SegmentMenu
+                  label={selected?.label ?? custom ?? segment.choices[0]!.label}
+                  muted={selected === undefined ? custom === undefined : selected.value === null}
+                  choices={segment.choices}
+                  selectedId={selected?.id ?? ""}
+                  onSelect={(choice) => applyParam(segment.filter.id, choice.value)}
+                />
+              </SegmentBlock>
+            );
+          })}
           <button
             type="submit"
-            aria-label="Search"
+            aria-label={i18n.t("search.submit")}
             className="mr-1.5 hidden size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition hover:brightness-95 md:grid"
           >
             <Search className="size-4" strokeWidth={3} aria-hidden="true" />
@@ -206,8 +223,10 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
         onOpenAutoFocus={(event) => event.preventDefault()}
         className="w-[min(92vw,380px)] rounded-2xl p-2 shadow-float"
       >
-        {fuzzy ? <p className="px-2 pt-1 pb-2 text-xs font-semibold text-muted-foreground">Did you mean</p> : null}
-        <ul id={listId} role="listbox" aria-label={fuzzy ? "Did you mean" : "Matching grinders"}>
+        {fuzzy ? (
+          <p className="px-2 pt-1 pb-2 text-xs font-semibold text-muted-foreground">{i18n.t("search.didYouMean")}</p>
+        ) : null}
+        <ul id={listId} role="listbox" aria-label={i18n.t(fuzzy ? "search.didYouMean" : "search.matching")}>
           {suggestions.map((item, index) => (
             <li key={item.slug} id={`${listId}-${index}`} role="option" aria-selected={index === active}>
               <button
@@ -241,6 +260,16 @@ function SearchPillInner({ items, initialQuery, type, burr }: InnerProps) {
         </ul>
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** 搜索框里两段之间的细竖线。 */
+function SegmentBlock({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <span aria-hidden="true" className="hidden h-6 w-px bg-border md:block" />
+      {children}
+    </>
   );
 }
 

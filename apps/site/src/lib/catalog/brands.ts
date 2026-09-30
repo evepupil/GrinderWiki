@@ -1,3 +1,5 @@
+import type { I18n } from "@/lib/i18n/translator";
+import { slugify } from "@/lib/site/slug";
 import type { BrandMark, BrandRecord, Product } from "./types";
 
 // 品牌（功能 11.1、11.2）：由产品资料归并出来，再补上品牌资料里的官网、国家和标志图；
@@ -19,16 +21,11 @@ export interface BrandInfo {
 
 /** 品牌网址片段：小写，去掉重音，其余符号换成连字符。 */
 export function brandSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  return slugify(name);
 }
 
-export function brandHref(name: string): string {
-  return `/brands/${brandSlug(name)}/`;
+export function brandHref(i18n: I18n, name: string): string {
+  return i18n.path(`/brands/${brandSlug(name)}/`);
 }
 
 export function brandsOf(products: readonly Product[], records: readonly BrandRecord[] = []): BrandInfo[] {

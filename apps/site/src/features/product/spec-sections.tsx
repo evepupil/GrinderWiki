@@ -1,12 +1,12 @@
 import { SourceMarks } from "@/components/catalog/source-marks";
 import { SpecLabel } from "@/components/catalog/spec-label";
 import { displaySpec } from "@/lib/catalog/display";
-import { groupedParameters } from "@/lib/catalog/parameters";
+import { paramDescription, paramName, specGroups } from "@/lib/catalog/parameters";
 import { positionSummary } from "@/lib/catalog/position";
 import type { GeneratedAnswer } from "@/lib/catalog/questions";
 import { sourceMeta, type SourceNumbering } from "@/lib/catalog/sources";
-import { enumValue } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
+import type { I18n } from "@/lib/i18n/translator";
 import { SpecGroup } from "./spec-group";
 
 /** 同类水平刻度（功能 10.1）：一条短线，圆点标出这款在同类里的位置，左小右大。 */
@@ -23,35 +23,36 @@ function PositionScale({ fraction }: { fraction: number }) {
 
 /**
  * 完整参数表（功能 6.3～6.6）：按分组两列排，参数名可看解释，值带来源角标，缺的写「—」。
- * 数值参数下面标出在同类里的位置（功能 10.1），同类指全站在售的同一种磨豆机。
+ * 标了位置刻度的数值参数下面写出在同类里的位置（功能 10.1），同类指全站在售的同一类产品。
  */
 export function SpecSections({
+  i18n,
   product,
   numbering,
   population,
 }: {
+  i18n: I18n;
   product: Product;
   numbering: SourceNumbering;
   population: readonly Product[];
 }) {
-  const groups = groupedParameters(enumValue(product, "grinder_type") === "manual");
   return (
     <div>
       <h2 id="specs" className="text-[22px] font-semibold tracking-[-0.01em]">
-        Specifications
+        {i18n.t("product.specifications")}
       </h2>
       <div className="max-sm:mt-4 max-sm:border-t max-sm:border-border">
-        {groups.map((group, index) => (
-          <SpecGroup key={group.key} id={group.key} label={group.label} defaultOpen={index === 0}>
+        {specGroups(i18n, [product]).map((group, index) => (
+          <SpecGroup key={group.id} id={group.id} label={group.label} defaultOpen={index === 0}>
             <dl className="grid gap-x-10 gap-y-5 sm:mt-4 sm:grid-cols-2">
-              {group.parameters.map((def) => {
-                const value = displaySpec(def, product.specs[def.key]);
+              {group.params.map((def) => {
+                const value = displaySpec(i18n, def.key, product.specs[def.key]);
                 const position =
-                  value && def.compare ? positionSummary(product, def.key, def.compare, population) : undefined;
+                  value && def.position ? positionSummary(i18n, product, def.key, population) : undefined;
                 return (
                   <div key={def.key} className="min-w-0">
                     <dt className="text-sm text-muted-foreground">
-                      <SpecLabel label={def.label} description={def.description} />
+                      <SpecLabel label={paramName(i18n, def.key)} description={paramDescription(i18n, def.key)} />
                     </dt>
                     <dd className="mt-1 break-words">
                       {value ? (
@@ -85,16 +86,18 @@ export function SpecSections({
 
 /** 由参数生成的问答（功能 10.6），答案带来源角标。 */
 export function ProductAnswers({
+  i18n,
   answers,
   numbering,
 }: {
+  i18n: I18n;
   answers: readonly GeneratedAnswer[];
   numbering: SourceNumbering;
 }) {
   if (answers.length === 0) return null;
   return (
     <div>
-      <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Quick answers</h2>
+      <h2 className="text-[22px] font-semibold tracking-[-0.01em]">{i18n.t("product.quickAnswers")}</h2>
       <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
         {answers.map((item) => (
           <div key={item.question}>
@@ -111,11 +114,11 @@ export function ProductAnswers({
 }
 
 /** 页面底部的来源列表（功能 6.4、2.11），编号和角标对应。 */
-export function SourceList({ numbering }: { numbering: SourceNumbering }) {
+export function SourceList({ i18n, numbering }: { i18n: I18n; numbering: SourceNumbering }) {
   if (numbering.sources.length === 0) return null;
   return (
     <div>
-      <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Sources</h2>
+      <h2 className="text-[22px] font-semibold tracking-[-0.01em]">{i18n.t("product.sources")}</h2>
       <ol className="mt-5 space-y-4">
         {numbering.sources.map((source) => (
           <li key={source.number} className="flex gap-3">
@@ -129,7 +132,7 @@ export function SourceList({ numbering }: { numbering: SourceNumbering }) {
               >
                 {source.title}
               </a>
-              <p className="text-sm text-muted-foreground">{sourceMeta(source)}</p>
+              <p className="text-sm text-muted-foreground">{sourceMeta(i18n, source)}</p>
             </div>
           </li>
         ))}

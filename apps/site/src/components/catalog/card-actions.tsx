@@ -2,6 +2,7 @@
 
 import { ArrowLeftRight, Check, Plus } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useI18n } from "@/lib/i18n/provider";
 
 // 卡片右上角的圆形小按钮，位置和样子照 Airbnb 卡片上的爱心。
 const roundButton =
@@ -19,13 +20,14 @@ export function CompareToggle({
   disabled: boolean;
   onToggle: () => void;
 }) {
+  const i18n = useI18n();
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
           aria-pressed={selected}
-          aria-label={selected ? `Remove ${name} from comparison` : `Add ${name} to comparison`}
+          aria-label={i18n.t(selected ? "cardActions.remove" : "cardActions.add", { name })}
           disabled={disabled}
           onClick={onToggle}
           className={roundButton}
@@ -37,7 +39,9 @@ export function CompareToggle({
           )}
         </button>
       </TooltipTrigger>
-      <TooltipContent sideOffset={6}>{selected ? "Remove from comparison" : "Add to comparison"}</TooltipContent>
+      <TooltipContent sideOffset={6}>
+        {i18n.t(selected ? "cardActions.removeTip" : "cardActions.addTip")}
+      </TooltipContent>
     </Tooltip>
   );
 }

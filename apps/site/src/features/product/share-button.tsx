@@ -2,9 +2,11 @@
 
 import { Check, Share } from "lucide-react";
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** 分享：手机上调系统分享面板，电脑上复制链接并提示已复制。 */
 export function ShareButton({ title }: { title: string }) {
+  const i18n = useI18n();
   const [copied, setCopied] = useState(false);
 
   async function share() {
@@ -33,7 +35,7 @@ export function ShareButton({ title }: { title: string }) {
       ) : (
         <Share className="size-4" strokeWidth={2.25} aria-hidden="true" />
       )}
-      <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
+      <span aria-live="polite">{i18n.t(copied ? "product.linkCopied" : "product.share")}</span>
     </button>
   );
 }

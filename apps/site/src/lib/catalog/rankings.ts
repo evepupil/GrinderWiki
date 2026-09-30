@@ -1,56 +1,13 @@
-import { categoryById } from "./categories";
-import { parameterDef } from "./parameters";
+import type { I18n } from "@/lib/i18n/translator";
+import { matchesCondition, paramOf, type SiteModel } from "@/lib/site/model";
 import { numericSpan, productName } from "./specs";
 import type { Product } from "./types";
 
-// 单项排行（功能 10.5，页面约定 B）：只给定了好坏方向的数值参数做榜；
-// 每个参数一个总榜，加电动、手摇各一个，每榜前 20 名。
+// 单项排行（功能 10.5，页面约定 B）：只给定了好坏方向的数值参数做榜。
+// 做哪几项、分哪几个范围（磨豆机是全部、电动、手摇）、每榜几名，来自站点包的 rankings。
 
-export type RankingScope = "all" | "electric" | "manual";
-
-interface Metric {
-  key: string;
-  slug: string;
-  titles: Record<RankingScope, string>;
-}
-
-const METRICS: readonly Metric[] = [
-  {
-    key: "burr_diameter",
-    slug: "largest-burrs",
-    titles: {
-      all: "Grinders with the largest burrs",
-      electric: "Electric grinders with the largest burrs",
-      manual: "Hand grinders with the largest burrs",
-    },
-  },
-  {
-    key: "weight",
-    slug: "lightest",
-    titles: { all: "Lightest grinders", electric: "Lightest electric grinders", manual: "Lightest hand grinders" },
-  },
-  {
-    key: "capacity",
-    slug: "biggest-hopper",
-    titles: {
-      all: "Grinders with the biggest hoppers",
-      electric: "Electric grinders with the biggest hoppers",
-      manual: "Hand grinders with the biggest hoppers",
-    },
-  },
-  {
-    key: "grind_speed",
-    slug: "fastest",
-    titles: { all: "Fastest grinders", electric: "Fastest electric grinders", manual: "Fastest hand grinders" },
-  },
-];
-
-export const RANKING_SIZE = 20;
 /** 少于 3 款的榜不生成。 */
 export const MIN_RANKING_SIZE = 3;
-
-const SCOPES: readonly RankingScope[] = ["all", "electric", "manual"];
-const SCOPE_SUFFIX: Record<RankingScope, string> = { all: "", electric: "-electric", manual: "-hand" };
 
 export interface RankingEntry {
   /** 名次；数值相同的并列同一名次。 */
@@ -62,8 +19,8 @@ export interface RankingEntry {
 export interface Ranking {
   slug: string;
   key: string;
-  scope: RankingScope;
-  title: string;
+  /** 范围编号，例如 all、electric。 */
+  scope: string;
   entries: RankingEntry[];
 }
 
@@ -74,15 +31,17 @@ function valueFor(product: Product, key: string, better: "higher" | "lower"): nu
   return better === "higher" ? span.max : span.min;
 }
 
-export function buildRankings(products: readonly Product[]): Ranking[] {
+export function buildRankings(site: SiteModel, products: readonly Product[]): Ranking[] {
+  const config = site.display.rankings;
   const rankings: Ranking[] = [];
-  for (const metric of METRICS) {
-    const better = parameterDef(metric.key)?.better;
+  for (const metric of config.metrics) {
+    const better = paramOf(site, metric.param).better;
     if (better === undefined) continue;
-    for (const scope of SCOPES) {
-      const inScope = scope === "all" ? products : products.filter(categoryById(scope).matches);
+    for (const scope of config.scopes) {
+      const scene = scope.scene === undefined ? undefined : site.display.scenes.find((s) => s.id === scope.scene);
+      const inScope = scene === undefined ? products : products.filter((p) => matchesCondition(site, p, scene.when));
       const valued = inScope.flatMap((product) => {
-        const value = valueFor(product, metric.key, better);
+        const value = valueFor(product, metric.param, better);
         return value === undefined ? [] : [{ product, value }];
       });
       valued.sort(
@@ -90,22 +49,21 @@ export function buildRankings(products: readonly Product[]): Ranking[] {
           (better === "higher" ? b.value - a.value : a.value - b.value) ||
           productName(a.product).localeCompare(productName(b.product)),
       );
-      const top = valued.slice(0, RANKING_SIZE);
+      const top = valued.slice(0, config.size);
       if (top.length < MIN_RANKING_SIZE) continue;
       const entries = top.map((entry, index) => {
         const firstEqual = top.findIndex((other) => other.value === entry.value);
         return { rank: (firstEqual === -1 ? index : firstEqual) + 1, product: entry.product, value: entry.value };
       });
-      rankings.push({
-        slug: `${metric.slug}${SCOPE_SUFFIX[scope]}`,
-        key: metric.key,
-        scope,
-        title: metric.titles[scope],
-        entries,
-      });
+      rankings.push({ slug: `${metric.slug}${scope.suffix}`, key: metric.param, scope: scope.id, entries });
     }
   }
   return rankings;
+}
+
+/** 榜单名，例如 Lightest hand grinders。 */
+export function rankingTitle(i18n: I18n, ranking: Pick<Ranking, "key" | "scope">): string {
+  return i18n.t(["rankings", "titles", ranking.key, ranking.scope]);
 }
 
 /** 同一参数的其他范围，加上同一范围的其他参数（功能 4.3）。 */
@@ -113,6 +71,6 @@ export function relatedRankings(ranking: Ranking, all: readonly Ranking[]): Rank
   return all.filter((r) => r.slug !== ranking.slug && (r.key === ranking.key || r.scope === ranking.scope));
 }
 
-export function rankingHref(ranking: Pick<Ranking, "slug">): string {
-  return `/rankings/${ranking.slug}/`;
+export function rankingHref(i18n: I18n, ranking: Pick<Ranking, "slug">): string {
+  return i18n.path(`/rankings/${ranking.slug}/`);
 }

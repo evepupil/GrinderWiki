@@ -3,10 +3,11 @@
 import { ChevronDown } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { parameterDef } from "@/lib/catalog/parameters";
-import { SORT_FIELDS, sortIdOf, sortLabel, type SortId } from "@/lib/catalog/sort";
+import { paramName } from "@/lib/catalog/parameters";
+import { DEFAULT_SORT, sortFields, sortIdOf, sortLabel, sortShortLabel, type SortId } from "@/lib/catalog/sort";
 import { numericSpan } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
+import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 import { toolbarPill } from "./toolbar-styles";
 
@@ -53,8 +54,9 @@ export function SortMenu({
   onSortChange: (sort: SortId) => void;
   products: readonly Product[];
 }) {
+  const i18n = useI18n();
   const [open, setOpen] = useState(false);
-  const fields = SORT_FIELDS.filter(
+  const fields = sortFields(i18n.site).filter(
     (field) => products.filter((product) => numericSpan(product, field.key) !== undefined).length >= MIN_SORTABLE,
   );
   const choose = (next: SortId) => {
@@ -64,40 +66,45 @@ export function SortMenu({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className={toolbarPill}>
-        <span className="text-muted-foreground">Sort:</span> {sortLabel(sort)}
+        <span className="text-muted-foreground">{i18n.t("sortMenu.label")}</span> {sortLabel(i18n, sort)}
         <ChevronDown className="size-4" strokeWidth={2.25} aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent
         align="end"
         sideOffset={8}
-        aria-label="Sort by"
+        aria-label={i18n.t("sortMenu.sortBy")}
         className="w-[22rem] max-w-[calc(100vw-2.5rem)] gap-1 rounded-2xl p-3 shadow-float"
       >
         <div className="flex gap-1 rounded-lg bg-muted p-0.5">
-          <Option active={sort === "newest"} label="Sort by newest" onSelect={() => choose("newest")}>
-            Newest
+          <Option
+            active={sort === DEFAULT_SORT}
+            label={i18n.t("sortMenu.byNewest")}
+            onSelect={() => choose(DEFAULT_SORT)}
+          >
+            {i18n.t("sortMenu.newest")}
           </Option>
-          <Option active={sort === "name"} label="Sort by name" onSelect={() => choose("name")}>
-            Name
+          <Option active={sort === "name"} label={i18n.t("sortMenu.byName")} onSelect={() => choose("name")}>
+            {i18n.t("sortMenu.name")}
           </Option>
         </div>
         {fields.length > 0 ? <div className="my-2 h-px bg-border" aria-hidden="true" /> : null}
         {fields.map((field) => {
-          const name = parameterDef(field.key)?.label ?? field.id;
+          const name = paramName(i18n, field.key);
           return (
             <div key={field.id} className="flex items-center gap-3">
               <span className="w-24 shrink-0 truncate text-sm">{name}</span>
               <div className="flex flex-1 gap-1 rounded-lg bg-muted p-0.5">
-                {field.choices.map((option) => {
-                  const id = sortIdOf(field, option.dir);
+                {field.directions.map((dir) => {
+                  const id = sortIdOf(field, dir);
+                  const short = sortShortLabel(i18n, field, dir);
                   return (
                     <Option
-                      key={option.dir}
+                      key={dir}
                       active={sort === id}
-                      label={`Sort by ${name.toLowerCase()}, ${option.short.toLowerCase()} first`}
+                      label={i18n.t("sortMenu.byChoice", { name: i18n.lower(name), choice: i18n.lower(short) })}
                       onSelect={() => choose(id)}
                     >
-                      {option.short}
+                      {short}
                     </Option>
                   );
                 })}

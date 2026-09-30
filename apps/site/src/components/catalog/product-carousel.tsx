@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useI18n } from "@/lib/i18n/provider";
 
 interface ProductCarouselProps<T> {
   title: string;
@@ -14,6 +15,7 @@ interface ProductCarouselProps<T> {
 
 /** 一组横向滑动的卡片，标题在左、左右翻页按钮在右，照 Airbnb 首页的分组。 */
 export function ProductCarousel<T>({ title, items, getKey, renderItem, onSeeAll }: ProductCarouselProps<T>) {
+  const i18n = useI18n();
   const headingId = useId();
   const trackRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ atStart: true, atEnd: false });
@@ -61,10 +63,10 @@ export function ProductCarousel<T>({ title, items, getKey, renderItem, onSeeAll 
           )}
         </h2>
         <div className="hidden items-center gap-2 md:flex">
-          <PageButton label={`Previous ${title}`} disabled={edges.atStart} onClick={() => page(-1)}>
+          <PageButton label={i18n.t("catalog.previous", { title })} disabled={edges.atStart} onClick={() => page(-1)}>
             <ChevronLeft className="size-4" strokeWidth={2.5} aria-hidden="true" />
           </PageButton>
-          <PageButton label={`Next ${title}`} disabled={edges.atEnd} onClick={() => page(1)}>
+          <PageButton label={i18n.t("catalog.next", { title })} disabled={edges.atEnd} onClick={() => page(1)}>
             <ChevronRight className="size-4" strokeWidth={2.5} aria-hidden="true" />
           </PageButton>
         </div>

@@ -1,3 +1,5 @@
+import type { I18n } from "@/lib/i18n/translator";
+import { paramOf } from "@/lib/site/model";
 import { enumValue, numericSpan } from "./specs";
 import type { Product } from "./types";
 
@@ -39,20 +41,21 @@ export function smallerThanShare(position: Position): number {
   return Math.round((position.smaller / position.total) * 100);
 }
 
-/** 同类至少要有这么多款有这项数值，才说位置；太少时百分比没有意义。 */
-export const MIN_PEERS = 5;
 /** 位置在这两个比例之间算中等；和刻度上圆点的位置一致，一样大的款各算一半。 */
 const LOW_END = 0.4;
 const HIGH_END = 0.6;
 
-/** 同类：同一种磨豆机（电动、手摇）；类型不明时和全部比。 */
-function peerGroup(product: Product, population: readonly Product[]) {
-  const type = enumValue(product, "grinder_type");
-  if (type === "electric" || type === "manual") {
-    const noun = type === "electric" ? "electric grinder" : "hand grinder";
-    return { peers: population.filter((other) => enumValue(other, "grinder_type") === type), noun };
+/**
+ * 同类：站点包 position.peers 指定的选项参数取值相同的产品（磨豆机是电动、手摇分开比）；
+ * 这项没有值时和全部比。peers 是句子里区分同类叫法用的值，和全部比时是 none。
+ */
+function peerGroup(i18n: I18n, product: Product, population: readonly Product[]) {
+  const key = i18n.site.display.position.peers;
+  const value = enumValue(product, key);
+  if (value !== undefined && paramOf(i18n.site, key).options.includes(value)) {
+    return { peers: population.filter((other) => enumValue(other, key) === value), id: value };
   }
-  return { peers: population, noun: "grinder" };
+  return { peers: population, id: "none" };
 }
 
 export interface PositionSummary {
@@ -62,21 +65,35 @@ export interface PositionSummary {
   text: string;
 }
 
-/** 这项数值在同类里的位置，写成一句话；同类里有数值的不够 MIN_PEERS 款时不说。 */
+/** 这项数值在同类里的位置，写成一句话；同类里有数值的不够几款时不说，参数没写比较说法时也不说。 */
 export function positionSummary(
+  i18n: I18n,
   product: Product,
   key: string,
-  phrases: { more: string; less: string },
   population: readonly Product[],
 ): PositionSummary | undefined {
-  const { peers, noun } = peerGroup(product, population);
+  const more = i18n.maybe(["params", key, "more"]);
+  const less = i18n.maybe(["params", key, "less"]);
+  if (more === undefined || less === undefined) return undefined;
+  const { peers, id } = peerGroup(i18n, product, population);
   const position = positionOf(product, key, peers);
-  if (position === undefined || position.total < MIN_PEERS) return undefined;
+  if (position === undefined || position.total < i18n.site.display.position.minPeers) return undefined;
   const { larger, smaller, total } = position;
   const fraction = (larger + (total - larger - smaller) / 2) / total;
-  if (larger === total) return { fraction, text: `${phrases.more} every other ${noun}` };
-  if (smaller === total) return { fraction, text: `${phrases.less} every other ${noun}` };
-  if (fraction > HIGH_END) return { fraction, text: `${phrases.more} ${largerThanShare(position)}% of ${noun}s` };
-  if (fraction < LOW_END) return { fraction, text: `${phrases.less} ${smallerThanShare(position)}% of ${noun}s` };
-  return { fraction, text: `About average for ${noun}s` };
+  const percent = (share: number) => i18n.number(share / 100, { style: "percent" });
+  if (larger === total) return { fraction, text: i18n.t("position.every", { phrase: more, peers: id }) };
+  if (smaller === total) return { fraction, text: i18n.t("position.every", { phrase: less, peers: id }) };
+  if (fraction > HIGH_END) {
+    return {
+      fraction,
+      text: i18n.t("position.share", { phrase: more, percent: percent(largerThanShare(position)), peers: id }),
+    };
+  }
+  if (fraction < LOW_END) {
+    return {
+      fraction,
+      text: i18n.t("position.share", { phrase: less, percent: percent(smallerThanShare(position)), peers: id }),
+    };
+  }
+  return { fraction, text: i18n.t("position.average", { peers: id }) };
 }

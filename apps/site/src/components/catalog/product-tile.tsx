@@ -10,7 +10,7 @@ interface ProductTileProps {
   /** card：方形卡片，不透明的照片铺满；contain：宽幅大图和小缩略图，整张图居中完整显示。 */
   fit?: "card" | "contain";
   /** 覆盖图片自带的说明文字；装饰性缩略图传空字符串。 */
-  alt?: string;
+  alt?: string | undefined;
   className?: string;
   imageClassName?: string;
 }

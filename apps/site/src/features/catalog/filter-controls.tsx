@@ -5,10 +5,20 @@ import { useState, type ReactNode } from "react";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { NumericRange } from "@/lib/catalog/types";
+import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 /** 筛选面板里的一节：标题，旁边的小问号解释这个参数（功能 7.14）。 */
-export function FilterSection({ title, help, children }: { title: string; help?: string; children: ReactNode }) {
+export function FilterSection({
+  title,
+  help,
+  children,
+}: {
+  title: string;
+  help?: string | undefined;
+  children: ReactNode;
+}) {
+  const i18n = useI18n();
   return (
     <section className="border-b border-border py-7 last:border-b-0">
       <div className="mb-5 flex items-center gap-1">
@@ -18,7 +28,7 @@ export function FilterSection({ title, help, children }: { title: string; help?:
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label={`About ${title.toLowerCase()}`}
+                aria-label={i18n.t("filterPanel.about", { name: i18n.lower(title) })}
                 className="grid size-7 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
               >
                 <CircleHelp className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -111,6 +121,7 @@ export function RangeFilter({
   unit,
   decimals,
 }: RangeFilterProps) {
+  const i18n = useI18n();
   const current = value ?? bounds;
   const peak = Math.max(1, ...histogram);
   const bucket = (bounds.max - bounds.min) / Math.max(1, histogram.length);
@@ -124,7 +135,9 @@ export function RangeFilter({
     onChange(min <= bounds.min && max >= bounds.max ? null : { min, max });
   }
 
-  const format = (v: number) => toDisplay(v).toFixed(decimals);
+  // 输入框里的数字按语言写小数点（德语写逗号），不加千位分隔，方便直接改。
+  const format = (v: number) =>
+    i18n.number(toDisplay(v), { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: false });
 
   return (
     <div>
@@ -156,7 +169,7 @@ export function RangeFilter({
       <div className="mt-6 flex items-center gap-4">
         <NumberBox
           key={`min-${format(current.min)}`}
-          label="Minimum"
+          label={i18n.t("filterPanel.minimum")}
           text={format(current.min)}
           unit={unit}
           onCommit={(v) => commit({ min: fromDisplay(v), max: current.max })}
@@ -164,7 +177,7 @@ export function RangeFilter({
         <span aria-hidden="true" className="h-px w-4 shrink-0 bg-input" />
         <NumberBox
           key={`max-${format(current.max)}`}
-          label="Maximum"
+          label={i18n.t("filterPanel.maximum")}
           text={format(current.max)}
           unit={unit}
           onCommit={(v) => commit({ min: current.min, max: fromDisplay(v) })}
@@ -187,7 +200,7 @@ function NumberBox({
 }) {
   const [draft, setDraft] = useState(text);
   function finish() {
-    const value = Number.parseFloat(draft);
+    const value = Number.parseFloat(draft.replace(",", "."));
     if (Number.isFinite(value)) onCommit(value);
     else setDraft(text);
   }

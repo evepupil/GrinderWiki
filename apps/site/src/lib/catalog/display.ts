@@ -1,15 +1,12 @@
+import type { I18n } from "@/lib/i18n/translator";
+import { formatNumeric, type DisplayValue } from "@/lib/i18n/units";
+import { paramOf } from "@/lib/site/model";
 import { countryName } from "./countries";
-import { formatBurr, formatCapacity, formatLength, formatWeight } from "./format";
-import type { ParameterDef } from "./parameters";
 import type { NumericRange, Spec } from "./types";
 
-/** 参数显示成什么：主写法，以及括号里的公制写法（有的话）。 */
-export interface DisplayValue {
-  text: string;
-  metric?: string;
-}
+// 参数值在页面上的写法：选项写这种语言的叫法，数值按语言的单位习惯写（功能 6.5、13.4、13.7）。
 
-const oneDecimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+export type { DisplayValue };
 
 function capitalize(text: string): string {
   return text.length === 0 ? text : text[0]!.toUpperCase() + text.slice(1);
@@ -21,51 +18,47 @@ function spanOf(spec: Spec): NumericRange | undefined {
   return undefined;
 }
 
+/** 选项值的叫法，例如 stepless → Stepless；语言文件没写时把原值首字母大写。 */
+export function optionLabel(i18n: I18n, key: string, value: string): string {
+  return i18n.maybe(["params", key, "options", value]) ?? capitalize(value);
+}
+
+export function flagLabel(i18n: I18n, value: boolean): string {
+  return i18n.t(value ? "format.yes" : "format.no");
+}
+
 /** 按参数定义把一个值排成界面上的文字；没有值返回 null，界面显示「—」（功能 6.5）。 */
-export function displaySpec(def: ParameterDef, spec: Spec | undefined): DisplayValue | null {
+export function displaySpec(i18n: I18n, key: string, spec: Spec | undefined): DisplayValue | null {
   if (spec === undefined) return null;
+  const def = paramOf(i18n.site, key);
   switch (spec.kind) {
     case "enum":
-      return { text: def.optionLabels?.[spec.value] ?? capitalize(spec.value) };
+      return { text: optionLabel(i18n, key, spec.value) };
     case "text":
-      return { text: def.format === "country" ? countryName(spec.value) : spec.value };
+      return { text: def.display === "country" ? countryName(i18n, spec.value) : i18n.value(spec.value) };
     case "boolean":
-      return { text: spec.value ? "Yes" : "No" };
+      return { text: flagLabel(i18n, spec.value) };
     case "multiselect":
-      return spec.value.length === 0 ? null : { text: spec.value.map(capitalize).join(", ") };
+      return spec.value.length === 0
+        ? null
+        : { text: spec.value.map((value) => optionLabel(i18n, key, value)).join(i18n.t("format.listSeparator")) };
     case "number":
-    case "range": {
-      const span = spanOf(spec)!;
-      switch (def.format) {
-        case "burr":
-          return { text: formatBurr(span) };
-        case "weight": {
-          const { us, metric } = formatWeight(span);
-          return { text: us, metric };
-        }
-        case "capacity": {
-          const { us, metric } = formatCapacity(span);
-          return { text: us, metric };
-        }
-        case "length": {
-          const { us, metric } = formatLength(span);
-          return { text: us, metric };
-        }
-        default: {
-          const numbers =
-            span.min === span.max
-              ? oneDecimal.format(span.min)
-              : `${oneDecimal.format(span.min)}–${oneDecimal.format(span.max)}`;
-          return { text: def.unit ? `${numbers} ${def.unit}` : numbers };
-        }
-      }
-    }
+    case "range":
+      return formatNumeric(i18n, def, spanOf(spec)!);
   }
 }
 
 /** 一行写完的文字，例如「11 lb (5 kg)」，问答和差异摘要里用。 */
-export function displayInline(def: ParameterDef, spec: Spec | undefined): string | null {
-  const value = displaySpec(def, spec);
-  if (value === null) return null;
+export function inlineText(value: DisplayValue): string {
   return value.metric ? `${value.text} (${value.metric})` : value.text;
+}
+
+export function displayInline(i18n: I18n, key: string, spec: Spec | undefined): string | null {
+  const value = displaySpec(i18n, key, spec);
+  return value === null ? null : inlineText(value);
+}
+
+/** 一段数值范围的写法，筛选小标签和搜索框里用，例如 50–60 mm。 */
+export function displayRange(i18n: I18n, key: string, range: NumericRange): DisplayValue {
+  return formatNumeric(i18n, paramOf(i18n.site, key), range);
 }

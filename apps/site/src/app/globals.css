@@ -27,7 +27,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  /* 站点主色：标志、搜索按钮。换站时只改这一组。 */
+  /* 站点主色：标志、搜索按钮。取站点包 site.json 的 accentColor，页面外框写在 html 上。 */
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   /* 产品图底块。 */
@@ -63,7 +63,7 @@
   --border: #e8e8e8;
   --input: #dddddd;
   --ring: #222222;
-  --brand: #d62f45;
+  --brand: var(--site-accent, #d62f45);
   --brand-foreground: #ffffff;
   --tile: #ffffff;
   --tile-inverse: #222222;
@@ -90,7 +90,7 @@
     --border: #2b2b2b;
     --input: #3d3d3d;
     --ring: #ededed;
-    --brand: #f0566a;
+    --brand: var(--site-accent-dark, #f0566a);
     --brand-foreground: #ffffff;
     /* 产品图多为白底官方图，深色下用略暗的浅底，保持图片可读又不刺眼。 */
     --tile: #ececec;
@@ -111,6 +111,12 @@
   html {
     @apply font-sans;
     color-scheme: light dark;
+  }
+  /* 日文页：Figtree 没有的字退回系统的日文字体（功能 13.8）。 */
+  html:lang(ja) {
+    font-family:
+      var(--font-figtree), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo,
+      "Noto Sans JP", sans-serif;
   }
   body {
     @apply bg-background text-foreground;

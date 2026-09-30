@@ -11,8 +11,9 @@ import { summarizeDifferences } from "@/lib/catalog/differences";
 import { popularComparisons, suggestionsFor } from "@/lib/catalog/similar";
 import { productName } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
+import { useI18n } from "@/lib/i18n/provider";
 import { ShareButton } from "@/features/product/share-button";
-import { AddGrinderDialog } from "./add-grinder-dialog";
+import { AddProductDialog } from "./add-product-dialog";
 import { CompareTable } from "./compare-table";
 import { MAX_ITEMS, useCompareItems, useHydrated } from "./use-compare-items";
 
@@ -23,6 +24,8 @@ type PickerState = { mode: "add" } | { mode: "replace"; slug: string } | null;
  * 顶部是主要差异，下面是并排参数表，再往下是可以一键加入的相近型号。
  */
 export function CompareView({ products }: { products: readonly Product[] }) {
+  const i18n = useI18n();
+  const site = i18n.site;
   const hydrated = useHydrated();
   const { items, add, remove, replace } = useCompareItems(products);
   const [onlyDifferences, setOnlyDifferences] = useState(false);
@@ -33,12 +36,12 @@ export function CompareView({ products }: { products: readonly Product[] }) {
 
   const title =
     items.length === 0
-      ? "Compare grinders"
+      ? i18n.t("compare.title")
       : items.length === 1
-        ? `Compare ${productName(items[0]!)}`
-        : items.map(productName).join(" vs ");
-  const differences = summarizeDifferences(items);
-  const suggestions = items.length > 0 ? suggestionsFor(items, listed, 10) : [];
+        ? i18n.t("compare.titleOne", { name: productName(items[0]!) })
+        : items.map(productName).join(i18n.t("compare.separator"));
+  const differences = summarizeDifferences(i18n, items);
+  const suggestions = items.length > 0 ? suggestionsFor(site, items, listed, 10) : [];
   const full = items.length >= MAX_ITEMS;
   const replacing = picker?.mode === "replace" ? items.find((p) => p.slug === picker.slug) : undefined;
 
@@ -48,7 +51,7 @@ export function CompareView({ products }: { products: readonly Product[] }) {
         <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em]">{title}</h1>
 
         {items.length === 0 ? (
-          <EmptyCompare onAdd={() => setPicker({ mode: "add" })} pairs={popularComparisons(listed, 6)} />
+          <EmptyCompare onAdd={() => setPicker({ mode: "add" })} pairs={popularComparisons(site, listed, 6)} />
         ) : (
           <>
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -59,12 +62,12 @@ export function CompareView({ products }: { products: readonly Product[] }) {
                 className="flex h-10 items-center gap-2 rounded-full border border-input bg-card px-4 text-sm font-semibold transition hover:border-foreground disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
-                Add a grinder
+                {i18n.t("compare.add")}
               </button>
               {items.length >= 2 ? (
                 <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
                   <Switch checked={onlyDifferences} onCheckedChange={setOnlyDifferences} />
-                  Only show differences
+                  {i18n.t("compare.onlyDifferences")}
                 </label>
               ) : null}
               <div className="-mr-3 ml-auto">
@@ -75,7 +78,7 @@ export function CompareView({ products }: { products: readonly Product[] }) {
             {differences.length > 0 ? (
               <section aria-labelledby="differences" className="mt-6 rounded-xl border border-input bg-card p-5 md:p-6">
                 <h2 id="differences" className="font-semibold">
-                  Key differences
+                  {i18n.t("compare.keyDifferences")}
                 </h2>
                 <ul className="mt-3 space-y-2">
                   {differences.map((line) => (
@@ -104,7 +107,7 @@ export function CompareView({ products }: { products: readonly Product[] }) {
       <div className="pb-24">
         {suggestions.length > 0 ? (
           <ProductCarousel
-            title={items.length === 1 ? "Compare with a similar grinder" : "Add a similar grinder"}
+            title={i18n.t(items.length === 1 ? "compare.similarOne" : "compare.similarMany")}
             items={suggestions}
             getKey={(product) => product.slug}
             renderItem={(product) => (
@@ -124,12 +127,12 @@ export function CompareView({ products }: { products: readonly Product[] }) {
         ) : null}
       </div>
 
-      <AddGrinderDialog
+      <AddProductDialog
         open={picker !== null}
         onOpenChange={(open) => {
           if (!open) setPicker(null);
         }}
-        title={replacing ? `Replace ${productName(replacing)}` : "Add a grinder"}
+        title={replacing ? i18n.t("compare.replace", { name: productName(replacing) }) : i18n.t("compare.add")}
         products={listed}
         selected={items.map((p) => p.slug)}
         anchor={replacing ?? items[0]}
@@ -141,21 +144,22 @@ export function CompareView({ products }: { products: readonly Product[] }) {
 
 /** 空状态（页面清单 3.7）：一句话、添加按钮和热门对比组合当入口。 */
 function EmptyCompare({ onAdd, pairs }: { onAdd: () => void; pairs: readonly (readonly [Product, Product])[] }) {
+  const i18n = useI18n();
   return (
     <>
-      <p className="mt-2 text-muted-foreground">Pick up to 4 grinders to see their specs side by side.</p>
+      <p className="mt-2 text-muted-foreground">{i18n.t("compare.empty", { max: MAX_ITEMS })}</p>
       <button
         type="button"
         onClick={onAdd}
         className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-foreground px-6 font-semibold text-background transition-opacity hover:opacity-90"
       >
         <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
-        Add a grinder
+        {i18n.t("compare.add")}
       </button>
       {pairs.length > 0 ? (
         <section aria-labelledby="popular" className="mt-12">
           <h2 id="popular" className="text-xl font-semibold tracking-[-0.01em] md:text-[22px]">
-            Popular comparisons
+            {i18n.t("compare.popular")}
           </h2>
           <div className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {pairs.map((pair) => (

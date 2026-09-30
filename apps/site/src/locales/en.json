@@ -1,0 +1,287 @@
+{
+  "grammar": {
+    "lowercaseNames": "yes"
+  },
+  "noun": {
+    "one": "product",
+    "other": "products",
+    "a": "a product",
+    "title": "Products",
+    "titleOne": "Product"
+  },
+  "count": "{count, plural, one {# {nounOne}} other {# {nounOther}}}",
+  "format": {
+    "yes": "Yes",
+    "no": "No",
+    "listSeparator": ", "
+  },
+  "units": {
+    "lb": "lb",
+    "oz": "oz",
+    "kg": "kg",
+    "g": "g",
+    "in": "in",
+    "mm": "mm"
+  },
+  "meta": {
+    "titleTemplate": "%s · {site}",
+    "home": {
+      "title": "{site} · {nounTitleOne} specs",
+      "description": "Compare {nounOne} specs with links to official sources."
+    },
+    "product": {
+      "title": "{name} specs",
+      "description": "{subtitle}: {summary}. Full specifications with official sources."
+    },
+    "brands": {
+      "title": "{nounTitleOne} brands",
+      "description": "Every {nounOne} brand we list, grouped by the country the brand is based in."
+    },
+    "brand": {
+      "title": "{brand} {nounOther}",
+      "description": "Specs for {count} {brand} {count, plural, one {{nounOne}} other {{nounOther}}}{hasCountry, select, yes { from {country}} other {}}, with links to official sources."
+    },
+    "country": {
+      "title": "{nounTitle} from {country}",
+      "description": "Specs for {count} {nounOther} from brands based in {country}: {brands}."
+    },
+    "compare": {
+      "title": "Compare {nounOther}",
+      "description": "Compare {nounOne} specs side by side, with links to official sources."
+    },
+    "glossary": {
+      "title": "{nounTitleOne} glossary",
+      "description": "What each {nounOne} spec means and how to read it."
+    },
+    "term": {
+      "title": "{name}: what it means",
+      "description": "{summary} How to read it, and the typical range across the {nounOther} we list."
+    },
+    "rankings": {
+      "title": "{nounTitleOne} rankings",
+      "description": "{nounTitle} ranked by their key specs."
+    },
+    "ranking": {
+      "description": "{count} {title}, from the manufacturers' specs{hasLeader, select, yes {. #1 is the {leader}.} other {.}}"
+    },
+    "notFound": {
+      "title": "Page not found"
+    }
+  },
+  "common": {
+    "breadcrumb": "Breadcrumb",
+    "close": "Close"
+  },
+  "nav": {
+    "home": "{site} home",
+    "primary": "Primary",
+    "products": "{nounTitle}",
+    "allProducts": "All {nounOther}",
+    "brands": "Brands",
+    "glossary": "Glossary",
+    "rankings": "Rankings",
+    "compare": "Compare",
+    "mainMenu": "Main menu",
+    "language": "Language"
+  },
+  "footer": {
+    "notice": "© {year} {site} · Product names and images belong to their manufacturers · <link>Request removal</link>"
+  },
+  "search": {
+    "label": "Search {nounOther}",
+    "submit": "Search",
+    "didYouMean": "Did you mean",
+    "matching": "Matching {nounOther}"
+  },
+  "scenes": {
+    "all": {
+      "label": "All",
+      "results": "{count, plural, one {# {nounOne}} other {# {nounOther}}}"
+    }
+  },
+  "catalog": {
+    "heading": "{nounTitleOne} specifications",
+    "categories": "Categories",
+    "filters": "Filters",
+    "filtersSelected": "Filters, {count} selected",
+    "matching": "{results} matching “{query}”",
+    "query": "“{query}”",
+    "appliedFilters": "Applied filters",
+    "remove": "Remove {label}",
+    "clearAll": "Clear all",
+    "showing": "Showing {shown} of {total}",
+    "showMore": "Show more",
+    "columns": "Columns",
+    "layout": "Layout",
+    "cards": "Cards",
+    "table": "Table",
+    "didYouMean": "Did you mean",
+    "noMatches": "No {nounOther} match all of these",
+    "removeOne": "Remove one to see more:",
+    "browseByCountry": "Browse by country",
+    "popularComparisons": "Popular comparisons",
+    "rankings": "Rankings",
+    "previous": "Previous {title}",
+    "next": "Next {title}",
+    "compareColumn": "Compare",
+    "productColumn": "{nounTitleOne}"
+  },
+  "filterPanel": {
+    "title": "Filters",
+    "description": "Narrow down {nounOther} by their specifications.",
+    "about": "About {name}",
+    "any": "Any",
+    "brand": "Brand",
+    "country": "Brand country",
+    "features": "Features",
+    "availability": "Availability",
+    "includeUnavailable": "Include discontinued",
+    "includingUnavailable": "Including discontinued",
+    "minimum": "Minimum",
+    "maximum": "Maximum",
+    "clearAll": "Clear all",
+    "noMatches": "No matches",
+    "show": "Show {count, plural, one {# {nounOne}} other {# {nounOther}}}",
+    "rangeChip": "{title} {range}"
+  },
+  "sortMenu": {
+    "label": "Sort:",
+    "sortBy": "Sort by",
+    "newest": "Newest",
+    "name": "Name",
+    "byNewest": "Sort by newest",
+    "byName": "Sort by name",
+    "byChoice": "Sort by {name}, {choice} first",
+    "byColumn": "Sort by {name}",
+    "ascending": "Lowest",
+    "descending": "Highest"
+  },
+  "compareBar": {
+    "region": "Comparison",
+    "removeItem": "Remove {name} from comparison",
+    "addOne": "Add one more to compare",
+    "selected": "{count, plural, one {# {nounOne} selected} other {# {nounOther} selected}}",
+    "compare": "Compare",
+    "clear": "Clear comparison"
+  },
+  "cardActions": {
+    "add": "Add {name} to comparison",
+    "remove": "Remove {name} from comparison",
+    "addTip": "Add to comparison",
+    "removeTip": "Remove from comparison"
+  },
+  "product": {
+    "compare": "Compare",
+    "compareWithOthers": "Compare with others",
+    "officialPage": "Official page",
+    "userManual": "User manual",
+    "keySpecs": "Key specs",
+    "viewPhoto": "View photo",
+    "viewLarger": "View a larger photo of the {name}",
+    "closePhoto": "Close photo",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "specifications": "Specifications",
+    "quickAnswers": "Quick answers",
+    "sources": "Sources",
+    "madeBy": "Made by <link>{brand}</link>",
+    "brandCount": "{count, plural, one {# {nounOne}} other {# {nounOther}}} here",
+    "similar": "Similar {nounOther}",
+    "compareWith": "Compare with {name}",
+    "popularComparisons": "Popular comparisons",
+    "discontinued": "Discontinued",
+    "availabilityUnknown": "Availability unconfirmed",
+    "imageAlt": "{name}"
+  },
+  "sources": {
+    "mark": "Source {number}: {title}",
+    "heading": "Source {number}",
+    "checked": "Checked {date}",
+    "retailer": "Retailer",
+    "press": "Press"
+  },
+  "compare": {
+    "title": "Compare {nounOther}",
+    "titleOne": "Compare {name}",
+    "separator": " vs ",
+    "add": "Add {nounA}",
+    "onlyDifferences": "Only show differences",
+    "keyDifferences": "Key differences",
+    "similarOne": "Compare with a similar {nounOne}",
+    "similarMany": "Add a similar {nounOne}",
+    "replace": "Replace {name}",
+    "remove": "Remove {name}",
+    "empty": "Pick up to {max} {nounOther} to see their specs side by side.",
+    "popular": "Popular comparisons",
+    "slots": "{count} of {max}",
+    "pickerDescription": "Search for {nounA} to put in the comparison.",
+    "added": "Added",
+    "noResults": "No {nounOther} match “{query}”.",
+    "optionPair": "{name} {phrase}; {other} {otherPhrase}.",
+    "optionOnly": "Only {name} {phrase}.",
+    "caption": "{a} vs {b}"
+  },
+  "brands": {
+    "heading": "Brands",
+    "other": "Other",
+    "card": "{count, plural, one {# {nounOne}} other {# {nounOther}}} · {host}",
+    "logoAlt": "{brand} logo"
+  },
+  "country": {
+    "heading": "{nounTitle} from {country}",
+    "card": "{count} {nounOther} · {brands}"
+  },
+  "countries": {
+    "inSentence": {
+      "AE": "the United Arab Emirates",
+      "BS": "the Bahamas",
+      "CF": "the Central African Republic",
+      "DO": "the Dominican Republic",
+      "FO": "the Faroe Islands",
+      "GB": "the United Kingdom",
+      "GM": "the Gambia",
+      "KM": "the Comoros",
+      "KY": "the Cayman Islands",
+      "MH": "the Marshall Islands",
+      "MV": "the Maldives",
+      "NL": "the Netherlands",
+      "PH": "the Philippines",
+      "SB": "the Solomon Islands",
+      "SC": "the Seychelles",
+      "US": "the United States",
+      "VA": "the Vatican City"
+    }
+  },
+  "phrases": {
+    "subtitle": "{brand} {nounOne}"
+  },
+  "position": {
+    "every": "{phrase} every other {nounOne}",
+    "share": "{phrase} {percent} of {nounOther}",
+    "average": "About average for {nounOther}"
+  },
+  "glossary": {
+    "heading": "Glossary",
+    "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "jump": "Jump to letter",
+    "allTerms": "All terms",
+    "across": "Across the {nounOther} we list",
+    "related": "Related",
+    "moreTerms": "More terms",
+    "numericSummary": "Most are between <b>{low}</b> and <b>{high}</b>; the median is <b>{median}</b>.",
+    "numericCaption": "{name} of the {count, plural, one {# {nounOne}} other {# {nounOther}}} we list with this spec.",
+    "optionCaption": "{name} across the {count, plural, one {# {nounOne}} other {# {nounOther}}} we list with this spec."
+  },
+  "rankings": {
+    "heading": "Rankings",
+    "leader": "#1 {name}",
+    "subtitle": "{count, plural, one {# {nounOne}} other {# {nounOther}}}, ranked by {name}",
+    "more": "More rankings"
+  },
+  "notFound": {
+    "code": "Error 404",
+    "title": "We can’t find that page",
+    "links": "Helpful links",
+    "headTo": "Or head to"
+  }
+}

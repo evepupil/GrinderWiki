@@ -1,4 +1,21 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { NextConfig } from "next";
+
+/**
+ * 站点开了几种语言（站点包 src/data/site.json 的 locales）。其他语言的页面文件叫 page.localized.tsx，
+ * 只开一种语言时不认这种文件名，/de/… 这套页面整个不生成（静态导出不允许一套页面一个都不生成）。
+ */
+function siteLocaleCount(): number {
+  try {
+    const bundle = JSON.parse(readFileSync(path.join(process.cwd(), "src", "data", "site.json"), "utf8")) as {
+      site?: { locales?: unknown[] };
+    };
+    return bundle.site?.locales?.length ?? 1;
+  } catch {
+    return 1;
+  }
+}
 
 const nextConfig: NextConfig = {
   // 静态导出：全部页面在本机构建成文件后上传，线上不需要 Node 服务器。
@@ -7,6 +24,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // 产品图在导出数据时已压成 WebP，不走 Next.js 的在线图片处理。
   images: { unoptimized: true },
+  pageExtensions: siteLocaleCount() > 1 ? ["tsx", "ts", "localized.tsx"] : ["tsx", "ts"],
+  // 英语和其他语言各有一套页面外框，找不到页面时用全站统一的 404 页。
+  experimental: { globalNotFound: true },
 };
 
 export default nextConfig;

@@ -1,34 +1,46 @@
-import { displayInline } from "@/lib/catalog/display";
+import { displayInline, flagLabel, optionLabel } from "@/lib/catalog/display";
 import { histogram } from "@/lib/catalog/filters";
 import type { NumericStats } from "@/lib/catalog/glossary";
-import type { ParameterDef } from "@/lib/catalog/parameters";
+import { paramName } from "@/lib/catalog/parameters";
 import type { Product } from "@/lib/catalog/types";
+import { rich } from "@/lib/i18n/rich";
+import type { I18n } from "@/lib/i18n/translator";
 
 const BUCKETS = 12;
 
-function formatValue(def: ParameterDef, value: number): string {
-  return displayInline(def, { kind: "number", value: Math.round(value * 10) / 10 }) ?? String(value);
+function formatValue(i18n: I18n, key: string, value: number): string {
+  return displayInline(i18n, key, { kind: "number", value: Math.round(value * 10) / 10 }) ?? String(value);
 }
 
 /** 数值参数的同类常见范围（功能 9.3）：一句话写中间一半和中位数，再配一张分布小图。 */
 export function NumericDistribution({
-  def,
+  i18n,
+  paramKey,
   stats,
   products,
 }: {
-  def: ParameterDef;
+  i18n: I18n;
+  paramKey: string;
   stats: NumericStats;
   products: readonly Product[];
 }) {
-  const buckets = histogram(products, def.key, { min: stats.min, max: stats.max }, BUCKETS);
+  const buckets = histogram(products, paramKey, { min: stats.min, max: stats.max }, BUCKETS);
   const peak = Math.max(1, ...buckets);
+  const summary = rich(
+    i18n,
+    "glossary.numericSummary",
+    {
+      low: formatValue(i18n, paramKey, stats.low),
+      high: formatValue(i18n, paramKey, stats.high),
+      median: formatValue(i18n, paramKey, stats.median),
+    },
+    {
+      b: (content) => <strong className="font-semibold">{content}</strong>,
+    },
+  );
   return (
     <div>
-      <p className="text-lg">
-        Most are between <strong className="font-semibold">{formatValue(def, stats.low)}</strong> and{" "}
-        <strong className="font-semibold">{formatValue(def, stats.high)}</strong>; the median is{" "}
-        <strong className="font-semibold">{formatValue(def, stats.median)}</strong>.
-      </p>
+      <p className="text-lg">{summary}</p>
       <figure className="mt-6 rounded-xl border border-border bg-card p-5">
         <div aria-hidden="true" className="flex h-32 items-end gap-1">
           {buckets.map((count, index) => (
@@ -40,11 +52,11 @@ export function NumericDistribution({
           ))}
         </div>
         <div className="mt-2 flex justify-between text-sm text-muted-foreground tabular-nums">
-          <span>{formatValue(def, stats.min)}</span>
-          <span>{formatValue(def, stats.max)}</span>
+          <span>{formatValue(i18n, paramKey, stats.min)}</span>
+          <span>{formatValue(i18n, paramKey, stats.max)}</span>
         </div>
         <figcaption className="mt-3 text-sm text-muted-foreground">
-          {def.label} of the {stats.count} grinders we list with this spec.
+          {i18n.t("glossary.numericCaption", { name: paramName(i18n, paramKey), count: stats.count })}
         </figcaption>
       </figure>
     </div>
@@ -53,17 +65,18 @@ export function NumericDistribution({
 
 /** 选项和是非参数的分布：每个值一条横条，写上几款。 */
 export function OptionDistribution({
-  def,
+  i18n,
+  paramKey,
   shares,
 }: {
-  def: ParameterDef;
+  i18n: I18n;
+  paramKey: string;
   shares: readonly { value: string; count: number }[];
 }) {
   const total = shares.reduce((sum, share) => sum + share.count, 0);
   const peak = Math.max(1, ...shares.map((share) => share.count));
   const label = (value: string) =>
-    def.optionLabels?.[value] ??
-    (value === "yes" ? "Yes" : value === "no" ? "No" : value[0]!.toUpperCase() + value.slice(1));
+    value === "yes" || value === "no" ? flagLabel(i18n, value === "yes") : optionLabel(i18n, paramKey, value);
   return (
     <figure className="rounded-xl border border-border bg-card p-5">
       <ul className="space-y-3">
@@ -81,7 +94,7 @@ export function OptionDistribution({
         ))}
       </ul>
       <figcaption className="mt-4 text-sm text-muted-foreground">
-        {def.label} across the {total} grinders we list with this spec.
+        {i18n.t("glossary.optionCaption", { name: paramName(i18n, paramKey), count: total })}
       </figcaption>
     </figure>
   );

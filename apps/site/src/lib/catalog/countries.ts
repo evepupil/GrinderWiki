@@ -1,57 +1,44 @@
+import type { I18n } from "@/lib/i18n/translator";
+import { defaultLocaleOf } from "@/lib/i18n/paths";
+import type { SiteModel } from "@/lib/site/model";
+import { slugify } from "@/lib/site/slug";
 import type { BrandInfo } from "./brands";
 import type { Product } from "./types";
 
 // 按国家分类（2026-09-29 用户提出：本国用户优先买本国品牌）。国家都是两位国家代码，
-// 显示时换成英文国家名；国家页按品牌所在国家归类，产品少于 3 款的国家不单独出页。
+// 显示时换成这种语言的国家名；国家页按品牌所在国家归类，产品少于 3 款的国家不单独出页。
 
 /** 一个国家至少这么多款在售产品，才单独出国家页。 */
 export const MIN_COUNTRY_PRODUCTS = 3;
 
-const names = new Intl.DisplayNames(["en"], { type: "region" });
+const displayNames = new Map<string, Intl.DisplayNames>();
 
-/** 国家代码对应的英文国家名，例如 IT → Italy。 */
-export function countryName(code: string): string {
+function regionName(tag: string, code: string): string {
+  let names = displayNames.get(tag);
+  if (names === undefined) {
+    names = new Intl.DisplayNames([tag], { type: "region" });
+    displayNames.set(tag, names);
+  }
   return names.of(code) ?? code;
 }
 
-/** 国家页网址片段，例如 US → united-states。 */
-export function countrySlug(code: string): string {
-  return countryName(code)
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+/** 国家代码对应的国家名，例如 IT → Italy（英语）、Italien（德语）。 */
+export function countryName(i18n: I18n, code: string): string {
+  return regionName(i18n.locale.tag, code);
 }
 
-/** 英文里前面要加 the 的国家，例如 the United States、the Netherlands。 */
-const WITH_ARTICLE = new Set([
-  "AE",
-  "BS",
-  "CF",
-  "DO",
-  "FO",
-  "GB",
-  "GM",
-  "KM",
-  "KY",
-  "MH",
-  "MV",
-  "NL",
-  "PH",
-  "SB",
-  "SC",
-  "US",
-  "VA",
-]);
-
-/** 放进句子里的国家名：Grinders from the United States、Grinders from Italy。 */
-export function countryInSentence(code: string): string {
-  return WITH_ARTICLE.has(code) ? "the " + countryName(code) : countryName(code);
+/** 国家页网址片段，按默认语言的国家名取，各语言共用，例如 US → united-states。 */
+export function countrySlug(site: SiteModel, code: string): string {
+  return slugify(regionName(defaultLocaleOf(site.config).tag, code));
 }
 
-export function countryHref(code: string): string {
-  return `/countries/${countrySlug(code)}/`;
+/** 放进句子里的国家名：英语里有的国家要加 the，例如 Grinders from the United States。 */
+export function countryInSentence(i18n: I18n, code: string): string {
+  return i18n.maybe(["countries", "inSentence", code]) ?? countryName(i18n, code);
+}
+
+export function countryHref(i18n: I18n, code: string): string {
+  return i18n.path(`/countries/${countrySlug(i18n.site, code)}/`);
 }
 
 export interface CountryInfo {
@@ -64,7 +51,7 @@ export interface CountryInfo {
 }
 
 /** 按品牌所在国家归类；没有国家的品牌不算。在售款数多的国家排前面，一样多按国家名排。 */
-export function countriesOf(brands: readonly BrandInfo[]): CountryInfo[] {
+export function countriesOf(i18n: I18n, brands: readonly BrandInfo[]): CountryInfo[] {
   const byCode = new Map<string, BrandInfo[]>();
   for (const brand of brands) {
     if (brand.country === null) continue;
@@ -73,17 +60,28 @@ export function countriesOf(brands: readonly BrandInfo[]): CountryInfo[] {
   return [...byCode.entries()]
     .map(([code, list]) => ({
       code,
-      name: countryName(code),
-      slug: countrySlug(code),
+      name: countryName(i18n, code),
+      slug: countrySlug(i18n.site, code),
       brands: list,
       products: list.flatMap((brand) => brand.products.filter((product) => product.availability === "available")),
     }))
-    .sort((a, b) => b.products.length - a.products.length || a.name.localeCompare(b.name));
+    .sort((a, b) => b.products.length - a.products.length || a.name.localeCompare(b.name, i18n.locale.tag));
 }
 
 /** 够数单独出页的国家。 */
-export function countriesWithPages(brands: readonly BrandInfo[]): CountryInfo[] {
-  return countriesOf(brands).filter((country) => country.products.length >= MIN_COUNTRY_PRODUCTS);
+export function countriesWithPages(i18n: I18n, brands: readonly BrandInfo[]): CountryInfo[] {
+  return countriesOf(i18n, brands).filter((country) => country.products.length >= MIN_COUNTRY_PRODUCTS);
+}
+
+/** 够数单独出页的国家代码，和语言无关，判断国家名要不要链到国家页时用。 */
+export function countryCodesWithPages(brands: readonly BrandInfo[]): Set<string> {
+  const listed = new Map<string, number>();
+  for (const brand of brands) {
+    if (brand.country === null) continue;
+    const count = brand.products.filter((product) => product.availability === "available").length;
+    listed.set(brand.country, (listed.get(brand.country) ?? 0) + count);
+  }
+  return new Set([...listed].filter(([, count]) => count >= MIN_COUNTRY_PRODUCTS).map(([code]) => code));
 }
 
 /** 首页「按国家看」的一格。只列够数出国家页的国家。 */
@@ -99,8 +97,8 @@ export interface CountryShelf {
   showcase: string[];
 }
 
-export function countryShelves(brands: readonly BrandInfo[]): CountryShelf[] {
-  return countriesWithPages(brands).map((country) => {
+export function countryShelves(i18n: I18n, brands: readonly BrandInfo[]): CountryShelf[] {
+  return countriesWithPages(i18n, brands).map((country) => {
     const ranked = country.brands
       .map((brand) => ({ name: brand.name, listed: brand.products.filter((p) => p.availability === "available") }))
       .filter((brand) => brand.listed.length > 0)
@@ -110,7 +108,7 @@ export function countryShelves(brands: readonly BrandInfo[]): CountryShelf[] {
     return {
       code: country.code,
       name: country.name,
-      href: countryHref(country.code),
+      href: countryHref(i18n, country.code),
       count: country.products.length,
       brands: ranked.map((brand) => brand.name),
       showcase: [...firsts, ...rest].slice(0, 3).map((product) => product.slug),

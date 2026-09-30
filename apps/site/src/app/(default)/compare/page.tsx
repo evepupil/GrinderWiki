@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
-import { CompareView } from "@/features/compare/compare-view";
-import { loadProducts } from "@/lib/catalog/data";
+import { ComparePage, compareMetadata } from "@/views/compare-page";
 
-export const metadata: Metadata = {
-  title: "Compare grinders",
-  description: "Compare coffee grinder specs side by side, with links to official sources.",
-  alternates: { canonical: "/compare/" },
-};
+// 对比页。页面内容在 src/views，英语（根目录）和其他语言（/de/…）共用。
 
-export default function ComparePage() {
-  return <CompareView products={loadProducts()} />;
+export function generateMetadata() {
+  return compareMetadata();
+}
+
+export default function Page() {
+  return <ComparePage />;
 }
