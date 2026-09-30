@@ -43,24 +43,38 @@ export interface IndexNowResult {
   readonly detail: string;
 }
 
+export interface IndexNowRetry {
+  /** 回 403（钥匙文件还没被对方看到）时一共试几次。 */
+  readonly attempts?: number;
+  readonly wait?: (ms: number) => Promise<void>;
+}
+
 export async function submitIndexNow(
   origin: string,
   urls: readonly string[],
   post: IndexNowPoster,
+  retry: IndexNowRetry = {},
 ): Promise<IndexNowResult> {
   if (urls.length === 0) return { submitted: 0, ok: true, detail: "没有变化的网页，不用通知" };
   const key = indexNowKey(origin);
   const host = new URL(origin).host;
+  const attempts = retry.attempts ?? 4;
+  const wait = retry.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   let submitted = 0;
   for (let start = 0; start < urls.length; start += BATCH_SIZE) {
     const urlList = urls.slice(start, start + BATCH_SIZE);
     const body = JSON.stringify({ host, key, keyLocation: `${origin}/${key}.txt`, urlList });
-    let status: number;
-    try {
-      status = (await post(INDEXNOW_ENDPOINT, body)).status;
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      return { submitted, ok: false, detail: `通知失败：${reason}` };
+    let status = 0;
+    // 刚发布时钥匙文件要几秒才传到对方看得到的地方，这时回 403；等一会儿再试。
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      try {
+        status = (await post(INDEXNOW_ENDPOINT, body)).status;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        return { submitted, ok: false, detail: `通知失败：${reason}` };
+      }
+      if (status !== 403 || attempt === attempts) break;
+      await wait(10_000 * attempt);
     }
     // 200 已收到；202 已收到、钥匙还在核实（第一次提交常见）。
     if (status !== 200 && status !== 202) {
