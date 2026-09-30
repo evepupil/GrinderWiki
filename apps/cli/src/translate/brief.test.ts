@@ -120,6 +120,8 @@ describe("lane briefs", () => {
     expect(text).toContain("- hopper → 豆仓");
     expect(text).not.toContain("Kaffeemühle");
     expect(text).toContain("pnpm wiki translate verify --site demo --locale zh --lane site");
+    // 站点文字里的词会被填进模板已经翻好的句子，让苦工对照着读。
+    expect(text).toContain(`${toPosix(projectRoot)}/apps/site/src/locales/zh.json`);
   });
 
   it("says so when the site has no agreed terms yet", () => {

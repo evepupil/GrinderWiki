@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { LanguageProfile } from "./profile.js";
 import { termLines, type SiteNotes } from "./notes.js";
 import { fillTemplate, readTemplate, toPosix } from "./template.js";
@@ -141,6 +142,7 @@ export function laneBrief(context: BriefContext, input: LaneBriefInput): string 
     读者: profile.market,
     项目目录: toPosix(context.projectRoot),
     待翻文件: toPosix(input.sourceFile),
+    模板译文文件: toPosix(path.join(context.projectRoot, "apps", "site", "src", "locales", `${input.locale}.json`)),
     结果文件: toPosix(input.resultFile),
     处数: String(input.count),
     翻译规则: translationRules(context),
