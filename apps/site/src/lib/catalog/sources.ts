@@ -68,3 +68,10 @@ export function sourceMeta(i18n: I18n, source: Source): string {
     .filter((part) => part !== null)
     .join(" · ");
 }
+
+/** 一款产品的数据最近核对的日期（YYYY-MM-DD）：各个来源的抓取日期里最新的那个；没有来源时为空。 */
+export function productCheckedAt(product: Pick<Product, "sources">): string | null {
+  let latest: string | null = null;
+  for (const source of product.sources) if (latest === null || source.retrievedAt > latest) latest = source.retrievedAt;
+  return latest;
+}

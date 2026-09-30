@@ -22,6 +22,7 @@ export function MainMenu() {
   const extra = [
     { href: "/rankings/", label: i18n.t("nav.rankings") },
     { href: "/compare/", label: i18n.t("nav.compare") },
+    { href: "/about/", label: i18n.t("nav.about") },
   ];
   return (
     <DropdownMenu>

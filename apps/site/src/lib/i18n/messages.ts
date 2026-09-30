@@ -38,7 +38,7 @@ export function lookupText(tree: MessageTree, path: readonly string[]): string |
 }
 
 /**
- * 只在构建页面时用到的文字：搜索引擎摘要、术语说明、问答、要点、404。
+ * 只在构建页面时用到的文字：搜索引擎摘要、术语说明、问答、要点、404、关于页、写给 AI 的说明。
  * 浏览器端的界面用不到，送进网页前去掉，减少每页带的数据。
  */
 const SERVER_ONLY: readonly (readonly string[])[] = [
@@ -49,6 +49,8 @@ const SERVER_ONLY: readonly (readonly string[])[] = [
   ["glossaryLinks"],
   ["notFound"],
   ["countries"],
+  ["about"],
+  ["llms"],
 ];
 
 /** 参数下只在术语页用的两项：术语页标题和「怎么看」的说明。 */

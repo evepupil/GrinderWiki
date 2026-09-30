@@ -67,6 +67,10 @@
     },
     "notFound": {
       "title": "ページが見つかりません"
+    },
+    "about": {
+      "title": "{site}について",
+      "description": "{site}に掲載している{nounOne}の仕様の出典、確認のしかた、訂正の依頼方法を説明します。"
     }
   },
   "common": {
@@ -83,7 +87,8 @@
     "rankings": "ランキング",
     "compare": "比較",
     "mainMenu": "メインメニュー",
-    "language": "言語"
+    "language": "言語",
+    "about": "このサイトについて"
   },
   "footer": {
     "notice": "© {year} {site} · 製品名と画像の権利は各メーカーに帰属します · <link>削除を依頼</link>"
@@ -192,7 +197,8 @@
     "popularComparisons": "人気の比較",
     "discontinued": "販売終了",
     "availabilityUnknown": "販売状況不明",
-    "imageAlt": "{name}"
+    "imageAlt": "{name}",
+    "checked": "{date}に{count, plural, other {#件}}の出典と照合済み。"
   },
   "sources": {
     "mark": "出典{number}：{title}",
@@ -257,7 +263,8 @@
     }
   },
   "phrases": {
-    "subtitle": "{brand}の{nounOne}"
+    "subtitle": "{brand}の{nounOne}",
+    "overview": "{name}は{brand}の{nounOne}です。主な仕様：{summary}。"
   },
   "position": {
     "every": "他の{nounOne}すべてより{phrase}です",
@@ -281,6 +288,25 @@
     "leader": "首位 {name}",
     "subtitle": "{count, plural, other {#件の{nounOther}}}：{name}順",
     "more": "さらにランキングを見る"
+  },
+  "about": {
+    "heading": "{site}について",
+    "intro": "{site}は、{brands, plural, other {#ブランド}}・{products, plural, other {#件}}の{nounOther}の仕様を並べて比較できるサイトです。すべての値に、出典となったページへのリンクを付けています。",
+    "sourcesHeading": "データの出典",
+    "sources": "仕様はまずメーカー自身の情報から取っています。製品ページ、公式オンラインストア、取扱説明書です。メーカーが公表していない項目に限り、大手販売店の製品ページやメーカーのプレスリリースで補い、その値には「販売店」「報道」の表示を付けています。レビュー記事や掲示板の情報は使いません。",
+    "checkingHeading": "確認のしかた",
+    "checking": "すべての値に、出典のページ、確認した日付、そのページの原文を記録しています。値の横の小さな番号を押すと表示されます。各製品は公開前に出典ともう一度照合し、出典どうしで食い違う値は、決着がつくまで掲載しません。",
+    "notHereHeading": "このサイトにないもの",
+    "notHere": "価格、アフィリエイトリンク、評価点はありません。載せているのは仕様だけです。",
+    "contactHeading": "訂正と削除の依頼",
+    "contact": "値の誤りを見つけたときや、製品画像の削除を希望されるときは、<link>{email}</link>までご連絡ください。",
+    "dataHeading": "プログラムとAI向けのデータ",
+    "data": "カタログ全体をプレーンテキストの<full>llms-full.txt</full>で、概要を<summary>llms.txt</summary>で公開しています。各製品ページと同じデータを、JSONファイルとMarkdownファイルでも用意しています。",
+    "updated": "最終更新：{date}"
+  },
+  "llms": {
+    "pages": "ページ",
+    "fullCatalog": "すべての{nounOther}の仕様と出典をまとめたプレーンテキスト"
   },
   "notFound": {
     "code": "エラー404",

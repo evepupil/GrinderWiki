@@ -53,8 +53,8 @@ export interface DeployResult {
   readonly warnings: readonly ReleaseProblem[];
 }
 
-/** 构建产物里必须有的：首页、404 页、Pages 的响应头规则、robots.txt。 */
-const REQUIRED_FILES = ["index.html", "404.html", "_headers", "robots.txt"];
+/** 构建产物里必须有的：首页、404 页、Pages 的响应头规则、给搜索引擎和 AI 的说明。 */
+const REQUIRED_FILES = ["index.html", "404.html", "_headers", "robots.txt", "llms.txt", "llms-full.txt"];
 
 type Log = (line: string) => void;
 
@@ -161,7 +161,7 @@ export async function runDeploy(site: SiteContext, options: DeployOptions, log: 
 
   const productPage = files.find((file) => /^specs\/[^/]+\/index\.html$/.test(file.path));
   const smokePages = ["/", ...(productPage ? [urlPathOf(productPage.path)] : [])];
-  const smokeFiles = ["/robots.txt", "/sitemap.xml", "/share/site.png", indexNowKeyPath(origin)];
+  const smokeFiles = ["/robots.txt", "/sitemap.xml", "/llms.txt", "/share/site.png", indexNowKeyPath(origin)];
   const fetcher = (url: string) => fetch(url, { redirect: "manual" });
   log(`抽查 ${deployment.deploymentUrl} …`);
   const smoke = await smokeTest(

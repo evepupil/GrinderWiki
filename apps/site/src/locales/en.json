@@ -66,6 +66,10 @@
     },
     "notFound": {
       "title": "Page not found"
+    },
+    "about": {
+      "title": "About {site}",
+      "description": "Where the {nounOne} specs on {site} come from, how they are checked, and how to ask for a correction."
     }
   },
   "common": {
@@ -82,7 +86,8 @@
     "rankings": "Rankings",
     "compare": "Compare",
     "mainMenu": "Main menu",
-    "language": "Language"
+    "language": "Language",
+    "about": "About"
   },
   "footer": {
     "notice": "© {year} {site} · Product names and images belong to their manufacturers · <link>Request removal</link>"
@@ -191,7 +196,8 @@
     "popularComparisons": "Popular comparisons",
     "discontinued": "Discontinued",
     "availabilityUnknown": "Availability unconfirmed",
-    "imageAlt": "{name}"
+    "imageAlt": "{name}",
+    "checked": "Specs checked {date} against {count, plural, one {# source} other {# sources}}."
   },
   "sources": {
     "mark": "Source {number}: {title}",
@@ -253,7 +259,8 @@
     }
   },
   "phrases": {
-    "subtitle": "{brand} {nounOne}"
+    "subtitle": "{brand} {nounOne}",
+    "overview": "The {name} is {nounA} by {brand}. Key specs: {summary}."
   },
   "position": {
     "every": "{phrase} every other {nounOne}",
@@ -277,6 +284,25 @@
     "leader": "#1 {name}",
     "subtitle": "{count, plural, one {# {nounOne}} other {# {nounOther}}}, ranked by {name}",
     "more": "More rankings"
+  },
+  "about": {
+    "heading": "About {site}",
+    "intro": "{site} lists the specs of {products, plural, one {# {nounOne}} other {# {nounOther}}} from {brands, plural, one {# brand} other {# brands}} side by side, and every value links to the page it came from.",
+    "sourcesHeading": "Where the data comes from",
+    "sources": "Specs come from the manufacturer first: its product pages, online store and user manuals. Only when the manufacturer doesn't say, a large retailer's product page or the manufacturer's press release fills the gap, and those values are marked Retailer or Press. Reviews and forums are not used.",
+    "checkingHeading": "How it is checked",
+    "checking": "Every value keeps the page it came from, the date it was read and the exact words on that page. Open the small number next to a value to see them. Each {nounOne} is checked against its sources a second time before it goes on the site, and a value that sources disagree on stays off until it is settled.",
+    "notHereHeading": "What you won't find here",
+    "notHere": "No prices, no affiliate links and no ratings: only specifications.",
+    "contactHeading": "Corrections and removal",
+    "contact": "Found a wrong value, or want a product image taken down? Write to <link>{email}</link>.",
+    "dataHeading": "Data for programs and AI",
+    "data": "The whole catalog is available as plain text in <full>llms-full.txt</full>, with an overview in <summary>llms.txt</summary>. Every {nounOne} page also has the same data next to it as a JSON file and a Markdown file.",
+    "updated": "Last updated {date}."
+  },
+  "llms": {
+    "pages": "Pages",
+    "fullCatalog": "Every {nounOne} with all its specs and sources, as plain text"
   },
   "notFound": {
     "code": "Error 404",

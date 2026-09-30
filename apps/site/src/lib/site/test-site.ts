@@ -1283,3 +1283,10 @@ export function testI18n(code = "en", extra?: MessageTree): I18n {
   const messages = mergeMessages(templateMessages as MessageTree, testSiteMessages, extra);
   return createI18n({ site: testSite, locale: localeByCode(testSite.config, code), messages });
 }
+
+/** 定了正式域名的样例站点：完整网址、站点地图、数据文件的测试用。 */
+export function testI18nAt(origin: string, code = "en"): I18n {
+  const site = createSiteModel(withTermSlugs({ ...testSpec, site: { ...testSpec.site, origin } }));
+  const messages = mergeMessages(templateMessages as MessageTree, testSiteMessages);
+  return createI18n({ site, locale: localeByCode(site.config, code), messages });
+}

@@ -12,6 +12,7 @@ import type { I18n } from "@/lib/i18n/translator";
 import { KeyFactsBar, KeyFactsCard } from "./key-facts";
 import { ProductGallery } from "./product-gallery";
 import { ProductHeader } from "./product-header";
+import { ProductOverview } from "./product-overview";
 import { BrandRow, ProductHighlights, SuperlativeBox } from "./product-highlights";
 import { PopularComparisons, SimilarProducts } from "./related-products";
 import { ProductAnswers, SourceList, SpecSections } from "./spec-sections";
@@ -76,6 +77,9 @@ export function ProductView({
                 <ProductHighlights highlights={highlights} />
               </Block>
             ) : null}
+            <Block>
+              <ProductOverview i18n={i18n} product={product} />
+            </Block>
             <Block>
               <SpecSections i18n={i18n} product={product} numbering={numbering} population={listed} />
             </Block>

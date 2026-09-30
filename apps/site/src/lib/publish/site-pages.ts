@@ -2,6 +2,7 @@ import type { BrandInfo } from "@/lib/catalog/brands";
 import { countriesWithPages } from "@/lib/catalog/countries";
 import { glossaryTerms } from "@/lib/catalog/glossary";
 import { buildRankings } from "@/lib/catalog/rankings";
+import { productCheckedAt } from "@/lib/catalog/sources";
 import type { Product } from "@/lib/catalog/types";
 import type { I18n } from "@/lib/i18n/translator";
 
@@ -18,13 +19,6 @@ export interface SitePage {
   readonly kind: PageKind;
   /** 这一页的数据最近一次核对的日期（YYYY-MM-DD）；一款数据都没有时为空。 */
   readonly lastModified: string | null;
-}
-
-/** 一款产品的数据最近核对的日期：各个来源的抓取日期里最新的那个。 */
-export function productCheckedAt(product: Pick<Product, "sources">): string | null {
-  let latest: string | null = null;
-  for (const source of product.sources) if (latest === null || source.retrievedAt > latest) latest = source.retrievedAt;
-  return latest;
 }
 
 export function latestCheckedAt(products: readonly Pick<Product, "sources">[]): string | null {
@@ -55,5 +49,6 @@ export function sitePages(i18n: I18n, products: readonly Product[], brands: read
     ),
     page("/glossary/", "glossary"),
     ...glossaryTerms(i18n).map((term) => page(`/glossary/${term.slug}/`, "term")),
+    page("/about/", "about"),
   ];
 }

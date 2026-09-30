@@ -18,6 +18,7 @@ export function pageMetadata(
     image = shareImagePath("site"),
     imageAlt,
     noindex = false,
+    formats,
   }: {
     title?: string;
     description: string;
@@ -26,6 +27,8 @@ export function pageMetadata(
     imageAlt?: string;
     /** 内容在浏览器里按网址才出来的页面（对比页），不让搜索引擎收录，链接照样跟。 */
     noindex?: boolean;
+    /** 同一内容的其他格式：文件类型 → 路径，例如产品的 JSON 和纯文字版（GEO）。 */
+    formats?: Readonly<Record<string, string>>;
   },
 ): Metadata {
   const config = i18n.site.config;
@@ -39,7 +42,11 @@ export function pageMetadata(
   return {
     ...(title === undefined ? {} : { title }),
     description,
-    alternates: { canonical: url, ...(languages ? { languages } : {}) },
+    alternates: {
+      canonical: url,
+      ...(languages ? { languages } : {}),
+      ...(formats ? { types: { ...formats } } : {}),
+    },
     ...(noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",

@@ -3,7 +3,8 @@ import { brandsOf } from "@/lib/catalog/brands";
 import { choice, makeProduct, num } from "@/lib/catalog/test-fixtures";
 import type { Source } from "@/lib/catalog/types";
 import { testI18n } from "@/lib/site/test-site";
-import { latestCheckedAt, productCheckedAt, sitePages } from "./site-pages";
+import { productCheckedAt } from "@/lib/catalog/sources";
+import { latestCheckedAt, sitePages } from "./site-pages";
 
 const source = (retrievedAt: string): Source => ({
   url: `https://example.com/${retrievedAt}`,
@@ -37,6 +38,7 @@ describe("pages for search engines", () => {
     expect(paths).toContain("/brands/acme/");
     expect(paths).toContain("/rankings/");
     expect(paths).toContain("/glossary/");
+    expect(paths).toContain("/about/");
     expect(paths.some((path) => path.startsWith("/compare"))).toBe(false);
     expect(new Set(paths).size).toBe(paths.length);
     expect(pages.find((page) => page.path === "/brands/acme/")?.lastModified).toBe("2026-09-22");

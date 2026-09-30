@@ -1,6 +1,7 @@
-// 构建完成后生成给搜索引擎、AI 和社交平台的文件：robots.txt、sitemap.xml、分享卡片的预览图。
+// 构建完成后生成给搜索引擎、AI 和社交平台的文件：robots.txt、sitemap.xml、llms.txt 和 llms-full.txt、
+// 每款产品的 JSON 和纯文字版、分享卡片的预览图。
 // 网站的 build 在 next build 之后自动跑它；也可以单独跑（apps/site 目录）：tsx scripts/publish-files.tsx out
-// 定了正式域名（site.json 的 origin）才写站点地图和预览图：这两样都要带域名的完整网址。
+// 定了正式域名（site.json 的 origin）才写 robots.txt 以外的文件：它们都要带域名的完整网址。
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ReactElement } from "react";
@@ -13,6 +14,8 @@ import { buildRankings, rankingTitle } from "../src/lib/catalog/rankings";
 import { productSubtitle, summaryLine } from "../src/lib/catalog/summary";
 import type { Product } from "../src/lib/catalog/types";
 import type { I18n } from "../src/lib/i18n/translator";
+import { llmsFullTxt, llmsTxt } from "../src/lib/publish/llms";
+import { productJson, productJsonPath, productMarkdown, productMarkdownPath } from "../src/lib/publish/product-files";
 import { robotsTxt } from "../src/lib/publish/robots";
 import { ProductCard, ShelfCard, SiteCard, type CardPhoto, type CardSite } from "../src/lib/publish/share-cards";
 import { SHARE_IMAGE_SIZE, shareImagePath } from "../src/lib/publish/share-images";
@@ -155,12 +158,20 @@ async function main(): Promise<void> {
     console.log("publish-files: robots.txt（站点还没定正式域名，不写站点地图和预览图）");
     return;
   }
-  const pages = sitePages(i18n, loadProducts(), loadBrands());
-  const entries = sitemapEntries(pages, i18n.site.config, origin);
+  const products = loadProducts();
+  const brands = loadBrands();
+  const entries = sitemapEntries(sitePages(i18n, products, brands), i18n.site.config, origin);
   write("sitemap.xml", sitemapXml(entries));
+  write("llms.txt", llmsTxt(i18n, products, brands.length));
+  write("llms-full.txt", llmsFullTxt(i18n, products, brands.length));
+  for (const product of products) {
+    write(productJsonPath(product), `${JSON.stringify(productJson(i18n, product), null, 2)}\n`);
+    write(productMarkdownPath(product), productMarkdown(i18n, product));
+  }
   const images = await writeShareImages(i18n, origin);
   console.log(
-    `publish-files: robots.txt、sitemap.xml（${String(entries.length)} 个网址）、${String(images)} 张分享预览图`,
+    `publish-files: robots.txt、sitemap.xml（${String(entries.length)} 个网址）、llms.txt、llms-full.txt、` +
+      `${String(products.length)} 款产品的 JSON 和纯文字版、${String(images)} 张分享预览图`,
   );
 }
 

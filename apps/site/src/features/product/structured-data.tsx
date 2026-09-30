@@ -3,11 +3,11 @@ import { brandHref } from "@/lib/catalog/brands";
 import { displayInline } from "@/lib/catalog/display";
 import { paramName } from "@/lib/catalog/parameters";
 import type { GeneratedAnswer } from "@/lib/catalog/questions";
+import { productCheckedAt } from "@/lib/catalog/sources";
 import { productHref } from "@/lib/catalog/specs";
 import { productSubtitle, summaryLine } from "@/lib/catalog/summary";
 import type { Product } from "@/lib/catalog/types";
 import type { I18n } from "@/lib/i18n/translator";
-import { productCheckedAt } from "@/lib/publish/site-pages";
 import { breadcrumbList, ldUrl, websiteId } from "@/lib/publish/structured-data";
 
 /**
