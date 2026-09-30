@@ -37,6 +37,21 @@ describe("checkTranslation", () => {
     ]);
   });
 
+  it("does not count a free-form group as missing when the language leaves the whole group out", () => {
+    // 中文不需要国家名的句中写法，整个 countries 组都不写。
+    const report = checkTranslation(source, { nav: { brands: "品牌", home: "{site} 首页" } }, "zh-CN");
+    expect(report.missing).toEqual([
+      "filterPanel.show",
+      "product.madeBy",
+      "phrases.suffix",
+      "params.weight.name",
+      "params.weight.guide",
+    ]);
+    expect(
+      report.missing.some((key) => key.startsWith("countries") || key.startsWith("units") || key.startsWith("values")),
+    ).toBe(false);
+  });
+
   it("keeps the path segments apart when a key itself contains a dot", () => {
     const report = checkTranslation({ filters: { weight: { options: { "0.5-2": "0.5–2 kg" } } } }, {}, "de-DE");
     expect(report.missing).toEqual(["filters.weight.options.0.5-2"]);

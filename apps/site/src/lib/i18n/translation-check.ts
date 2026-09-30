@@ -154,6 +154,8 @@ function findMissing(source: MessageTree, translated: MessageTree, path: string[
 }
 
 function collectMissing(value: MessageTree[string], path: string[], report: TranslationReport) {
+  // 各语言自己定的那几组（例如中文不写国家名的句中写法）整组省略也不算漏。
+  if (FREE_FORM.has(path.join("."))) return;
   if (isTree(value)) {
     Object.entries(value).forEach(([key, child]) => collectMissing(child, [...path, key], report));
     return;
