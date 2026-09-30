@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { InputError, issuesFromZod } from "../issues.js";
-import type { SiteConfig } from "../types.js";
+import type { SiteConfig, SiteLocale } from "../types.js";
 import { httpUrlSchema } from "./primitives.js";
 
-// 站点配置 sites/<站点>/site.json：站名、正式域名、联系邮箱、主色、广告开关，以及网站开哪几种语言。
+// 站点配置 sites/<站点>/site.json：站名、正式域名、联系邮箱、主色、广告开关、开哪几种语言，
+// 以及发布到哪个 Cloudflare Pages 项目、哪几种语言已经上线。
 
 const colorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, { message: "颜色要写成 #RRGGBB" });
 
-/** 一种语言：网址前缀、语言标签、语言切换里显示的名字、用美国习惯单位还是公制。 */
+/** 一种语言：网址前缀、语言标签、语言切换里显示的名字、用美国习惯单位还是公制、上没上线。 */
 const localeSchema = z
   .object({
     /** 网址前缀，例如 de 对应 /de/…；默认语言不加前缀。 */
@@ -18,6 +19,8 @@ const localeSchema = z
     label: z.string().min(1),
     /** us：美国习惯单位、括号带公制；metric：只显示公制（功能 13.7）。 */
     units: z.enum(["us", "metric"]),
+    /** false：本机照常能看，发布到线上时先不带（功能 13.2）。不写算上线。 */
+    published: z.boolean().optional(),
   })
   .strict();
 
@@ -34,6 +37,13 @@ const siteSchema = z
     /** 默认语言的网址不加前缀，例如英语页是 /specs/…，德语页是 /de/specs/…。 */
     defaultLocale: z.string().min(1),
     locales: z.array(localeSchema).min(1),
+    /** Cloudflare Pages 项目名：小写字母、数字、连字符，也是 <项目名>.pages.dev 的前缀。 */
+    pagesProject: z
+      .string()
+      .regex(/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/, {
+        message: "项目名只能用小写字母、数字和连字符，最长 58 个字符",
+      })
+      .optional(),
   })
   .strict()
   .superRefine((site, context) => {
@@ -44,13 +54,42 @@ const siteSchema = z
       }
       codes.add(locale.code);
     });
-    if (!codes.has(site.defaultLocale)) {
+    const defaultIndex = site.locales.findIndex((locale) => locale.code === site.defaultLocale);
+    if (defaultIndex === -1) {
       context.addIssue({ code: "custom", path: ["defaultLocale"], message: "默认语言要在 locales 里" });
+    } else if (site.locales[defaultIndex]?.published === false) {
+      context.addIssue({
+        code: "custom",
+        path: ["locales", defaultIndex, "published"],
+        message: "默认语言在根目录，发布时不能不带它",
+      });
+    }
+    if (site.origin !== null && URL.canParse(site.origin) && new URL(site.origin).pathname !== "/") {
+      context.addIssue({
+        code: "custom",
+        path: ["origin"],
+        message: "正式域名只写到域名为止，例如 https://example.com",
+      });
     }
   });
 
 export function parseSite(input: unknown): SiteConfig {
   const parsed = siteSchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
-  return parsed.data;
+  const { locales, pagesProject, origin, ...base } = parsed.data;
+  return {
+    ...base,
+    // 正式域名统一不带结尾的斜杠，拼网址时直接接路径。
+    origin: origin === null ? null : new URL(origin).origin,
+    locales: locales.map(({ published, ...locale }): SiteLocale => ({
+      ...locale,
+      ...(published === undefined ? {} : { published }),
+    })),
+    ...(pagesProject === undefined ? {} : { pagesProject }),
+  };
+}
+
+/** 发布到线上的语言：没写 published: false 的都算（功能 13.2）。 */
+export function publishedLocales(site: SiteConfig): readonly SiteLocale[] {
+  return site.locales.filter((locale) => locale.published !== false);
 }

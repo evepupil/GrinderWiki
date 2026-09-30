@@ -7,6 +7,7 @@ import { defaultLocaleOf, localeByCode } from "@/lib/i18n/paths";
 import { checkTranslation } from "@/lib/i18n/translation-check";
 import { createI18n, type I18n } from "@/lib/i18n/translator";
 import { createSiteModel, type SiteModel, type SiteSpec } from "./model";
+import { isReleaseBuild, publishedOnly } from "./release";
 import { missingMessages } from "./required-messages";
 import { messageTreeSchema, siteBundleSchema, type MessageTree, type SiteBundle, type SiteLocale } from "./schema";
 import { slugify } from "./slug";
@@ -99,7 +100,8 @@ function load(): LoadedSite {
   if (loaded) return loaded;
   const parsed = siteBundleSchema.safeParse(readDataJson("site.json"));
   if (!parsed.success) throw new Error(`站点包 src/data/site.json 格式不对：\n${z.prettifyError(parsed.error)}`);
-  const bundle = parsed.data;
+  // 发布构建只带已经上线的语言，页面、语言切换、hreflang、站点地图跟着一起变。
+  const bundle = isReleaseBuild() ? publishedOnly(parsed.data) : parsed.data;
   const config = bundle.site;
   const defaultCode = config.defaultLocale;
   const base = mergeMessages(

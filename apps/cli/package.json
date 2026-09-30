@@ -6,6 +6,7 @@
   "dependencies": {
     "@wiki-forge/build": "workspace:*",
     "@wiki-forge/catalog": "workspace:*",
-    "@wiki-forge/storage": "workspace:*"
+    "@wiki-forge/storage": "workspace:*",
+    "wrangler": "4.144.0"
   }
 }

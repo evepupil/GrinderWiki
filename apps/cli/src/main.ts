@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { runBackup } from "./commands/backup.js";
 import { checkFile, formatCheckedFile } from "./commands/check.js";
+import { runDeploy } from "./commands/deploy.js";
 import { runExport } from "./commands/export.js";
 import { runIngest } from "./commands/ingest.js";
 import { runRemove } from "./commands/remove.js";
@@ -18,6 +19,7 @@ const USAGE = [
   "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片",
   "  pnpm wiki status --site <站点> [--format json]                          按品牌看主库现状",
   "  pnpm wiki remove --site <站点> --slug <型号标识>...                      从主库删掉产品（删之前自动备份）",
+  "  pnpm wiki deploy --site <站点> [--preview]                              发布到 Cloudflare Pages（--preview 发到预览分支）",
 ].join("\n");
 
 interface Options {
@@ -28,17 +30,24 @@ interface Options {
   readonly slugs: readonly string[];
   /** 现状的输出格式：不写是 Markdown，json 给工具用。 */
   readonly format: "json" | undefined;
+  /** 发布到预览分支，不动正式版本。 */
+  readonly preview: boolean;
 }
 
 function parseOptions(args: readonly string[]): Options {
   let site: string | undefined;
   let out: string | undefined;
   let format: "json" | undefined;
+  let preview = false;
   const files: string[] = [];
   const dirs: string[] = [];
   const slugs: string[] = [];
   for (let index = 0; index < args.length; index += 1) {
     const flag = args[index];
+    if (flag === "--preview") {
+      preview = true;
+      continue;
+    }
     const value = args[index + 1];
     if (value === undefined || value.startsWith("--")) throw new Error(`${String(flag)} 后面要跟一个值`);
     index += 1;
@@ -66,7 +75,7 @@ function parseOptions(args: readonly string[]): Options {
         throw new Error(`不认识的参数：${String(flag)}`);
     }
   }
-  return { site, files, dirs, out, slugs, format };
+  return { site, files, dirs, out, slugs, format, preview };
 }
 
 async function main(argv: readonly string[]): Promise<number> {
@@ -122,6 +131,15 @@ async function main(argv: readonly string[]): Promise<number> {
       const status = runStatus(site);
       process.stdout.write(`${options.format === "json" ? JSON.stringify(status, null, 2) : formatStatus(status)}\n`);
       return 0;
+    }
+    case "deploy": {
+      const result = await runDeploy(site, { preview: options.preview }, (line) => process.stdout.write(`${line}\n`));
+      for (const check of result.smoke)
+        process.stdout.write(`  ${check.ok ? "通过" : "不通过"}  ${check.url}  ${check.detail}\n`);
+      const failed = result.smoke.filter((check) => !check.ok).length;
+      process.stdout.write(`\n这次上传：${result.deploymentUrl}\n分支网址：${result.branchUrl}\n`);
+      process.stdout.write(failed === 0 ? "线上抽查全部通过\n" : `线上抽查有 ${String(failed)} 项不通过\n`);
+      return failed === 0 ? 0 : 1;
     }
     default:
       process.stderr.write(`不认识的命令：${command}\n${USAGE}\n`);

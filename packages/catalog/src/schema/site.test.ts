@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { InputError } from "../issues.js";
-import { parseSite } from "./site.js";
+import { parseSite, publishedLocales } from "./site.js";
 
 const site = {
   id: "grinders",
@@ -32,5 +32,25 @@ describe("parseSite", () => {
     expect(bad({ code: "DE", tag: "de-DE", label: "Deutsch", units: "metric" })).toThrow(InputError);
     expect(bad({ code: "de", tag: "de_DE", label: "Deutsch", units: "metric" })).toThrow(InputError);
     expect(bad({ code: "de", tag: "de-DE", label: "Deutsch", units: "imperial" })).toThrow(InputError);
+  });
+
+  it("publishes every language unless it says published: false, never leaving out the default one", () => {
+    const later = { ...site, locales: [site.locales[0], { ...site.locales[1], published: false }] };
+    expect(publishedLocales(parseSite(site)).map((locale) => locale.code)).toEqual(["en", "de"]);
+    expect(publishedLocales(parseSite(later)).map((locale) => locale.code)).toEqual(["en"]);
+    expect(parseSite(site).locales[0]).not.toHaveProperty("published");
+    expect(() => parseSite({ ...site, locales: [{ ...site.locales[0], published: false }] })).toThrow(InputError);
+  });
+
+  it("keeps the official origin without a trailing slash and refuses a path", () => {
+    expect(parseSite({ ...site, origin: "https://example.com/" }).origin).toBe("https://example.com");
+    expect(() => parseSite({ ...site, origin: "https://example.com/grinders" })).toThrow(InputError);
+  });
+
+  it("takes an optional Cloudflare Pages project name", () => {
+    expect(parseSite({ ...site, pagesProject: "grinder-wiki" }).pagesProject).toBe("grinder-wiki");
+    expect(parseSite(site)).not.toHaveProperty("pagesProject");
+    expect(() => parseSite({ ...site, pagesProject: "Grinder Wiki" })).toThrow(InputError);
+    expect(() => parseSite({ ...site, pagesProject: "grinder-" })).toThrow(InputError);
   });
 });
