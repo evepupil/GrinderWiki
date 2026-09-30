@@ -1,0 +1,14 @@
+{
+  "code": "es",
+  "tag": "es-ES",
+  "name": "西班牙语",
+  "market": "西班牙和拉丁美洲的咖啡爱好者",
+  "lowercaseNames": "yes",
+  "listSeparator": ", ",
+  "glossaryAlphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "rpm": "rpm",
+  "plural": "西班牙语用 one（正好 1）和 other",
+  "address": "需要称呼访客时用 tú，能不称呼就不称呼",
+  "countries": "西班牙语句子里写成「de {country}」，inSentence 写国名本身，不加冠词（Italia、Estados Unidos、Reino Unido）",
+  "notes": ["单位 microns 写 µm，不要留英文 microns。"]
+}

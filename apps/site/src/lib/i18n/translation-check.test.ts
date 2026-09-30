@@ -31,6 +31,31 @@ describe("checkTranslation", () => {
     );
     expect(report.problems).toEqual([]);
     expect(report.missing).toEqual(["nav.home", "product.madeBy"]);
+    expect(report.missingPaths).toEqual([
+      ["nav", "home"],
+      ["product", "madeBy"],
+    ]);
+  });
+
+  it("does not count a free-form group as missing when the language leaves the whole group out", () => {
+    // 中文不需要国家名的句中写法，整个 countries 组都不写。
+    const report = checkTranslation(source, { nav: { brands: "品牌", home: "{site} 首页" } }, "zh-CN");
+    expect(report.missing).toEqual([
+      "filterPanel.show",
+      "product.madeBy",
+      "phrases.suffix",
+      "params.weight.name",
+      "params.weight.guide",
+    ]);
+    expect(
+      report.missing.some((key) => key.startsWith("countries") || key.startsWith("units") || key.startsWith("values")),
+    ).toBe(false);
+  });
+
+  it("keeps the path segments apart when a key itself contains a dot", () => {
+    const report = checkTranslation({ filters: { weight: { options: { "0.5-2": "0.5–2 kg" } } } }, {}, "de-DE");
+    expect(report.missing).toEqual(["filters.weight.options.0.5-2"]);
+    expect(report.missingPaths).toEqual([["filters", "weight", "options", "0.5-2"]]);
   });
 
   it("catches translated variable, tag and option names, missing other, broken syntax and stray keys", () => {
@@ -63,7 +88,7 @@ describe("checkTranslation", () => {
     const site = { params: { weight: { name: "Weight" } } };
     const known = { ...template, ...site };
     const rewritten = { params: { weight: { name: "Poids" } }, meta: { country: { title: "Moulins {country}" } } };
-    expect(checkTranslation(site, rewritten, "fr-FR", known)).toEqual({ problems: [], missing: [] });
+    expect(checkTranslation(site, rewritten, "fr-FR", known)).toEqual({ problems: [], missing: [], missingPaths: [] });
     const broken = { ...rewritten, meta: { country: { title: "Moulins {pays}" } } };
     expect(checkTranslation(site, broken, "fr-FR", known).problems).toEqual([
       "meta.country.title：原文没有变量 {pays}，变量名不要翻译",

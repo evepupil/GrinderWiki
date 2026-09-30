@@ -197,7 +197,7 @@
     "popularComparisons": "人気の比較",
     "discontinued": "販売終了",
     "availabilityUnknown": "販売状況不明",
-    "imageAlt": "{name}",
+    "imageAlt": "{name}の製品写真",
     "checked": "{date}に{count, plural, other {#件}}の出典と照合済み。"
   },
   "sources": {

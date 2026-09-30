@@ -1,0 +1,17 @@
+{
+  "code": "de",
+  "tag": "de-DE",
+  "name": "德语",
+  "market": "德国、奥地利、瑞士的咖啡爱好者",
+  "lowercaseNames": "no",
+  "listSeparator": ", ",
+  "glossaryAlphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "rpm": "U/min",
+  "plural": "德语用 one（正好 1）和 other",
+  "address": "需要称呼访客时用 Sie，能不称呼就不称呼",
+  "countries": "德语句子里写成「aus {country}」，inSentence 写紧跟在 aus 后面的第三格写法：US 写「den USA」、GB 写「dem Vereinigten Königreich」、CH 写「der Schweiz」、NL 写「den Niederlanden」，没有冠词的国家写国名本身（Italien、Japan）",
+  "notes": [
+    "德语名词首字母大写，网站不会把放进句子里的名字转小写：别让变量落在句中时读起来别扭（例如选项名原样填入）。",
+    "单位 microns 写 µm，不要留英文 microns。"
+  ]
+}

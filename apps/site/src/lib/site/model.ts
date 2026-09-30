@@ -1,5 +1,6 @@
 import { numericSpan } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
+import { defaultTextDisplay } from "@/lib/i18n/value-phrases";
 import type { Condition, DisplayConfig, DisplayKind, SiteBundle } from "./schema";
 
 // 站点模型：把站点包里的参数定义和展示配置整理成网页各处直接用的样子。
@@ -46,7 +47,7 @@ function defaultDisplay(parameter: SiteSpec["parameters"][number]): DisplayKind 
     case "boolean":
       return "flag";
     case "text":
-      return parameter.format === "country" ? "country" : parameter.format === "url" ? "url" : "text";
+      return defaultTextDisplay(parameter.format);
     case "number":
       if (parameter.unit === "year") return "year";
       if (parameter.unit === "g") return "mass";

@@ -1,0 +1,14 @@
+{
+  "code": "fr",
+  "tag": "fr-FR",
+  "name": "法语",
+  "market": "法国、比利时、瑞士、加拿大的咖啡爱好者",
+  "lowercaseNames": "yes",
+  "listSeparator": ", ",
+  "glossaryAlphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "rpm": "tr/min",
+  "plural": "法语用 one（0 和 1）和 other",
+  "address": "需要称呼访客时用 vous，能不称呼就不称呼",
+  "countries": "法语「来自某国」要把 de 和冠词连写（d’Italie、du Japon、des États-Unis、de Chine），inSentence 就写连写后的整体；用到 {country} 的句子里不要再写 de，例如 country.heading 写成「{nounTitle} {country}」",
+  "notes": []
+}

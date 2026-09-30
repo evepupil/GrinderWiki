@@ -1,0 +1,14 @@
+{
+  "code": "ja",
+  "tag": "ja-JP",
+  "name": "日语",
+  "market": "日本的咖啡爱好者",
+  "lowercaseNames": "no",
+  "listSeparator": "、",
+  "glossaryAlphabet": "",
+  "rpm": "rpm",
+  "plural": "日语没有单复数，只写 other，例如 {count, plural, other {#台}}",
+  "address": "句子用です・ます体，按钮、标签、标题用简短的名词",
+  "countries": "inSentence 写日语里常用的短国名：US「アメリカ」、GB「イギリス」、CN「中国」、TW「台湾」、JP「日本」、DE「ドイツ」、IT「イタリア」、LI「リヒテンシュタイン」、NZ「ニュージーランド」、AU「オーストラリア」，其余代码同理",
+  "notes": ["单位 microns 写 µm，不要留英文 microns。重复的助词（はは、のの……）要检查。"]
+}

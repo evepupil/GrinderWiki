@@ -1,66 +1,133 @@
-// 翻译体检（给翻译的人交稿前自己跑）：对照一种语言的模板界面文字和站点文字，列出必须改的问题和还没翻的句子。
-// 用法（仓库根目录）：pnpm tsx apps/site/scripts/check-translations.ts --site <站点> --locale de
-// 构建网站时也会跑同样的检查，有必须改的问题构建直接失败。
-import { existsSync, readFileSync } from "node:fs";
+// 翻译体检（给翻译的人交稿前自己跑，翻译工具验收和查漏时也跑）：对照一种语言的模板界面文字和站点文字，
+// 列出必须改的问题和还没翻的句子；再对照导出的产品数据，列出还没有译文的数据原话和国家写法。
+// 用法（仓库根目录）：
+//   pnpm tsx apps/site/scripts/check-translations.ts --site <站点> --locale de
+//   pnpm tsx apps/site/scripts/check-translations.ts --site <站点> --locale all     默认语言以外的全部语言
+//   加 --json <文件> 把结果按机器能读的格式写到文件，翻译工具靠它拆活
+// 构建网站时也会跑同样的句子检查，有必须改的问题构建直接失败；数据原话和国家写法漏了只提醒，不影响构建。
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { mergeMessages } from "../src/lib/i18n/messages";
+import { mergeMessages, lookupEntry } from "../src/lib/i18n/messages";
 import { checkTranslation } from "../src/lib/i18n/translation-check";
+import { missingCountryCodes, missingValuePhrases, type ValuePhrase } from "../src/lib/i18n/value-phrases";
 import type { MessageTree } from "../src/lib/site/schema";
+import {
+  loadExportedData,
+  loadSiteConfig,
+  localeTag,
+  option,
+  optionalOption,
+  readTreeIfExists,
+  repoRoot,
+  siteFile,
+  templateFile,
+} from "./translation-files";
 
-const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = path.resolve(siteRoot, "..", "..");
-
-function option(name: string): string {
-  const index = process.argv.indexOf(`--${name}`);
-  const value = index === -1 ? undefined : process.argv[index + 1];
-  if (value === undefined) throw new Error(`缺少 --${name}，例如 --site example --locale de`);
-  return value;
+interface FileReport {
+  label: string;
+  file: string;
+  exists: boolean;
+  problems: string[];
+  missing: string[];
+  missingPaths: string[][];
 }
 
-function readTree(file: string): MessageTree {
-  if (!existsSync(file)) throw new Error(`没有这个文件：${file}`);
-  return JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, "")) as MessageTree;
+interface LocaleReport {
+  locale: string;
+  tag: string;
+  ui: FileReport;
+  site: FileReport;
+  /** null：没法查（数据没导出，或导出的是别的站）。 */
+  values: { total: number; missing: ValuePhrase[] } | null;
+  countries: { missing: string[]; codes: string[] } | null;
+  /** 数据没法查的原因。 */
+  dataNote: string | null;
 }
 
 const siteId = option("site");
-const locale = option("locale");
-const siteConfig = readTree(path.join(repoRoot, "sites", siteId, "site.json")) as unknown as {
-  defaultLocale: string;
-  locales: { code: string; tag: string }[];
-};
-const tag = siteConfig.locales.find((item) => item.code === locale)?.tag ?? locale;
-const templateSource = path.join(siteRoot, "src", "locales", "en.json");
-const siteSource = path.join(repoRoot, "sites", siteId, "locales", `${siteConfig.defaultLocale}.json`);
-const pairs = [
-  {
-    label: "模板界面文字",
-    source: templateSource,
-    target: path.join(siteRoot, "src", "locales", `${locale}.json`),
-    known: [templateSource],
-  },
-  {
-    label: "站点文字",
-    source: siteSource,
-    target: path.join(repoRoot, "sites", siteId, "locales", `${locale}.json`),
-    // 站点的译文也可以改写模板里的句子（例如某种语言的语法需要）。
-    known: [templateSource, siteSource],
-  },
-];
+const config = loadSiteConfig(siteId);
+const requested = option("locale");
+const locales = (
+  requested === "all"
+    ? config.locales.map((item) => item.code).filter((code) => code !== config.defaultLocale)
+    : [requested]
+).map((code) => ({ code, tag: localeTag(config, code) }));
 
-let failed = false;
-for (const pair of pairs) {
-  if (!existsSync(pair.target)) {
-    process.stdout.write(`${pair.label}（${path.relative(repoRoot, pair.target)}）：还没有这个文件\n`);
-    continue;
-  }
-  const known = mergeMessages(...pair.known.map(readTree));
-  const report = checkTranslation(readTree(pair.source), readTree(pair.target), tag, known);
-  process.stdout.write(`${pair.label}（${path.relative(repoRoot, pair.target)}）：`);
-  process.stdout.write(`必须改 ${String(report.problems.length)} 处，还没翻 ${String(report.missing.length)} 句\n`);
-  report.problems.forEach((problem) => process.stdout.write(`  ✗ ${problem}\n`));
-  report.missing.slice(0, 40).forEach((key) => process.stdout.write(`  · 没翻：${key}\n`));
-  if (report.missing.length > 40) process.stdout.write(`  · ……还有 ${String(report.missing.length - 40)} 句\n`);
-  if (report.problems.length > 0) failed = true;
+const templateSource = readTreeIfExists(templateFile("en"));
+const siteSource = readTreeIfExists(siteFile(siteId, config.defaultLocale));
+const data = loadExportedData(siteId);
+
+function fileReport(label: string, source: MessageTree, file: string, tag: string, known: MessageTree): FileReport {
+  const target = readTreeIfExists(file);
+  const report = checkTranslation(source, target, tag, known);
+  return {
+    label,
+    file: path.relative(repoRoot, file),
+    exists: Object.keys(target).length > 0,
+    problems: report.problems,
+    missing: report.missing,
+    missingPaths: report.missingPaths,
+  };
 }
-process.exitCode = failed ? 1 : 0;
+
+function checkLocale({ code, tag }: { code: string; tag: string }): LocaleReport {
+  const siteTree = readTreeIfExists(siteFile(siteId, code));
+  const templateTree = readTreeIfExists(templateFile(code));
+  const base = {
+    locale: code,
+    tag,
+    // 站点的译文也可以改写模板里的句子（例如某种语言的语法需要），所以站点文字的「已知句子」是模板加站点两份原文。
+    ui: fileReport("模板界面文字", templateSource, templateFile(code), tag, templateSource),
+    site: fileReport("站点文字", siteSource, siteFile(siteId, code), tag, mergeMessages(templateSource, siteSource)),
+  };
+  if ("reason" in data) return { ...base, values: null, countries: null, dataNote: data.reason };
+  const inSentence = lookupEntry(mergeMessages(templateTree, siteTree), ["countries", "inSentence"]);
+  return {
+    ...base,
+    values: { total: data.phrases.length, missing: missingValuePhrases(data.phrases, siteTree["values"]) },
+    countries: { missing: missingCountryCodes(data.countryCodes, inSentence), codes: [...data.countryCodes].sort() },
+    dataNote: null,
+  };
+}
+
+const SHOWN = 40;
+
+function print(report: LocaleReport): void {
+  const out = (text: string) => process.stdout.write(`${text}\n`);
+  if (locales.length > 1) out(`== ${report.locale}（${report.tag}）`);
+  for (const part of [report.ui, report.site]) {
+    const note = part.exists ? "" : "，文件还没有";
+    out(
+      `${part.label}（${part.file}）：必须改 ${String(part.problems.length)} 处，还没翻 ${String(part.missing.length)} 句${note}`,
+    );
+    part.problems.forEach((problem) => out(`  ✗ ${problem}`));
+    part.missing.slice(0, SHOWN).forEach((key) => out(`  · 没翻：${key}`));
+    if (part.missing.length > SHOWN) out(`  · ……还有 ${String(part.missing.length - SHOWN)} 句`);
+  }
+  if (report.values === null || report.countries === null) {
+    out(`数据原话和国家写法：没查（${report.dataNote ?? ""}）`);
+    return;
+  }
+  const { values, countries } = report;
+  out(`数据原话：共 ${String(values.total)} 条，还没有译文 ${String(values.missing.length)} 条`);
+  values.missing
+    .slice(0, SHOWN)
+    .forEach((phrase) => out(`  · 没译：${phrase.value}（${phrase.parameter}，${String(phrase.products)} 款）`));
+  if (values.missing.length > SHOWN) out(`  · ……还有 ${String(values.missing.length - SHOWN)} 条`);
+  if (countries.missing.length > 0) {
+    out(
+      `国家名在句子里的写法：数据里有 ${String(countries.missing.length)} 个国家表里没写：${countries.missing.join("、")}`,
+    );
+  }
+}
+
+const reports = locales.map(checkLocale);
+reports.forEach(print);
+if (reports.length === 0) process.stdout.write("这个站只开了默认语言，没有要查的\n");
+
+const jsonFile = optionalOption("json");
+if (jsonFile !== undefined) {
+  mkdirSync(path.dirname(path.resolve(jsonFile)), { recursive: true });
+  writeFileSync(path.resolve(jsonFile), `${JSON.stringify({ site: siteId, locales: reports }, null, 2)}\n`);
+}
+process.exitCode = reports.some((report) => report.ui.problems.length > 0 || report.site.problems.length > 0) ? 1 : 0;

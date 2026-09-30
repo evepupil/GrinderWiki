@@ -6,6 +6,7 @@ import { runExport } from "./commands/export.js";
 import { runIngest } from "./commands/ingest.js";
 import { runRemove } from "./commands/remove.js";
 import { formatStatus, runStatus } from "./commands/status.js";
+import { TRANSLATE_USAGE, runTranslate } from "./commands/translate.js";
 import { collectInputFiles } from "./input-files.js";
 import { errorMessage, loadSiteContext, parseSiteId } from "./site-config.js";
 
@@ -20,6 +21,7 @@ const USAGE = [
   "  pnpm wiki status --site <站点> [--format json]                          按品牌看主库现状",
   "  pnpm wiki remove --site <站点> --slug <型号标识>...                      从主库删掉产品（删之前自动备份）",
   "  pnpm wiki deploy --site <站点> [--preview] [--dry-run]                  发布到 Cloudflare Workers（--preview 只传预览版本，--dry-run 只体检不上传）",
+  TRANSLATE_USAGE,
 ].join("\n");
 
 interface Options {
@@ -91,6 +93,9 @@ async function main(argv: readonly string[]): Promise<number> {
     process.stdout.write(`${USAGE}\n`);
     return command === undefined ? 1 : 0;
   }
+
+  // 翻译派活有自己的一套参数（--locale、--lane……），不走下面这套数据命令的解析。
+  if (command === "translate") return runTranslate(rest);
 
   const options = parseOptions(rest);
   const site = loadSiteContext(parseSiteId(options.site));

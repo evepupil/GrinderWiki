@@ -196,7 +196,7 @@
     "popularComparisons": "Popular comparisons",
     "discontinued": "Discontinued",
     "availabilityUnknown": "Availability unconfirmed",
-    "imageAlt": "{name}",
+    "imageAlt": "{name}, product photo",
     "checked": "Specs checked {date} against {count, plural, one {# source} other {# sources}}."
   },
   "sources": {

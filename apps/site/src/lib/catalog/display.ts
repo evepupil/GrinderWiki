@@ -1,5 +1,6 @@
 import type { I18n } from "@/lib/i18n/translator";
 import { formatNumeric, type DisplayValue } from "@/lib/i18n/units";
+import { isPhraseDisplay } from "@/lib/i18n/value-phrases";
 import { paramOf } from "@/lib/site/model";
 import { countryName } from "./countries";
 import type { NumericRange, Spec } from "./types";
@@ -35,7 +36,9 @@ export function displaySpec(i18n: I18n, key: string, spec: Spec | undefined): Di
     case "enum":
       return { text: optionLabel(i18n, key, spec.value) };
     case "text":
-      return { text: def.display === "country" ? countryName(i18n, spec.value) : i18n.value(spec.value) };
+      // 国家显示国家名；厂家原话按语言找译文（查漏译时用同一个判断，见 i18n/value-phrases.ts）；网址原样。
+      if (def.display === "country") return { text: countryName(i18n, spec.value) };
+      return { text: isPhraseDisplay(def.display) ? i18n.value(spec.value) : spec.value };
     case "boolean":
       return { text: flagLabel(i18n, spec.value) };
     case "multiselect":
