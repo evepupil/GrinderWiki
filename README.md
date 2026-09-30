@@ -33,7 +33,14 @@ pnpm wiki export --site <站点>      # 从 sites/<站点>/catalog.sqlite 导出
    pnpm wiki status --site <站点>                            # 按品牌看主库现状
    ```
 
-3. 翻译：模板界面文字在 `apps/site/src/locales/`（德语、法语、西班牙语、日语已译好），站点文字放 `sites/<站点>/locales/`；`pnpm tsx apps/site/scripts/check-translations.ts --site <站点> --locale <语言>` 检查译文。
+3. 翻译：模板界面文字在 `apps/site/src/locales/`（德语、法语、西班牙语、日语、简体中文已译好，各站共用），站点文字放 `sites/<站点>/locales/`。翻译、补译、复核按 `.claude/skills/wiki-translate/` 里的 skill 走：
+
+   ```powershell
+   pnpm wiki translate gaps     --site <站点> --locale all        # 各语言还缺哪些译文（句子、数据原话、国家写法）
+   pnpm wiki translate dispatch --site <站点> --locale zh         # 缺的部分拆成三路，派苦工翻
+   pnpm wiki translate watch    --site <站点>                     # 等交稿，检查通过才并进译文文件
+   pnpm wiki translate review   --site <站点> --locale zh         # 换一家模型复核，意见再发回原来的苦工改
+   ```
 
 ## 站点仓库怎么跟模板同步
 
