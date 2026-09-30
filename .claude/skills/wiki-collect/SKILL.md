@@ -24,7 +24,18 @@ description: 给 wiki-forge 参数库网站收产品数据的流程：主会话�
 1. `fleet pools` 确认 fleet 能用；用不了就按 fleet-dispatch 第二节用本家子代理兜底。
 2. 读 `sites/<站点>/收集说明.md`：这个品类每个参数怎么看、常见的坑、找品牌从哪起步。
 3. 读 `sites/<站点>/docs/数据进度.md`，跑 `pnpm wiki status --site <站点>`，弄清做到哪了。
-4. 任务书用 `templates/` 里的模板填，草稿放 `.fleet/briefs/`（不进 git）。
+4. 任务书用 `templates/` 里的模板填（列型号、收一款、复核有 `tools/brief.mjs` 批量填），草稿放 `.fleet/briefs/`（不进 git）。
+5. 派活、验收、复核、返工都用 `tools/round.mjs`，它按站点记账（`.fleet/collect/<站点>/`），随时 `status` 就知道这一轮每款到了哪一步：
+
+```bash
+T=.claude/skills/wiki-collect/tools/round.mjs
+node $T dispatch --site <站点> .fleet/briefs/<日期>-product-*.md   # 派出去并记账（标题、角色、超时从任务书里认）
+node $T watch    --site <站点> --seconds 500                     # 等结束：收一款的自动检查，合格的入库并排进复核名单
+node $T accept   --site <站点> <编号或型号标识>...                  # 手动验收，例如苦工超时但文件已经合格
+node $T status   --site <站点>                                   # 在跑、没有文件、不合格、待入库、待复核、已复核
+node $T review   --site <站点> --size 4 --pool <强一点的池>         # 把待复核的按批派出去
+node $T fix      --site <站点> <意见文件.json>                    # 意见发回原来收这一款的那一路，接着它的会话改
+```
 
 ## 文件放哪
 
@@ -60,25 +71,23 @@ sites/<站点>/inbox/                    苦工交资料的地方，不进 git
 
 - 一个型号一路。同一型号的不同版本（例如带不带称重）按收集说明判断，拆成两款的各派一路。
 - 交回：`product.json`、官方图和存档；苦工交之前自己跑 `pnpm wiki check`，合格了才回报。
-- 主会话收到后：
-  1. `pnpm wiki check --site <站点> --file <product.json>`；
-  2. 不合格：`fleet send <编号>` 把出错清单原样贴回去，让原来那路改；
-  3. 合格：`pnpm wiki ingest --site <站点> --file <product.json>`。
+- 派：`node tools/brief.mjs product ...` 填好一批任务书，`round.mjs dispatch` 派出去。
+- 收：`round.mjs watch` 等苦工结束，自动摘回报、检查，合格的入库并排进复核名单；不合格的检查结果会打出来，写进意见文件用 `round.mjs fix` 发回原来那路改（手动的话是 `fleet send <编号>` 把出错清单原样贴回去）。
 
 ### 第 4 步 复核（每批都做）
 
-- 每 3～5 款派一路复核（`--role reviewer --pool <强一点的池>`），用 `templates/任务书-复核.md`。试跑里复核每批都挑出了收集苦工和主会话都漏掉的错，这一步不能省。复核对照 evidence 里的原文查这几件：
+- 每 3～5 款派一路复核：`round.mjs review --size 4 --pool <强一点的池>` 把入库后待复核的按批填好 `templates/任务书-复核.md` 派出去。试跑里复核每批都挑出了收集苦工和主会话都漏掉的错，这一步不能省。复核对照 evidence 里的原文查这几件：
   - 数字、单位和原话是否对得上；
   - 来源类别有没有标错；
   - 官方有值时是不是用了零售商的值；
   - 有没有把运输重量当成产品重量；
   - 图片是不是这个型号。
-- 复核交回的问题逐条判真伪，成立的退回原来的收集苦工改，改完重新 check、ingest。
+- 复核交回的问题逐条判真伪，成立的写进意见文件（`[{ "slug": "型号标识", "message": "要改什么" }]`），`round.mjs fix` 发回原来的收集苦工改；改完 `watch` 会重新检查、入库。
 - 复核苦工看不到图片内容。每批导出后跑 `node .claude/skills/wiki-collect/tools/image-sheet.mjs --site <站点>`，把每款的主图拼成总览图，主会话逐张看：场景照、只拍一部分的特写、别的型号的图，退回换一张整台机器、干净背景的产品图。
 
 ## 并行和节奏
 
-- 这是探索类的活，一批开 8～12 路。派完不干等：`fleet wait <编号...> --any` 收一路、验一路、补一路。池子满了 fleet 会自动排队。
+- 这是探索类的活，一批开 8～12 路。派完不干等：`round.mjs watch` 收一路、验一路，看完输出再补一路。池子满了 fleet 会自动排队。
 - 同一个品牌第 2 步没交回之前，不派它的第 3 步。
 - 「收一款」派的时候给 `--timeout 60`，列型号给 40。跑满时间还没回报：先看文件是不是已经写好并且检查合格，合格就直接验收；没写完就 `fleet send <编号> --timeout 15 "别再取新页面，按已取到的页面把文件写完并回报"`。
 - 一个网站连续打不开（403、超时）的，苦工记进 BLOCKED，不死磕；主会话决定换来源还是先放下。
@@ -104,7 +113,7 @@ pnpm wiki remove --site <站点> --slug <型号标识>   # 核实后超出范围
 
 - `sites/<站点>/docs/数据进度.md` 只由主会话维护：
   - 顶部放最近一次 `pnpm wiki status` 的输出；
-  - 下面按品牌列型号和状态：待收、已派（苦工编号）、已交、退回、已入库、有冲突、放弃（写原因）。
+  - 下面按品牌列型号和状态：待收、已派（苦工编号）、已交、退回、已入库、有冲突、放弃（写原因）。`round.mjs status` 列出的每款状态可以直接对着抄。
 - 每批结束，在 `sites/<站点>/docs/进度/<日期>.md` 按 fleet-dispatch 第九节记检查点。收数据是站点自己的事，记在站点目录里，不写进模板的 `docs/`，免得站点仓库合并模板时冲突。
 
 ## 向用户汇报之前
@@ -129,5 +138,6 @@ pnpm wiki remove --site <站点> --slug <型号标识>   # 核实后超出范围
 | `references/来源规则.md`     | 苦工、复核         | 来源类别、原话怎么摘、说法不一怎么办                   |
 | `tools/fetch.mjs`            | 苦工               | 取单页工具                                             |
 | `tools/brief.mjs`            | 主会话             | 拿品牌清单、型号清单批量填任务书                       |
+| `tools/round.mjs`            | 主会话             | 派活记账、自动验收入库、按批派复核、发回返工、对账     |
 | `tools/image-sheet.mjs`      | 主会话             | 把每款的主图拼成总览图，逐张看有没有场景照、特写、错图 |
 | `sites/<站点>/收集说明.md`   | 苦工、主会话       | 这个品类的参数怎么看、常见坑、找品牌的起点             |
