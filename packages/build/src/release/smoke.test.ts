@@ -69,4 +69,20 @@ describe("smoke test after publishing", () => {
     );
     expect(down[0]?.detail).toContain("timeout");
   });
+
+  it("waits for a page that still answers 404 right after publishing, and gives up after the last try", async () => {
+    let calls = 0;
+    const settling: Fetcher = (url) => {
+      calls += 1;
+      if (new URL(url).pathname === "/" && calls < 3) return Promise.resolve(response(404));
+      return site({ "/": response(200, html) })(url);
+    };
+    const checks = await smokeTest({ ...base, pages: ["/"], files: [], expectNoindex: false }, settling);
+    expect(checks[0]).toMatchObject({ ok: true });
+    const gone = await smokeTest(
+      { ...base, pages: ["/nope/"], files: [], expectNoindex: false, attempts: 2 },
+      site({}),
+    );
+    expect(gone[0]).toMatchObject({ ok: false });
+  });
 });
