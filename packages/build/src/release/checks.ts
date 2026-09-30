@@ -19,8 +19,8 @@ export interface HostingLimits {
   readonly maxFileBytes: number;
 }
 
-/** Cloudflare Pages 免费版：一次发布最多 20,000 个文件，单个文件最大 25 MiB。 */
-export const PAGES_FREE_LIMITS: HostingLimits = { maxFiles: 20_000, maxFileBytes: 25 * 1024 * 1024 };
+/** Cloudflare Workers 放静态文件的免费版上限：一个版本最多 20,000 个文件，单个文件最大 25 MiB。 */
+export const FREE_PLAN_LIMITS: HostingLimits = { maxFiles: 20_000, maxFileBytes: 25 * 1024 * 1024 };
 
 export interface ReleaseCheckOptions {
   /** 正式域名，例如 https://example.com；定了之后正式网址、分享预览图必须是带域名的完整网址，还要有站点地图。 */

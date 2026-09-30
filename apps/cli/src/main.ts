@@ -19,7 +19,7 @@ const USAGE = [
   "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片",
   "  pnpm wiki status --site <站点> [--format json]                          按品牌看主库现状",
   "  pnpm wiki remove --site <站点> --slug <型号标识>...                      从主库删掉产品（删之前自动备份）",
-  "  pnpm wiki deploy --site <站点> [--preview] [--dry-run]                  发布到 Cloudflare Pages（--preview 发到预览分支，--dry-run 只体检不上传）",
+  "  pnpm wiki deploy --site <站点> [--preview] [--dry-run]                  发布到 Cloudflare Workers（--preview 只传预览版本，--dry-run 只体检不上传）",
 ].join("\n");
 
 interface Options {
@@ -151,7 +151,7 @@ async function main(argv: readonly string[]): Promise<number> {
       if (result.indexNow !== null) process.stdout.write(`  · 通知搜索引擎：${result.indexNow.detail}\n`);
       const failed = checks.filter((check) => !check.ok).length + (result.indexNow?.ok === false ? 1 : 0);
       if (result.deploymentUrl === null) return 0;
-      process.stdout.write(`\n这次上传：${result.deploymentUrl}\n分支网址：${String(result.branchUrl)}\n`);
+      process.stdout.write(`\n这次上传：${result.deploymentUrl}\n固定网址：${String(result.stableUrl)}\n`);
       process.stdout.write(failed === 0 ? "线上抽查全部通过\n" : `有 ${String(failed)} 项不通过\n`);
       return failed === 0 ? 0 : 1;
     }

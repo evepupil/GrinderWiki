@@ -4,7 +4,7 @@ import type { SiteConfig, SiteLocale } from "../types.js";
 import { httpUrlSchema } from "./primitives.js";
 
 // 站点配置 sites/<站点>/site.json：站名、正式域名、联系邮箱、主色、广告开关、开哪几种语言，
-// 以及发布到哪个 Cloudflare Pages 项目、哪几种语言已经上线。
+// 以及发布到哪个 Cloudflare Worker、哪几种语言已经上线。
 
 const colorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, { message: "颜色要写成 #RRGGBB" });
 
@@ -37,11 +37,11 @@ const siteSchema = z
     /** 默认语言的网址不加前缀，例如英语页是 /specs/…，德语页是 /de/specs/…。 */
     defaultLocale: z.string().min(1),
     locales: z.array(localeSchema).min(1),
-    /** Cloudflare Pages 项目名：小写字母、数字、连字符，也是 <项目名>.pages.dev 的前缀。 */
-    pagesProject: z
+    /** Cloudflare Worker 的名字：小写字母、数字、连字符，也是临时网址 <名字>.<账号子域>.workers.dev 的前缀。 */
+    workerName: z
       .string()
-      .regex(/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/, {
-        message: "项目名只能用小写字母、数字和连字符，最长 58 个字符",
+      .regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/, {
+        message: "名字只能用小写字母、数字和连字符，最长 63 个字符",
       })
       .optional(),
   })
@@ -76,7 +76,7 @@ const siteSchema = z
 export function parseSite(input: unknown): SiteConfig {
   const parsed = siteSchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
-  const { locales, pagesProject, origin, ...base } = parsed.data;
+  const { locales, workerName, origin, ...base } = parsed.data;
   return {
     ...base,
     // 正式域名统一不带结尾的斜杠，拼网址时直接接路径。
@@ -85,7 +85,7 @@ export function parseSite(input: unknown): SiteConfig {
       ...locale,
       ...(published === undefined ? {} : { published }),
     })),
-    ...(pagesProject === undefined ? {} : { pagesProject }),
+    ...(workerName === undefined ? {} : { workerName }),
   };
 }
 

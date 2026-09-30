@@ -9,7 +9,7 @@ export interface FetchedResponse {
 export type Fetcher = (url: string) => Promise<FetchedResponse>;
 
 export interface SmokeOptions {
-  /** 这次发布的网址，例如 https://abc123.grinder-wiki.pages.dev，不带结尾斜杠。 */
+  /** 这次发布的网址，例如 https://grinder-wiki.yeton.workers.dev，不带结尾斜杠。 */
   readonly baseUrl: string;
   /** 抽查的网页路径，例如 /、一个产品页；都要能打开并且是网页。 */
   readonly pages: readonly string[];

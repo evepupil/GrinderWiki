@@ -1,10 +1,8 @@
-# Cloudflare Pages 的响应头，构建时原样复制到 out/_headers，发布时一起上传。
+# Cloudflare Workers 放静态文件时的响应头，构建时原样复制到 out/_headers，发布时一起上传。
 
-# 临时网址 <项目名>.pages.dev 和每次上传的预览网址不让搜索引擎收录；正式域名不受影响。
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-
-https://:version.:project.pages.dev/*
+# 临时网址 <名字>.<账号子域>.workers.dev 和每个版本的预览网址（<版本>-<名字>.<账号子域>.workers.dev）
+# 不让搜索引擎收录；正式域名不受影响。
+https://:worker.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
 
 # 构建出来的脚本和样式文件名带内容指纹，内容一变文件名就变，可以放心长期缓存。

@@ -101,8 +101,8 @@ export interface SiteConfig {
   readonly adsEnabled: boolean;
   readonly defaultLocale: string;
   readonly locales: readonly SiteLocale[];
-  /** 发布到 Cloudflare Pages 的项目名，也是临时网址 <项目名>.pages.dev 的前缀；不发布的站不写。 */
-  readonly pagesProject?: string;
+  /** 发布到 Cloudflare Workers 的名字，也是临时网址 <名字>.<账号子域>.workers.dev 的前缀；不发布的站不写。 */
+  readonly workerName?: string;
 }
 
 export interface ImageInput {
