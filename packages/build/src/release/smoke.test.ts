@@ -17,7 +17,12 @@ function site(routes: Record<string, FetchedResponse | Error>): Fetcher {
   };
 }
 
-const base = { baseUrl: "https://abc-demo.yeton.workers.dev", pages: ["/", "/specs/a/"], files: ["/robots.txt"], wait: noWait };
+const base = {
+  baseUrl: "https://abc-demo.yeton.workers.dev",
+  pages: ["/", "/specs/a/"],
+  files: ["/robots.txt"],
+  wait: noWait,
+};
 
 describe("smoke test after publishing", () => {
   it("passes when pages open, a missing page is a 404 and the files are there", async () => {
