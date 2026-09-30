@@ -1,0 +1,763 @@
+{
+  "noun": {
+    "one": "Kaffeemühle",
+    "other": "Kaffeemühlen",
+    "a": "eine Kaffeemühle",
+    "title": "Kaffeemühlen",
+    "titleOne": "Kaffeemühle"
+  },
+  "meta": {
+    "home": {
+      "title": "{site} · Technische Daten zu Kaffeemühlen",
+      "description": "Vergleichen Sie technische Daten von Kaffeemühlen – Mahlscheibendurchmesser, Gewicht, Fassungsvermögen und Mahlgradeinstellung – mit Links zu offiziellen Quellen."
+    },
+    "brands": {
+      "description": "Alle bei uns gelisteten Kaffeemühlenmarken, gruppiert nach dem Sitzland der Marke."
+    },
+    "brand": {
+      "description": "Technische Daten zu {count} Kaffeemühl{count, plural, one {e} other {en}} von {brand}{hasCountry, select, yes { aus {country}} other {}}, mit Links zu offiziellen Quellen."
+    },
+    "country": {
+      "title": "Kaffeemühlen aus {country}",
+      "description": "Technische Daten zu {count} Kaffeemühlen von Marken mit Sitz in {country}: {brands}."
+    },
+    "compare": {
+      "description": "Vergleichen Sie die technischen Daten von Kaffeemühlen direkt miteinander, mit Links zu offiziellen Quellen."
+    },
+    "glossary": {
+      "title": "Glossar zu Kaffeemühlen",
+      "description": "Was die einzelnen technischen Angaben zu Kaffeemühlen bedeuten und wie sie zu lesen sind: Mahlscheibendurchmesser, Mahlscheibenform, Mahlgradeinstellung und mehr."
+    },
+    "term": {
+      "description": "{summary} So lesen Sie die Angabe und ihre typische Spanne bei den von uns gelisteten Kaffeemühlen."
+    },
+    "rankings": {
+      "description": "Kaffeemühlen nach Mahlscheibendurchmesser, Gewicht, Bohnenbehälter-Fassungsvermögen und Mahlgeschwindigkeit sortiert."
+    }
+  },
+  "catalog": {
+    "heading": "Technische Daten zu Kaffeemühlen"
+  },
+  "groups": {
+    "basics": "Grundlagen",
+    "burrs": "Mahlscheiben",
+    "grinding": "Mahlen",
+    "size": "Fassungsvermögen und Maße",
+    "electrical": "Elektrik"
+  },
+  "params": {
+    "grinder_type": {
+      "name": "Typ",
+      "term": "Kaffeemühlentyp",
+      "description": "Elektrische Kaffeemühlen werden von einem Motor angetrieben; Handmühlen werden von Hand gedreht.",
+      "options": {
+        "electric": "Elektrisch",
+        "manual": "Manuell"
+      },
+      "guide": [
+        "Elektrische Kaffeemühlen eignen sich für den täglichen Gebrauch und größere Mengen. Für Espresso zu Hause sind sie die übliche Wahl.",
+        "Handmühlen brauchen keinen Strom, sind leise und gut für unterwegs geeignet. Das Mahlen jeder Portion dauert jedoch länger und erfordert mehr Kraft."
+      ]
+    },
+    "brew_methods": {
+      "name": "Brühmethoden",
+      "description": "Brühmethoden, die der Hersteller als kompatibel angibt.",
+      "options": {
+        "espresso": "Espresso",
+        "filter": "Filterkaffee",
+        "French press": "French Press",
+        "AeroPress": "AeroPress",
+        "cold brew": "Cold Brew",
+        "moka pot": "Mokkakanne",
+        "Turkish": "Türkischer Kaffee"
+      },
+      "guide": [
+        "Diese Angaben stammen vom Hersteller. Für Espresso braucht es eine feine, präzise Einstellung; bei Filterkaffee einen gleichmäßigen, gröberen Mahlgrad."
+      ]
+    },
+    "release_year": {
+      "name": "Erscheinungsjahr",
+      "description": "Jahr, in dem die Kaffeemühle erstmals erhältlich war.",
+      "guide": [
+        "Ein Jahr geben wir nur an, wenn es der Hersteller oder die Ankündigung zur Markteinführung nennt. Neuere Modelle bieten oft modernere Mahlscheiben und Funktionen."
+      ]
+    },
+    "made_in": {
+      "name": "Hergestellt in",
+      "description": "Herstellungsort laut Herstellerangabe.",
+      "guide": [
+        "Übernommen aus der Herstellerangabe „Made in“ oder „Manufactured in“; andernfalls bleibt das Feld leer.",
+        "Der Herstellungsort kann vom Sitzland der Marke abweichen. Deshalb führen wir beide Angaben getrennt auf."
+      ]
+    },
+    "body_material": {
+      "name": "Gehäuse",
+      "term": "Gehäusematerial",
+      "description": "Hauptmaterial des Gehäuses.",
+      "guide": [
+        "Metallgehäuse wirken robuster und erhöhen das Gewicht; Kunststoff hält die Kaffeemühle leicht. Für das Mahlergebnis sind die Mahlscheiben deutlich wichtiger als das Gehäuse."
+      ]
+    },
+    "handle": {
+      "name": "Kurbel",
+      "description": "Ausführung oder Material der Kurbel.",
+      "guide": [
+        "Bei Handmühlen braucht eine längere Kurbel weniger Kraft. Klappbare oder abnehmbare Kurbeln lassen sich platzsparender verstauen."
+      ]
+    },
+    "burr_shape": {
+      "name": "Mahlscheibenform",
+      "description": "Flache Mahlscheiben bestehen aus zwei parallelen Ringen; bei konischen Mahlscheiben dreht sich ein Kegel in einem Ring.",
+      "options": {
+        "flat": "Flach",
+        "conical": "Konisch"
+      },
+      "guide": [
+        "Mit beiden Formen lässt sich gut mahlen. Flache Mahlscheiben sind bei größeren elektrischen Kaffeemühlen verbreitet, konische bei Handmühlen und kompakten Elektromodellen."
+      ]
+    },
+    "burr_diameter": {
+      "name": "Mahlscheibendurchmesser",
+      "description": "Nenndurchmesser des Mahlscheibensatzes.",
+      "best": "Größter",
+      "more": "Größer als",
+      "less": "Kleiner als",
+      "guide": [
+        "Größere Mahlscheiben haben mehr Schneidfläche. Deshalb mahlen sie meist schneller und bleiben kühler.",
+        "Vergleichen Sie Durchmesser nur bei gleicher Form: Ein Satz konischer Mahlscheiben mit 48 mm ist nicht mit einem Satz flacher Mahlscheiben mit 48 mm gleichzusetzen."
+      ]
+    },
+    "burr_material": {
+      "name": "Material der Mahlscheiben",
+      "description": "Material, aus dem die Mahlscheiben gefertigt sind.",
+      "guide": [
+        "Die meisten Mahlscheiben bestehen aus gehärtetem Stahl; manche aus Keramik oder sind beschichtet. Das Material beeinflusst vor allem, wie lange die Mahlscheiben scharf bleiben."
+      ]
+    },
+    "burr_model": {
+      "name": "Mahlscheibenmodell",
+      "description": "Bezeichnung des Mahlscheibensatzes durch den Hersteller.",
+      "guide": [
+        "Hersteller verwenden Mahlscheibensätze oft in mehreren Modellen. Dasselbe Mahlscheibenmodell steht für dieselbe Schneidgeometrie."
+      ]
+    },
+    "adjustment": {
+      "name": "Mahlgradeinstellung",
+      "description": "Bei Kaffeemühlen mit Raststufen wechselt man zwischen festen Einstellungen; stufenlose Modelle lassen sich kontinuierlich einstellen.",
+      "options": {
+        "stepped": "Mit Raststufen",
+        "stepless": "Stufenlos"
+      },
+      "guide": [
+        "Bei Kaffeemühlen mit Raststufen wechselt man zwischen festen Einstellungen. So lässt sich eine Einstellung leicht wiederfinden.",
+        "Stufenlose Kaffeemühlen lassen sich kontinuierlich einstellen. So ist eine Feinjustierung zwischen den Stufen möglich – besonders nützlich für Espresso."
+      ]
+    },
+    "settings": {
+      "name": "Einstellungen",
+      "term": "Mahlgradeinstellungen",
+      "description": "Anzahl oder Bezeichnungen der Mahlgradeinstellungen laut Hersteller.",
+      "guide": [
+        "Mehr Einstellungen ermöglichen eine feinere Abstimmung. Die Anzahl allein sagt jedoch nichts über den Abstand zwischen den Stufen aus. Achten Sie auf den Einstellschritt, sofern er angegeben ist."
+      ]
+    },
+    "adjustment_resolution": {
+      "name": "Einstellschritt",
+      "description": "Kleinste angegebene Änderung zwischen zwei Einstellungen.",
+      "guide": [
+        "Ein kleinerer Schritt ermöglicht eine feinere Abstimmung. Hersteller machen dazu unterschiedliche Angaben, etwa Mikrometer pro Klick oder Makro- und Mikroschritte. Vergleichen Sie nur gleichartige Angaben."
+      ]
+    },
+    "grind_speed": {
+      "name": "Mahlgeschwindigkeit",
+      "description": "Gramm gemahlener Kaffee pro Sekunde.",
+      "best": "Am schnellsten",
+      "more": "Schneller als",
+      "less": "Langsamer als",
+      "guide": [
+        "Gemahlener Kaffee pro Sekunde. Bei größeren Mengen ist der Unterschied relevant; bei einer einzelnen Portion beträgt er nur wenige Sekunden."
+      ]
+    },
+    "scale_dosing": {
+      "name": "Integrierte Waage",
+      "description": "Gibt an, ob die Kaffeemühle nach Gewicht dosieren kann.",
+      "guide": [
+        "Mit einer integrierten Waage stoppt die Kaffeemühle beim eingestellten Gewicht. Eine separate Waage ist damit nicht nötig."
+      ]
+    },
+    "capacity": {
+      "name": "Bohnenbehälter",
+      "term": "Fassungsvermögen des Bohnenbehälters",
+      "description": "Maximale Füllmenge des Bohnenbehälters.",
+      "best": "Größtes",
+      "more": "Fasst mehr Bohnen als",
+      "less": "Fasst weniger Bohnen als",
+      "guide": [
+        "Ein großer Bohnenbehälter eignet sich, wenn die Bohnen in der Kaffeemühle aufbewahrt werden. Single-Dosing-Mühlen haben kleine Behälter, da jede Portion einzeln abgewogen und gemahlen wird."
+      ]
+    },
+    "weight": {
+      "name": "Gewicht",
+      "description": "Gewicht ohne Verpackung.",
+      "best": "Am leichtesten",
+      "more": "Schwerer als",
+      "less": "Leichter als",
+      "guide": [
+        "Schwerere elektrische Kaffeemühlen sind oft robuster und bleiben sicher auf der Arbeitsfläche stehen. Handmühlen lassen sich leichter halten und transportieren, wenn sie weniger wiegen."
+      ]
+    },
+    "height": {
+      "name": "Höhe",
+      "description": "Gesamthöhe.",
+      "more": "Höher als",
+      "less": "Niedriger als",
+      "guide": [
+        "Prüfen Sie, ob die Kaffeemühle mit aufgesetztem Bohnenbehälter unter Ihre Hängeschränke passt."
+      ]
+    },
+    "width": {
+      "name": "Breite",
+      "description": "Gesamtbreite.",
+      "more": "Breiter als",
+      "less": "Schmaler als",
+      "guide": [
+        "Die Breite gibt an, wie viel Platz die Kaffeemühle auf der Arbeitsfläche benötigt."
+      ]
+    },
+    "length": {
+      "name": "Tiefe",
+      "description": "Gesamttiefe von vorne nach hinten.",
+      "more": "Tiefer als",
+      "less": "Weniger tief als",
+      "guide": [
+        "Die Tiefe ist bei schmalen Arbeitsflächen und Regalen entscheidend."
+      ]
+    },
+    "power": {
+      "name": "Leistung",
+      "description": "Angegebene elektrische Eingangsleistung.",
+      "more": "Leistungsstärker als",
+      "less": "Leistungsschwächer als",
+      "guide": [
+        "Angegebene Motorleistung in Watt. Sie gibt einen Hinweis darauf, wie leicht der Motor harte Bohnen verarbeitet; Mahlscheibengröße und -design sind jedoch wichtiger."
+      ]
+    },
+    "rpm": {
+      "name": "Drehzahl der Mahlscheiben",
+      "description": "Drehgeschwindigkeit der Mahlscheiben.",
+      "more": "Schneller als",
+      "less": "Langsamer als",
+      "guide": [
+        "Drehgeschwindigkeit der Mahlscheiben in Umdrehungen pro Minute. Eine niedrigere Drehzahl kann Hitze und statische Aufladung verringern."
+      ]
+    },
+    "manual_url": {
+      "name": "Bedienungsanleitung",
+      "description": "Link zur Produktanleitung des Herstellers."
+    }
+  },
+  "scenes": {
+    "electric": {
+      "label": "Elektrisch",
+      "title": "Elektrische Kaffeemühlen",
+      "results": "{count, plural, one {# elektrische Kaffeemühle} other {# elektrische Kaffeemühlen}}"
+    },
+    "manual": {
+      "label": "Handmühlen",
+      "title": "Handmühlen",
+      "results": "{count, plural, one {# Handmühle} other {# Handmühlen}}"
+    },
+    "flat": {
+      "label": "Flache Mahlscheiben",
+      "title": "Kaffeemühlen mit flachen Mahlscheiben",
+      "results": "{count, plural, one {# Kaffeemühle mit flachen Mahlscheiben} other {# Kaffeemühlen mit flachen Mahlscheiben}}"
+    },
+    "conical": {
+      "label": "Konische Mahlscheiben",
+      "title": "Kaffeemühlen mit konischen Mahlscheiben",
+      "results": "{count, plural, one {# Kaffeemühle mit konischen Mahlscheiben} other {# Kaffeemühlen mit konischen Mahlscheiben}}"
+    },
+    "large-burrs": {
+      "label": "Große Mahlscheiben",
+      "title": "Kaffeemühlen mit Mahlscheiben ab 60 mm",
+      "results": "{count, plural, one {# Kaffeemühle mit Mahlscheiben ab 60 mm} other {# Kaffeemühlen mit Mahlscheiben ab 60 mm}}"
+    },
+    "stepless": {
+      "label": "Stufenlos",
+      "title": "Stufenlos einstellbare Kaffeemühlen",
+      "results": "{count, plural, one {# stufenlos einstellbare Kaffeemühle} other {# stufenlos einstellbare Kaffeemühlen}}"
+    },
+    "portable": {
+      "label": "Tragbar",
+      "title": "Handmühlen für unterwegs",
+      "results": "{count, plural, one {# tragbare Handmühle} other {# tragbare Handmühlen}}"
+    },
+    "scale": {
+      "label": "Integrierte Waage",
+      "title": "Kaffeemühlen mit integrierter Waage",
+      "results": "{count, plural, one {# Kaffeemühle mit integrierter Waage} other {# Kaffeemühlen mit integrierter Waage}}"
+    },
+    "espresso": {
+      "label": "Espresso",
+      "title": "Espressomühlen",
+      "results": "{count, plural, one {# Espressomühle} other {# Espressomühlen}}"
+    },
+    "pour-over": {
+      "label": "Handfilter",
+      "title": "Kaffeemühlen für Handfilter",
+      "results": "{count, plural, one {# Kaffeemühle für Handfilter} other {# Kaffeemühlen für Handfilter}}"
+    }
+  },
+  "filters": {
+    "type": {
+      "title": "Kaffeemühlentyp",
+      "help": "Elektrische Kaffeemühlen werden von einem Motor angetrieben; Handmühlen werden mit einer Kurbel gedreht.",
+      "any": "Alle Typen"
+    },
+    "burr": {
+      "title": "Mahlscheibendurchmesser",
+      "help": "Nenndurchmesser des Mahlscheibensatzes.",
+      "any": "Alle Durchmesser",
+      "chip": "Mahlscheiben {range}",
+      "presets": {
+        "small": "Unter 50 mm",
+        "mid": "50–59 mm",
+        "large": "Ab 60 mm"
+      }
+    },
+    "weight": {
+      "title": "Gewicht",
+      "help": "Produktgewicht ohne Verpackung."
+    },
+    "shape": {
+      "title": "Mahlscheibenform",
+      "help": "Flache Mahlscheiben bestehen aus zwei parallelen Ringen; bei konischen Mahlscheiben dreht sich ein Kegel in einem Ring.",
+      "any": "Alle Formen",
+      "chips": {
+        "flat": "Flache Mahlscheiben",
+        "conical": "Konische Mahlscheiben"
+      }
+    },
+    "adjustment": {
+      "title": "Mahlgradeinstellung",
+      "help": "Bei Kaffeemühlen mit Raststufen wechselt man zwischen festen Einstellungen; stufenlose Modelle lassen sich kontinuierlich einstellen."
+    },
+    "scale": {
+      "label": "Integrierte Waage"
+    }
+  },
+  "sort": {
+    "burr": {
+      "desc": {
+        "short": "Größter",
+        "label": "Größter Mahlscheibendurchmesser"
+      },
+      "asc": {
+        "short": "Kleinster",
+        "label": "Kleinster Mahlscheibendurchmesser"
+      }
+    },
+    "weight": {
+      "asc": {
+        "short": "Am leichtesten"
+      },
+      "desc": {
+        "short": "Am schwersten"
+      }
+    },
+    "capacity": {
+      "desc": {
+        "short": "Größtes",
+        "label": "Größter Bohnenbehälter"
+      },
+      "asc": {
+        "short": "Kleinstes",
+        "label": "Kleinster Bohnenbehälter"
+      }
+    },
+    "speed": {
+      "desc": {
+        "short": "Am schnellsten",
+        "label": "Schnellstes Mahlen"
+      },
+      "asc": {
+        "short": "Am langsamsten",
+        "label": "Langsamstes Mahlen"
+      }
+    },
+    "height": {
+      "asc": {
+        "short": "Am niedrigsten"
+      },
+      "desc": {
+        "short": "Am höchsten"
+      }
+    },
+    "width": {
+      "asc": {
+        "short": "Am schmalsten"
+      },
+      "desc": {
+        "short": "Am breitesten"
+      }
+    },
+    "depth": {
+      "asc": {
+        "short": "Am flachsten"
+      },
+      "desc": {
+        "short": "Am tiefsten"
+      }
+    },
+    "power": {
+      "desc": {
+        "short": "Am leistungsstärksten",
+        "label": "Höchste Leistung"
+      },
+      "asc": {
+        "short": "Am leistungsschwächsten",
+        "label": "Niedrigste Leistung"
+      }
+    },
+    "rpm": {
+      "desc": {
+        "short": "Am schnellsten",
+        "label": "Höchste Mahlscheibendrehzahl"
+      },
+      "asc": {
+        "short": "Am langsamsten",
+        "label": "Niedrigste Mahlscheibendrehzahl"
+      }
+    }
+  },
+  "phrases": {
+    "subtitle": "{grinder_type_option, select, manual {Handmühle} electric {Elektrische Kaffeemühle} other {Kaffeemühle}}{burr_shape_option, select, flat { mit flachen Mahlscheiben} conical { mit konischen Mahlscheiben} other {}}",
+    "headlineSuffix": "{burr_shape_option, select, flat {flache Mahlscheiben} conical {konische Mahlscheiben} other {Mahlscheiben}}",
+    "summary": {
+      "burr_diameter": "Mahlscheibendurchmesser: {burr_diameter}"
+    },
+    "card": {
+      "burr_shape": "{burr_shape_option, select, flat {Flache Mahlscheiben} conical {Konische Mahlscheiben} other {}}"
+    },
+    "rankingFacts": {
+      "burr_diameter": "Mahlscheiben mit {burr_diameter} Durchmesser{burr_shape_option, select, flat { (flach)} conical { (konisch)} other {}}"
+    },
+    "comparison": "Mahlscheiben: {a} vs. {b}"
+  },
+  "highlights": {
+    "burrs": {
+      "title": "Mahlscheiben: {burr_diameter}{burr_shape_option, select, flat { (flach)} conical { (konisch)} other {}}",
+      "text": "{hasPosition, select, yes {{position}.} other {Mahlscheibendurchmesser laut Hersteller.}}"
+    },
+    "adjustment": {
+      "stepless": {
+        "title": "Stufenlose Mahlgradeinstellung",
+        "text": "Der Mahlgrad lässt sich kontinuierlich und ohne feste Raststufen einstellen."
+      },
+      "stepped": {
+        "title": "Mahlgradeinstellung mit Raststufen",
+        "text": "{hasDetail, select, yes {{detail}.} other {Einstellung über feste Raststufen.}}"
+      }
+    },
+    "scale": {
+      "title": "Integrierte Waage",
+      "text": "Die Kaffeemühle dosiert nach Gewicht; eine separate Waage ist nicht nötig."
+    },
+    "portable": {
+      "title": "Gut für unterwegs",
+      "text": "Wiegt {weight}."
+    }
+  },
+  "superlatives": {
+    "burr_diameter": {
+      "label": "Größte Mahlscheiben",
+      "text": "Der größte Mahlscheibensatz unter den {count} von uns gelisteten Kaffeemühlen."
+    },
+    "weight": {
+      "label": "Am leichtesten",
+      "text": "Das geringste Gewicht unter den {count} von uns gelisteten Kaffeemühlen."
+    },
+    "capacity": {
+      "label": "Größter Bohnenbehälter",
+      "text": "Fasst mehr Bohnen als jede andere der {count} von uns gelisteten Kaffeemühlen."
+    },
+    "grind_speed": {
+      "label": "Am schnellsten gemahlen",
+      "text": "Die höchste angegebene Mahlgeschwindigkeit unter den {count} von uns gelisteten Kaffeemühlen."
+    }
+  },
+  "questions": {
+    "burrs": {
+      "question": "Welche Mahlscheiben hat die {name}?",
+      "answer": "{has_burr_diameter, select, yes {Mahlscheiben mit {burr_diameter} Durchmesser{burr_shape_option, select, flat { (flacher Form)} conical { (konischer Form)} other {}}} other {{burr_shape_option, select, flat {Flache Mahlscheiben} conical {Konische Mahlscheiben} other {Mahlscheiben}}}}{has_burr_model, select, yes { ({burr_model})} other {}}."
+    },
+    "adjustment": {
+      "question": "Lässt sich der Mahlgrad der {name} stufenlos einstellen?",
+      "answer": "{adjustment_option, select, stepless {Ja. Der Mahlgrad lässt sich stufenlos einstellen.} other {Nein. Die Mahlgrade sind in festen Stufen einstellbar{has_settings, select, yes {: {settings}} other {}}.}}"
+    },
+    "weight": {
+      "question": "Wie viel wiegt die {name}?",
+      "answer": "{weight}."
+    },
+    "capacity": {
+      "question": "Wie viele Bohnen fasst die {name}?",
+      "answer": "Der Bohnenbehälter fasst bis zu {capacity}."
+    },
+    "scale": {
+      "question": "Hat die {name} eine integrierte Waage?",
+      "answer": "{scale_dosing_option, select, yes {Ja. Sie kann nach Gewicht dosieren.} other {Nein.}}"
+    },
+    "speed": {
+      "question": "Wie schnell mahlt die {name}?",
+      "answer": "{grind_speed}."
+    }
+  },
+  "rankings": {
+    "titles": {
+      "burr_diameter": {
+        "all": "Kaffeemühlen mit den größten Mahlscheiben",
+        "electric": "Elektrische Kaffeemühlen mit den größten Mahlscheiben",
+        "manual": "Handmühlen mit den größten Mahlscheiben"
+      },
+      "weight": {
+        "all": "Die leichtesten Kaffeemühlen",
+        "electric": "Die leichtesten elektrischen Kaffeemühlen",
+        "manual": "Die leichtesten Handmühlen"
+      },
+      "capacity": {
+        "all": "Kaffeemühlen mit den größten Bohnenbehältern",
+        "electric": "Elektrische Kaffeemühlen mit den größten Bohnenbehältern",
+        "manual": "Handmühlen mit den größten Bohnenbehältern"
+      },
+      "grind_speed": {
+        "all": "Die schnellsten Kaffeemühlen",
+        "electric": "Die schnellsten elektrischen Kaffeemühlen",
+        "manual": "Die schnellsten Handmühlen"
+      }
+    }
+  },
+  "differences": {
+    "options": {
+      "grinder_type": "{value, select, manual {ist eine Handmühle} electric {ist elektrisch} other {ist {value}}}",
+      "burr_shape": "{value, select, flat {hat flache Mahlscheiben} conical {hat konische Mahlscheiben} other {hat Mahlscheiben der Form {value}}}",
+      "adjustment": "{value, select, stepless {lässt sich stufenlos einstellen} stepped {hat feste Mahlgradstufen} other {hat die Einstellung {value}}}"
+    },
+    "numbers": {
+      "burr_diameter": {
+        "pair": "{name} hat größere Mahlscheiben: {value} statt {other}.",
+        "group": "Größte Mahlscheiben: {name} ({value})."
+      },
+      "weight": {
+        "pair": "{name} ist leichter: {value} statt {other}.",
+        "group": "Am leichtesten: {name} ({value})."
+      },
+      "capacity": {
+        "pair": "{name} fasst mehr Bohnen: {value} statt {other}.",
+        "group": "Größter Bohnenbehälter: {name} ({value})."
+      },
+      "grind_speed": {
+        "pair": "{name} mahlt schneller: {value} statt {other}.",
+        "group": "Am schnellsten gemahlen: {name} ({value})."
+      }
+    },
+    "flags": {
+      "scale_dosing": "Nur {name} hat eine integrierte Waage."
+    }
+  },
+  "position": {
+    "every": "{phrase} jede andere {peers, select, electric {elektrische Kaffeemühle} manual {Handmühle} other {Kaffeemühle}}",
+    "share": "{phrase} {percent} der {peers, select, electric {elektrischen Kaffeemühlen} manual {Handmühlen} other {Kaffeemühlen}}",
+    "average": "Etwa im Durchschnitt der {peers, select, electric {elektrischen Kaffeemühlen} manual {Handmühlen} other {Kaffeemühlen}}"
+  },
+  "glossaryLinks": {
+    "burrSize": "Kaffeemühlen nach Mahlscheibendurchmesser",
+    "weight": "Kaffeemühlen nach Gewicht",
+    "capacity": "Kaffeemühlen nach Bohnenbehälter-Fassungsvermögen"
+  },
+  "values": {
+    "420 stainless, 5-axis CNC machining, 58 HRC": "420-Edelstahl, 5-Achs-CNC-Bearbeitung, 58 HRC",
+    "420S/S": "420S/S",
+    "Ceramic": "Keramik",
+    "DLC": "DLC",
+    "Gold Energy": "Gold Energy",
+    "Hardened Steel (62 HRC)": "Gehärteter Stahl (62 HRC)",
+    "Hardened stainless steel": "Gehärteter Edelstahl",
+    "Hardened steel": "Gehärteter Stahl",
+    "High nitrogen 420 Stainless Steel SUS420": "Stickstoffreicher 420-Edelstahl SUS420",
+    "High-Quality-Tool-Steel (ring burr) / Machining Steel (cone burr)": "Hochwertiger Werkzeugstahl (Ringmahlscheibe) / bearbeiteter Stahl (Kegelmahlscheibe)",
+    "High-nitrogen 420 stainless steel": "Stickstoffreicher 420-Edelstahl",
+    "High-nitrogen alloy (NITRO BLADE)": "Stickstoffreiche Legierung (NITRO BLADE)",
+    "M340 stainless steel": "M340-Edelstahl",
+    "Machining Steel": "Bearbeiteter Stahl",
+    "Pure Diamond (patented Eureka)": "Reiner Diamant (patentiert, Eureka)",
+    "Red Titanium coating": "Rote Titanbeschichtung",
+    "SUS420 Hardened Stainless Steel": "SUS420, gehärteter Edelstahl",
+    "SUS420 hardened stainless steel, 58 HRC, 6-axis CNC": "Gehärteter SUS420-Edelstahl, 58 HRC, 6-Achs-CNC",
+    "SUS420 stainless steel": "SUS420-Edelstahl",
+    "Special steel": "Sonderstahl",
+    "Stainless Steel": "Edelstahl",
+    "Stainless steel": "Edelstahl",
+    "Steel": "Stahl",
+    "ceramic (Ditting)": "Keramik (Ditting)",
+    "hardened steel": "Gehärteter Stahl",
+    "high-alloyed high-nitrogen Nitro Blade ® stainless steel": "Hochlegierter, stickstoffreicher Nitro Blade ®-Edelstahl",
+    "high-performance stainless steel alloy Nitro Rex®": "Hochleistungs-Edelstahllegierung Nitro Rex®",
+    "high-quality steel": "Hochwertiger Stahl",
+    "low-carbon/high-nitrogen alloy": "Kohlenstoffarme/hochstickstoffhaltige Legierung",
+    "proprietary NITRO REX® steel": "Firmeneigener NITRO REX®-Stahl",
+    "special steel": "Sonderstahl",
+    "stainless steel": "Edelstahl",
+    "steel": "Stahl",
+    "steel (Ditting)": "Stahl (Ditting)",
+    "steel (Etzinger, Liechtenstein)": "Stahl (Etzinger, Liechtenstein)",
+    "titanium coated": "Titanbeschichtet",
+    "10 numbers / 100 clicks per rotation": "10 Zahlen / 100 Klicks pro Umdrehung",
+    "10 numbers / 30 clicks per round": "10 Zahlen / 30 Klicks pro Umdrehung",
+    "11 settings with 31 total steps": "11 Einstellungen mit insgesamt 31 Stufen",
+    "12 clicks per rotation": "12 Klicks pro Umdrehung",
+    "15 settings and 29 micro-adjustments": "15 Einstellungen und 29 Mikrojustierungen",
+    "150 settings": "150 Einstellungen",
+    "16 Macro": "16 Makro-Einstellungen",
+    "16 macro steps per rotation / 48 total clicks; finest grind setting 3": "16 Makrostufen pro Umdrehung / insgesamt 48 Klicks; feinste Mahlgradeinstellung 3",
+    "220 grind settings": "220 Mahlgradeinstellungen",
+    "260 grind settings": "260 Mahlgradeinstellungen",
+    "28/16 steps/clicks from 1 – 29/16": "28/16 Stufen/Klicks von 1 – 29/16",
+    "30 clicks": "30 Klicks",
+    "30 clicks / 10 numbers Per Round": "30 Klicks / 10 Zahlen pro Umdrehung",
+    "30 clicks per rotation": "30 Klicks pro Umdrehung",
+    "30 clicks per rotation (0 to 90 clicks)": "30 Klicks pro Umdrehung (0 bis 90 Klicks)",
+    "30 stepped settings": "30 abgestufte Einstellungen",
+    "30-click adjustment per rotation": "30-Klick-Verstellung pro Umdrehung",
+    "30-click system per rotation": "30-Klick-System pro Umdrehung",
+    "36 distinct settings": "36 verschiedene Einstellungen",
+    "40 Notches": "40 Raststufen",
+    "40 grind settings": "40 Mahlgradeinstellungen",
+    "40 individual grind settings": "40 einzelne Mahlgradeinstellungen",
+    "40 settings": "40 Einstellungen",
+    "48 adjustable settings": "48 verstellbare Einstellungen",
+    "60 clicks per rotation": "60 Klicks pro Umdrehung",
+    "60 grind settings": "60 Mahlgradeinstellungen",
+    "70 precise settings": "70 präzise Einstellungen",
+    "88 settings": "88 Einstellungen",
+    "9 macro settings × 31 micro steps per rotation": "9 Makroeinstellungen × 31 Mikrostufen pro Umdrehung",
+    "9 numbers per rotation, 90 clicks per rotation": "9 Zahlen pro Umdrehung, 90 Klicks pro Umdrehung",
+    "90 steps per rotation": "90 Stufen pro Umdrehung",
+    "About 36 settings": "Etwa 36 Einstellungen",
+    "Espresso 1-15 clicks; Moka 5-20 clicks; Pourover 50-80 clicks; French Press 80-90 clicks": "Espresso 1-15 Klicks; Mokkakanne 5-20 Klicks; Handfilter 50-80 Klicks; French Press 80-90 Klicks",
+    "Infinite stepless dial": "Stufenloser Drehregler",
+    "One rotation. All filter settings.": "Eine Umdrehung. Alle Filtereinstellungen.",
+    "Over 100 clicks": "Über 100 Klicks",
+    "Over 140 steps": "Über 140 Stufen",
+    "The macro adjust includes 16 steps (à 0.1mm)": "Die Makroeinstellung umfasst 16 Stufen (à 0.1mm)",
+    "micro/macro": "Mikro/Makro",
+    "0.015 mm per click": "0.015 mm pro Klick",
+    "0.015 mm per grid": "0.015 mm pro Raster",
+    "0.01mm/setting": "0.01mm/Einstellung",
+    "0.0233 mm per click": "0.0233 mm pro Klick",
+    "0.025mm adjustments": "0.025mm Verstellung",
+    "0.02mm per step": "0.02mm pro Stufe",
+    "0.031 mm per click": "0.031 mm pro Klick",
+    "0.0833 mm per click, 12 clicks per rotation": "0.0833 mm pro Klick, 12 Klicks pro Umdrehung",
+    "0.1mm per step": "0.1mm pro Stufe",
+    "0.1mm per step (macro); 0.01mm/setting (micro)": "0.1mm pro Stufe (Makro); 0.01mm/Einstellung (Mikro)",
+    "10 macro settings × 22 micro steps per rotation": "10 Makroeinstellungen × 22 Mikrostufen pro Umdrehung",
+    "10 macro settings × 26 micro steps per rotation": "10 Makroeinstellungen × 26 Mikrostufen pro Umdrehung",
+    "10 microns": "10 µm",
+    "10 microns each": "Jeweils 10 µm",
+    "10 microns per indicated step": "10 µm pro angezeigter Stufe",
+    "10µm each step": "10µm pro Stufe",
+    "10µm steps": "10µm-Stufen",
+    "12.5 microns per click": "12.5 µm pro Klick",
+    "12.5 microns per step": "12.5 µm pro Stufe",
+    "15 microns per click": "15 µm pro Klick",
+    "15-micron precision per click": "15-µm-Präzision pro Klick",
+    "20 microns per click": "20 µm pro Klick",
+    "33-micron step": "33-µm-Stufe",
+    "5 microns per step": "5 µm pro Stufe",
+    "8 microns per click": "8 µm pro Klick",
+    "88 steps à 0.02mm": "88 Stufen à 0.02mm",
+    "90 clicks per rotation, 22 microns (0.022mm) per click": "90 Klicks pro Umdrehung, 22 µm (0.022mm) pro Klick",
+    "Classic Dial: 0.0833 mm per click, 12 clicks per rotation": "Klassischer Drehregler: 0.0833 mm pro Klick, 12 Klicks pro Umdrehung",
+    "each step is equal to 47 μm": "Jede Stufe entspricht 47 μm",
+    "macro 0.1mm, micro 0.01mm": "Makro 0.1mm, Mikro 0.01mm",
+    "micro-steps #1-20 for espresso, macro-steps #21-40 for brew": "Mikrostufen #1-20 für Espresso, Makrostufen #21-40 für Filterkaffee",
+    "single-step increments as small as 6 microns": "Einzelschritte von nur 6 µm",
+    "vertical burr pitch of 41.6μm per click, resulting change to target particle size around 21μm per click": "Vertikale Mahlscheibensteigung von 41.6μm pro Klick, resultierende Änderung der Zielpartikelgröße etwa 21μm pro Klick",
+    "6063 aluminum alloy": "6063-Aluminiumlegierung",
+    "ABS Plastic": "ABS-Kunststoff",
+    "ADC12 die cast and machined aluminium": "ADC12-Druckguss und bearbeitetes Aluminium",
+    "ADC12 die-cast aluminium alloy": "ADC12-Aluminiumdruckgusslegierung",
+    "ADC12 die-cast and machined aluminum": "ADC12-Druckguss und bearbeitetes Aluminium",
+    "All-metal": "Vollmetall",
+    "Aluminium": "Aluminium",
+    "Aluminium body, real oak trim": "Aluminiumgehäuse, Verkleidung aus echter Eiche",
+    "Aluminum": "Aluminium",
+    "Aluminum Alloy + 304 Stainless + Silicone": "Aluminiumlegierung + 304 Edelstahl + Silikon",
+    "Aluminum alloy": "Aluminiumlegierung",
+    "Aluminum body, plastic load bin and base, stainless steel burrs": "Aluminiumgehäuse, Bohnenbehälter und Boden aus Kunststoff, Mahlscheiben aus Edelstahl",
+    "Aluminum, Plastic": "Aluminium, Kunststoff",
+    "Aluminum, plastic": "Aluminium, Kunststoff",
+    "Anodised Aluminum": "Eloxiertes Aluminium",
+    "Cast zinc + plastic": "Zinkdruckguss + Kunststoff",
+    "High-quality ABS, PC, nylon, and POM plastics, stainless steel conical burrs, and wood accents (varies by colorway)": "Hochwertige Kunststoffe aus ABS, PC, Nylon und POM, konische Mahlscheiben aus Edelstahl und Holzelemente (je nach Farbvariante)",
+    "Metal": "Metall",
+    "Methacrylate Resin": "Methacrylatharz",
+    "Methacrylate resin": "Methacrylatharz",
+    "Natural wood": "Naturholz",
+    "Olive wood": "Olivenholz",
+    "Plastic": "Kunststoff",
+    "Polished stainless steel": "Polierter Edelstahl",
+    "Polished stainless steel / anthracite powder coated": "Polierter Edelstahl / anthrazitfarben pulverbeschichtet",
+    "Polypropylene": "Polypropylen",
+    "QTP®": "QTP®",
+    "QTP® material": "QTP®-Material",
+    "Space-Grade Aluminium Alloy": "Aluminiumlegierung in Raumfahrtqualität",
+    "Stainless Steel, Aluminum": "Edelstahl, Aluminium",
+    "Stainless steel and anodized aluminium": "Edelstahl und eloxiertes Aluminium",
+    "Stainless steel, Steel, Polypropylene, Polyacetal, PTFE": "Edelstahl, Stahl, Polypropylen, Polyacetal, PTFE",
+    "Walnut wood": "Walnussholz",
+    "Wood": "Holz",
+    "aluminum": "Aluminium",
+    "aluminum alloy 6063": "Aluminiumlegierung 6063",
+    "aluminum die casting": "Aluminiumdruckguss",
+    "anodized aluminum": "Eloxiertes Aluminium",
+    "full metal body": "Vollmetallgehäuse",
+    "high-performance stainless steel": "Hochleistungs-Edelstahl",
+    "high-quality aluminum; stainless steel housing or powder-coated housing in anthracite with stainless steel gear ring": "Hochwertiges Aluminium; Edelstahlgehäuse oder anthrazitfarben pulverbeschichtetes Gehäuse mit Edelstahl-Zahnkranz",
+    "matte black aluminum housing": "Mattschwarzes Aluminiumgehäuse",
+    "metal": "Metall",
+    "plastic components, including the housing": "Kunststoffkomponenten einschließlich Gehäuse",
+    "stainless steel (plus wooden veneer or powder coating)": "Edelstahl (zusätzlich mit Holzfurnier oder Pulverbeschichtung)",
+    "wooden body": "Holzgehäuse",
+    "1 × Crank with oak knob, lacquered black*": "1 × Kurbel mit Eichenknauf, schwarz lackiert*",
+    "Aluminium Diecast, Polyplopylene": "Aluminiumdruckguss, Polypropylen",
+    "Aluminum diecast, Polypropylene": "Aluminiumdruckguss, Polypropylen",
+    "Black Crank; Big Joe knob made from solid European Oak": "Schwarze Kurbel; Knauf Big Joe aus massiver europäischer Eiche",
+    "Crank Handle with Wooden Knob": "Handkurbel mit Holzknauf",
+    "Curved handle with ball knob": "Gebogene Kurbel mit Kugelknauf",
+    "Foldable Handle": "Klappkurbel",
+    "Foldable handle": "Klappkurbel",
+    "Hand Crank Handle with Magnet Connection": "Handkurbel mit Magnetverbindung",
+    "Handle / Aluminum": "Kurbel / Aluminium",
+    "Magnetic Hand Crank Handle": "Magnetische Handkurbel",
+    "Magnetic crank": "Magnetische Kurbel",
+    "Not foldable": "Nicht klappbar",
+    "Patented Folding Handle": "Patentierte Klappkurbel",
+    "Pull-to-Fold Handle": "Kurbel mit Zug-Klappmechanismus",
+    "Retractable Handle": "Ausziehbare Kurbel",
+    "Retractable crank (125mm when extracted)": "Ausziehbare Kurbel (125mm ausgezogen)",
+    "Retractable crank (125mm when extracted), Ergonomic handle: 3 fingers only": "Ausziehbare Kurbel (125mm ausgezogen), ergonomischer Griff: nur für 3 Finger",
+    "Stainless steel, Polypropylene": "Edelstahl, Polypropylen",
+    "Standard Handle: ergonomic solid-metal design": "Standardkurbel: ergonomische Vollmetallkonstruktion",
+    "The handle slots into the band for easy storage.": "Die Kurbel lässt sich zur einfachen Aufbewahrung in das Band einschieben.",
+    "Walnut wood handle": "Kurbel aus Walnussholz",
+    "aluminum alloy": "Aluminiumlegierung",
+    "crank with oak knob, natural": "Kurbel mit Eichenknauf, naturbelassen",
+    "handles that don’t fold": "Nicht klappbare Kurbeln",
+    "magnetized handle": "Magnetische Kurbel",
+    "pivots in to nest for compact storage": "Lässt sich für platzsparende Aufbewahrung nach innen klappen"
+  },
+  "search": {
+    "label": "Mühlen suchen"
+  }
+}

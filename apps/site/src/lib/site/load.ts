@@ -75,6 +75,8 @@ function translationProblems(bundle: SiteBundle): string[] {
   const config = bundle.site;
   const templateSource = readTemplateMessages(TEMPLATE_SOURCE_LOCALE);
   const siteSource = bundle.messages[config.defaultLocale] ?? {};
+  // 站点的译文也可以改写模板里的句子（例如某种语言的语法需要），这些句子照样检查句式和变量。
+  const siteKnown = mergeMessages(templateSource, siteSource);
   return config.locales.flatMap((locale) => {
     const template =
       locale.code === TEMPLATE_SOURCE_LOCALE
@@ -86,7 +88,7 @@ function translationProblems(bundle: SiteBundle): string[] {
     const site =
       locale.code === config.defaultLocale || translated === undefined
         ? []
-        : checkTranslation(siteSource, translated, locale.tag).problems.map(
+        : checkTranslation(siteSource, translated, locale.tag, siteKnown).problems.map(
             (problem) => `站点文字（${locale.code}）${problem}`,
           );
     return [...template, ...site];

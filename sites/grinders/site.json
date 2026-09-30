@@ -13,6 +13,30 @@
       "tag": "en-US",
       "label": "English (US)",
       "units": "us"
+    },
+    {
+      "code": "de",
+      "tag": "de-DE",
+      "label": "Deutsch",
+      "units": "metric"
+    },
+    {
+      "code": "fr",
+      "tag": "fr-FR",
+      "label": "Français",
+      "units": "metric"
+    },
+    {
+      "code": "es",
+      "tag": "es-ES",
+      "label": "Español",
+      "units": "metric"
+    },
+    {
+      "code": "ja",
+      "tag": "ja-JP",
+      "label": "日本語",
+      "units": "metric"
     }
   ]
 }

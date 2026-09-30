@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { mergeMessages } from "../src/lib/i18n/messages";
 import { checkTranslation } from "../src/lib/i18n/translation-check";
 import type { MessageTree } from "../src/lib/site/schema";
 
@@ -29,16 +30,21 @@ const siteConfig = readTree(path.join(repoRoot, "sites", siteId, "site.json")) a
   locales: { code: string; tag: string }[];
 };
 const tag = siteConfig.locales.find((item) => item.code === locale)?.tag ?? locale;
+const templateSource = path.join(siteRoot, "src", "locales", "en.json");
+const siteSource = path.join(repoRoot, "sites", siteId, "locales", `${siteConfig.defaultLocale}.json`);
 const pairs = [
   {
     label: "模板界面文字",
-    source: path.join(siteRoot, "src", "locales", "en.json"),
+    source: templateSource,
     target: path.join(siteRoot, "src", "locales", `${locale}.json`),
+    known: [templateSource],
   },
   {
     label: "站点文字",
-    source: path.join(repoRoot, "sites", siteId, "locales", `${siteConfig.defaultLocale}.json`),
+    source: siteSource,
     target: path.join(repoRoot, "sites", siteId, "locales", `${locale}.json`),
+    // 站点的译文也可以改写模板里的句子（例如某种语言的语法需要）。
+    known: [templateSource, siteSource],
   },
 ];
 
@@ -48,7 +54,8 @@ for (const pair of pairs) {
     process.stdout.write(`${pair.label}（${path.relative(repoRoot, pair.target)}）：还没有这个文件\n`);
     continue;
   }
-  const report = checkTranslation(readTree(pair.source), readTree(pair.target), tag);
+  const known = mergeMessages(...pair.known.map(readTree));
+  const report = checkTranslation(readTree(pair.source), readTree(pair.target), tag, known);
   process.stdout.write(`${pair.label}（${path.relative(repoRoot, pair.target)}）：`);
   process.stdout.write(`必须改 ${String(report.problems.length)} 处，还没翻 ${String(report.missing.length)} 句\n`);
   report.problems.forEach((problem) => process.stdout.write(`  ✗ ${problem}\n`));

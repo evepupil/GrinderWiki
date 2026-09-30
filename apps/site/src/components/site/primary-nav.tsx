@@ -27,7 +27,7 @@ export function PrimaryNav({ className }: { className?: string }) {
           key={tab.href}
           href={i18n.path(tab.href)}
           aria-current={isCurrent(path, tab.href) ? "page" : undefined}
-          className="text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+          className="text-[15px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
         >
           {tab.label}
         </a>

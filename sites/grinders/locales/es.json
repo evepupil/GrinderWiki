@@ -1,0 +1,760 @@
+{
+  "noun": {
+    "one": "molinillo",
+    "other": "molinillos",
+    "a": "un molinillo",
+    "title": "Molinillos",
+    "titleOne": "Molinillo"
+  },
+  "meta": {
+    "home": {
+      "title": "{site} · Especificaciones de molinillos de café",
+      "description": "Compara especificaciones de molinillos de café —tamaño de las muelas, peso, capacidad y ajuste— con enlaces a fuentes oficiales."
+    },
+    "brands": {
+      "description": "Todas las marcas de molinillos de café que incluimos, agrupadas por el país donde tienen su sede."
+    },
+    "brand": {
+      "description": "Especificaciones de {brand}: {count} {count, plural, one {molinillo} other {molinillos}} de café{hasCountry, select, yes { de {country}} other {}}, con enlaces a fuentes oficiales."
+    },
+    "country": {
+      "title": "Molinillos de café de {country}",
+      "description": "Especificaciones de {count} molinillos de café de marcas con sede en {country}: {brands}."
+    },
+    "compare": {
+      "description": "Compara lado a lado las especificaciones de molinillos de café con enlaces a fuentes oficiales."
+    },
+    "glossary": {
+      "title": "Glosario de molinillos de café",
+      "description": "Qué significa cada especificación de un molinillo de café y cómo interpretarla: tamaño y forma de las muelas, ajuste y más."
+    },
+    "term": {
+      "description": "{summary} Cómo interpretar este dato y cuál es el rango habitual en los molinillos de café que incluimos."
+    },
+    "rankings": {
+      "description": "Molinillos de café ordenados por tamaño de las muelas, peso, capacidad de la tolva y velocidad de molienda."
+    }
+  },
+  "catalog": {
+    "heading": "Especificaciones de molinillos de café"
+  },
+  "groups": {
+    "basics": "Datos básicos",
+    "burrs": "Muelas",
+    "grinding": "Molienda",
+    "size": "Capacidad y tamaño",
+    "electrical": "Sistema eléctrico"
+  },
+  "params": {
+    "grinder_type": {
+      "name": "Tipo",
+      "term": "Tipo de molinillo",
+      "description": "Los molinillos eléctricos funcionan con motor; los manuales se accionan a mano.",
+      "options": {
+        "electric": "Eléctrico",
+        "manual": "Manual"
+      },
+      "guide": [
+        "Los molinillos eléctricos son adecuados para el uso diario y para preparar más café de una vez; suelen ser la opción habitual para el espresso en casa.",
+        "Los molinillos manuales no necesitan electricidad, son silenciosos y fáciles de llevar, pero requieren más tiempo y esfuerzo para cada dosis."
+      ]
+    },
+    "brew_methods": {
+      "name": "Métodos de preparación",
+      "description": "Métodos de preparación que el fabricante indica como compatibles.",
+      "options": {
+        "espresso": "Espresso",
+        "filter": "Filtro",
+        "French press": "Prensa francesa",
+        "AeroPress": "AeroPress",
+        "cold brew": "Café de extracción en frío",
+        "moka pot": "Cafetera moka",
+        "Turkish": "Café turco"
+      },
+      "guide": [
+        "Esta es la lista del fabricante. El espresso requiere un ajuste fino y preciso; los métodos de filtro, una molienda uniforme y más gruesa."
+      ]
+    },
+    "release_year": {
+      "name": "Año de lanzamiento",
+      "description": "Año en que el molinillo salió a la venta por primera vez.",
+      "guide": [
+        "Indicamos el año solo cuando lo especifica el fabricante o el anuncio de lanzamiento. Un modelo reciente suele incorporar muelas y funciones más actuales."
+      ]
+    },
+    "made_in": {
+      "name": "Fabricado en",
+      "description": "Lugar de fabricación del molinillo, según indica el fabricante.",
+      "guide": [
+        "Se toma de las indicaciones del fabricante «Fabricado en» o «Producido en»; si no aparecen, se deja en blanco.",
+        "El lugar de fabricación puede ser distinto del país donde tiene su sede la marca, por eso se indican por separado."
+      ]
+    },
+    "body_material": {
+      "name": "Cuerpo",
+      "term": "Material del cuerpo",
+      "description": "Material principal del cuerpo.",
+      "guide": [
+        "Los cuerpos metálicos parecen más robustos y añaden peso; el plástico hace que el molinillo sea más ligero. Las muelas influyen mucho más en la molienda que el cuerpo."
+      ]
+    },
+    "handle": {
+      "name": "Manivela",
+      "description": "Diseño o material de la manivela.",
+      "guide": [
+        "En los molinillos manuales, una manivela más larga requiere menos esfuerzo; si se pliega o se desmonta, ocupa menos al guardarla."
+      ]
+    },
+    "burr_shape": {
+      "name": "Forma de las muelas",
+      "description": "Las muelas planas son dos discos paralelos; las cónicas, un cono que gira dentro de un anillo.",
+      "options": {
+        "flat": "Planas",
+        "conical": "Cónicas"
+      },
+      "guide": [
+        "Ambas formas pueden ofrecer buenos resultados. Las muelas planas son habituales en los molinillos eléctricos grandes; las cónicas, en los manuales y en los modelos eléctricos compactos."
+      ]
+    },
+    "burr_diameter": {
+      "name": "Tamaño de las muelas",
+      "description": "Diámetro nominal del juego de muelas.",
+      "best": "Las más grandes",
+      "more": "Más grandes que",
+      "less": "Más pequeñas que",
+      "guide": [
+        "Unas muelas más grandes tienen más superficie de corte, por lo que suelen moler más rápido y calentarse menos.",
+        "Compara tamaños con la misma forma: un juego de muelas cónicas de 48 mm y uno de muelas planas de 48 mm no son equivalentes."
+      ]
+    },
+    "burr_material": {
+      "name": "Material de las muelas",
+      "description": "Material del que están hechas las muelas.",
+      "guide": [
+        "La mayoría de las muelas son de acero templado; algunas son de cerámica o llevan un recubrimiento. El material influye sobre todo en cuánto tiempo conservan el filo."
+      ]
+    },
+    "burr_model": {
+      "name": "Modelo de las muelas",
+      "description": "Nombre que el fabricante da al juego de muelas.",
+      "guide": [
+        "Los fabricantes suelen reutilizar juegos de muelas en distintos modelos. Si el modelo de las muelas es el mismo, también lo es la geometría de corte."
+      ]
+    },
+    "adjustment": {
+      "name": "Ajuste",
+      "description": "Los molinillos con ajuste por pasos hacen clic entre posiciones fijas; los de ajuste continuo se regulan sin posiciones fijas.",
+      "options": {
+        "stepped": "Por pasos",
+        "stepless": "Continuo, sin pasos"
+      },
+      "guide": [
+        "Los molinillos con ajuste por pasos hacen clic entre posiciones fijas, por lo que es fácil volver a un ajuste concreto.",
+        "Los molinillos de ajuste continuo se regulan sin posiciones fijas, lo que permite afinar entre pasos, algo útil para el espresso."
+      ]
+    },
+    "settings": {
+      "name": "Posiciones",
+      "term": "Ajustes de molienda",
+      "description": "Número o nombres de las posiciones de molienda, según indica el fabricante.",
+      "guide": [
+        "Un mayor número de posiciones permite un control más preciso, pero la cantidad por sí sola no indica la distancia entre cada paso. Comprueba el paso de ajuste cuando se indique."
+      ]
+    },
+    "adjustment_resolution": {
+      "name": "Paso de ajuste",
+      "description": "Cambio mínimo indicado entre posiciones.",
+      "guide": [
+        "Un paso más pequeño permite un control más preciso. Los fabricantes lo expresan de distintas maneras —micras por clic o pasos macro y micro—, así que compara datos expresados del mismo modo."
+      ]
+    },
+    "grind_speed": {
+      "name": "Velocidad de molienda",
+      "description": "Gramos de café molido por segundo.",
+      "best": "La más rápida",
+      "more": "Más rápida que",
+      "less": "Más lenta que",
+      "guide": [
+        "Gramos de café molido por segundo. Importa para preparar cantidades grandes; para una sola dosis, la diferencia es de unos segundos."
+      ]
+    },
+    "scale_dosing": {
+      "name": "Báscula integrada",
+      "description": "Indica si el molinillo puede dosificar por peso.",
+      "guide": [
+        "Una báscula integrada permite que el molinillo se detenga al alcanzar el peso deseado, sin necesidad de usar otra báscula."
+      ]
+    },
+    "capacity": {
+      "name": "Tolva",
+      "term": "Capacidad de la tolva",
+      "description": "Cantidad máxima de café en grano que cabe en la tolva.",
+      "best": "La mayor",
+      "more": "Mayor que",
+      "less": "Menor que",
+      "guide": [
+        "Una tolva grande es práctica si guardas el café en el molinillo. Los modelos de dosis única tienen tolvas pequeñas porque se pesa y se muele una dosis cada vez."
+      ]
+    },
+    "weight": {
+      "name": "Peso",
+      "description": "Peso sin embalaje.",
+      "best": "El más ligero",
+      "more": "Más pesado que",
+      "less": "Más ligero que",
+      "guide": [
+        "Los molinillos eléctricos más pesados suelen ser más robustos y se mantienen firmes sobre la encimera. En los manuales, un menor peso facilita sujetarlos y transportarlos."
+      ]
+    },
+    "height": {
+      "name": "Altura",
+      "description": "Altura total.",
+      "more": "Más alto que",
+      "less": "Más bajo que",
+      "guide": [
+        "Comprueba que la altura quepa bajo los armarios, con la tolva instalada."
+      ]
+    },
+    "width": {
+      "name": "Ancho",
+      "description": "Ancho total.",
+      "more": "Más ancho que",
+      "less": "Más estrecho que",
+      "guide": [
+        "El ancho indica cuánto espacio ocupa el molinillo en la encimera."
+      ]
+    },
+    "length": {
+      "name": "Fondo",
+      "description": "Fondo total, de delante hacia atrás.",
+      "more": "Más profundo que",
+      "less": "Menos profundo que",
+      "guide": [
+        "El fondo importa en encimeras y estantes poco profundos."
+      ]
+    },
+    "power": {
+      "name": "Potencia",
+      "description": "Potencia eléctrica nominal de entrada.",
+      "more": "Más potente que",
+      "less": "Menos potente que",
+      "guide": [
+        "La potencia nominal del motor, en vatios, da una idea de cómo maneja los granos densos; el tamaño y el diseño de las muelas influyen más."
+      ]
+    },
+    "rpm": {
+      "name": "Velocidad de las muelas",
+      "description": "Velocidad a la que giran las muelas.",
+      "more": "Más rápidas que",
+      "less": "Más lentas que",
+      "guide": [
+        "Velocidad de giro de las muelas, en revoluciones por minuto. Una velocidad menor puede reducir el calor y la electricidad estática."
+      ]
+    },
+    "manual_url": {
+      "name": "Manual",
+      "description": "Enlace al manual del producto del fabricante."
+    }
+  },
+  "scenes": {
+    "electric": {
+      "label": "Eléctricos",
+      "title": "Molinillos eléctricos",
+      "results": "{count, plural, one {# molinillo eléctrico} other {# molinillos eléctricos}}"
+    },
+    "manual": {
+      "label": "Manuales",
+      "title": "Molinillos manuales",
+      "results": "{count, plural, one {# molinillo manual} other {# molinillos manuales}}"
+    },
+    "flat": {
+      "label": "Muelas planas",
+      "title": "Molinillos de muelas planas",
+      "results": "{count, plural, one {# molinillo de muelas planas} other {# molinillos de muelas planas}}"
+    },
+    "conical": {
+      "label": "Muelas cónicas",
+      "title": "Molinillos de muelas cónicas",
+      "results": "{count, plural, one {# molinillo de muelas cónicas} other {# molinillos de muelas cónicas}}"
+    },
+    "large-burrs": {
+      "label": "Muelas grandes",
+      "title": "Molinillos con muelas de 60 mm o más",
+      "results": "{count, plural, one {# molinillo con muelas de 60 mm o más} other {# molinillos con muelas de 60 mm o más}}"
+    },
+    "stepless": {
+      "label": "Ajuste continuo",
+      "title": "Molinillos de ajuste continuo",
+      "results": "{count, plural, one {# molinillo de ajuste continuo} other {# molinillos de ajuste continuo}}"
+    },
+    "portable": {
+      "label": "Portátiles",
+      "title": "Molinillos manuales portátiles",
+      "results": "{count, plural, one {# molinillo manual portátil} other {# molinillos manuales portátiles}}"
+    },
+    "scale": {
+      "label": "Báscula integrada",
+      "title": "Molinillos con báscula integrada",
+      "results": "{count, plural, one {# molinillo con báscula integrada} other {# molinillos con báscula integrada}}"
+    },
+    "espresso": {
+      "label": "Espresso",
+      "title": "Molinillos para espresso",
+      "results": "{count, plural, one {# molinillo para espresso} other {# molinillos para espresso}}"
+    },
+    "pour-over": {
+      "label": "Vertido manual",
+      "title": "Molinillos para vertido manual",
+      "results": "{count, plural, one {# molinillo para vertido manual} other {# molinillos para vertido manual}}"
+    }
+  },
+  "filters": {
+    "type": {
+      "title": "Tipo de molinillo",
+      "help": "Los molinillos eléctricos funcionan con motor; los manuales se accionan con una manivela.",
+      "any": "Cualquier tipo"
+    },
+    "burr": {
+      "title": "Tamaño de las muelas",
+      "help": "Diámetro nominal del juego de muelas.",
+      "any": "Cualquier tamaño",
+      "chip": "Muelas de {range}",
+      "presets": {
+        "small": "Menos de 50 mm",
+        "mid": "50–59 mm",
+        "large": "60 mm o más"
+      }
+    },
+    "weight": {
+      "title": "Peso",
+      "help": "Peso del producto sin embalaje."
+    },
+    "shape": {
+      "title": "Forma de las muelas",
+      "help": "Las muelas planas son dos discos paralelos; las cónicas, un cono que gira dentro de un anillo.",
+      "any": "Cualquier forma",
+      "chips": {
+        "flat": "Muelas planas",
+        "conical": "Muelas cónicas"
+      }
+    },
+    "adjustment": {
+      "title": "Ajuste",
+      "help": "Los molinillos con ajuste por pasos hacen clic entre posiciones fijas; los de ajuste continuo se regulan sin posiciones fijas."
+    },
+    "scale": {
+      "label": "Báscula integrada"
+    }
+  },
+  "sort": {
+    "burr": {
+      "desc": {
+        "short": "Muelas más grandes",
+        "label": "Muelas de mayor tamaño"
+      },
+      "asc": {
+        "short": "Muelas más pequeñas",
+        "label": "Muelas de menor tamaño"
+      }
+    },
+    "weight": {
+      "asc": {
+        "short": "Más ligeros"
+      },
+      "desc": {
+        "short": "Más pesados"
+      }
+    },
+    "capacity": {
+      "desc": {
+        "short": "Mayor capacidad",
+        "label": "Tolvas de mayor capacidad"
+      },
+      "asc": {
+        "short": "Menor capacidad",
+        "label": "Tolvas más pequeñas"
+      }
+    },
+    "speed": {
+      "desc": {
+        "short": "Más rápidos",
+        "label": "Molienda más rápida"
+      },
+      "asc": {
+        "short": "Más lentos",
+        "label": "Molienda más lenta"
+      }
+    },
+    "height": {
+      "asc": {
+        "short": "Más bajos"
+      },
+      "desc": {
+        "short": "Más altos"
+      }
+    },
+    "width": {
+      "asc": {
+        "short": "Más estrechos"
+      },
+      "desc": {
+        "short": "Más anchos"
+      }
+    },
+    "depth": {
+      "asc": {
+        "short": "Menos profundos"
+      },
+      "desc": {
+        "short": "Más profundos"
+      }
+    },
+    "power": {
+      "desc": {
+        "short": "Más potentes",
+        "label": "Mayor potencia"
+      },
+      "asc": {
+        "short": "Menos potentes",
+        "label": "Menor potencia"
+      }
+    },
+    "rpm": {
+      "desc": {
+        "short": "Muelas más rápidas",
+        "label": "Mayor velocidad de las muelas"
+      },
+      "asc": {
+        "short": "Muelas más lentas",
+        "label": "Menor velocidad de las muelas"
+      }
+    }
+  },
+  "phrases": {
+    "subtitle": "{grinder_type_option, select, manual {Molinillo manual} electric {Molinillo eléctrico} other {Molinillo de café}}{burr_shape_option, select, flat { con muelas planas} conical { con muelas cónicas} other {}}",
+    "headlineSuffix": "{burr_shape_option, select, flat {de muelas planas} conical {de muelas cónicas} other {de muelas}}",
+    "summary": {
+      "burr_diameter": "Muelas de {burr_diameter}"
+    },
+    "card": {
+      "burr_shape": "{burr_shape_option, select, flat {Muelas planas} conical {Muelas cónicas} other {}}"
+    },
+    "rankingFacts": {
+      "burr_diameter": "{burr_shape_option, select, flat {Muelas planas de } conical {Muelas cónicas de } other {Muelas de }}{burr_diameter}"
+    },
+    "comparison": "Muelas: {a} frente a {b}"
+  },
+  "highlights": {
+    "burrs": {
+      "title": "{burr_shape_option, select, flat {Muelas planas de } conical {Muelas cónicas de } other {Muelas de }}{burr_diameter}",
+      "text": "{hasPosition, select, yes {{position}.} other {Tamaño de las muelas según el fabricante.}}"
+    },
+    "adjustment": {
+      "stepless": {
+        "title": "Ajuste continuo",
+        "text": "El grado de molienda cambia de forma continua, sin clics fijos."
+      },
+      "stepped": {
+        "title": "Ajuste por pasos",
+        "text": "{hasDetail, select, yes {{detail}.} other {Hace clic entre posiciones fijas.}}"
+      }
+    },
+    "scale": {
+      "title": "Báscula integrada",
+      "text": "Dosifica por peso, sin necesidad de usar otra báscula."
+    },
+    "portable": {
+      "title": "Fácil de transportar",
+      "text": "Pesa {weight}."
+    }
+  },
+  "superlatives": {
+    "burr_diameter": {
+      "label": "Muelas más grandes",
+      "text": "El juego de muelas más grande entre los {count} molinillos que incluimos."
+    },
+    "weight": {
+      "label": "El más ligero",
+      "text": "El más ligero de los {count} molinillos que incluimos."
+    },
+    "capacity": {
+      "label": "Tolva más grande",
+      "text": "Es el que admite más café en grano de los {count} molinillos que incluimos."
+    },
+    "grind_speed": {
+      "label": "Molienda más rápida",
+      "text": "La velocidad de molienda indicada más alta de los {count} molinillos que incluimos."
+    }
+  },
+  "questions": {
+    "burrs": {
+      "question": "¿Qué tipo de muelas lleva el {name}?",
+      "answer": "{has_burr_diameter, select, yes {{burr_shape_option, select, flat {Muelas planas de } conical {Muelas cónicas de } other {Muelas de }}{burr_diameter}} other {{burr_shape_option, select, flat {Muelas planas} conical {Muelas cónicas} other {Muelas}}}}{has_burr_model, select, yes { ({burr_model})} other {}}."
+    },
+    "adjustment": {
+      "question": "¿El {name} tiene ajuste continuo?",
+      "answer": "{adjustment_option, select, stepless {Sí. El grado de molienda se ajusta de forma continua, sin pasos fijos.} other {No. Tiene posiciones fijas{has_settings, select, yes {: {settings}} other {}}.}}"
+    },
+    "weight": {
+      "question": "¿Cuánto pesa el {name}?",
+      "answer": "{weight}."
+    },
+    "capacity": {
+      "question": "¿Cuánto café en grano cabe en el {name}?",
+      "answer": "Hasta {capacity} en la tolva."
+    },
+    "scale": {
+      "question": "¿El {name} tiene una báscula integrada?",
+      "answer": "{scale_dosing_option, select, yes {Sí. Puede dosificar por peso.} other {No.}}"
+    },
+    "speed": {
+      "question": "¿A qué velocidad muele el {name}?",
+      "answer": "{grind_speed}."
+    }
+  },
+  "rankings": {
+    "titles": {
+      "burr_diameter": {
+        "all": "Molinillos con las muelas más grandes",
+        "electric": "Molinillos eléctricos con las muelas más grandes",
+        "manual": "Molinillos manuales con las muelas más grandes"
+      },
+      "weight": {
+        "all": "Molinillos más ligeros",
+        "electric": "Molinillos eléctricos más ligeros",
+        "manual": "Molinillos manuales más ligeros"
+      },
+      "capacity": {
+        "all": "Molinillos con las tolvas más grandes",
+        "electric": "Molinillos eléctricos con las tolvas más grandes",
+        "manual": "Molinillos manuales con las tolvas más grandes"
+      },
+      "grind_speed": {
+        "all": "Molinillos más rápidos",
+        "electric": "Molinillos eléctricos más rápidos",
+        "manual": "Molinillos manuales más rápidos"
+      }
+    }
+  },
+  "differences": {
+    "options": {
+      "grinder_type": "{value, select, manual {es un molinillo manual} electric {es eléctrico} other {es {value}}}",
+      "burr_shape": "{value, select, flat {usa muelas planas} conical {usa muelas cónicas} other {usa muelas {value}}}",
+      "adjustment": "{value, select, stepless {tiene ajuste continuo} stepped {tiene ajuste por pasos} other {tiene ajuste {value}}}"
+    },
+    "numbers": {
+      "burr_diameter": {
+        "pair": "{name} tiene muelas más grandes: {value} frente a {other}.",
+        "group": "Muelas más grandes: {name} ({value})."
+      },
+      "weight": {
+        "pair": "{name} pesa menos: {value} frente a {other}.",
+        "group": "El más ligero: {name} ({value})."
+      },
+      "capacity": {
+        "pair": "{name} admite más café en grano: {value} frente a {other}.",
+        "group": "Tolva más grande: {name} ({value})."
+      },
+      "grind_speed": {
+        "pair": "{name} muele más rápido: {value} frente a {other}.",
+        "group": "Molienda más rápida: {name} ({value})."
+      }
+    },
+    "flags": {
+      "scale_dosing": "Solo el {name} tiene una báscula integrada."
+    }
+  },
+  "position": {
+    "every": "{phrase} todos los demás {peers, select, electric {molinillos eléctricos} manual {molinillos manuales} other {molinillos}}",
+    "share": "{phrase} el {percent} de los {peers, select, electric {molinillos eléctricos} manual {molinillos manuales} other {molinillos}}",
+    "average": "En torno a la media entre los {peers, select, electric {molinillos eléctricos} manual {molinillos manuales} other {molinillos}}"
+  },
+  "glossaryLinks": {
+    "burrSize": "Molinillos por tamaño de las muelas",
+    "weight": "Molinillos por peso",
+    "capacity": "Molinillos por capacidad de la tolva"
+  },
+  "values": {
+    "420 stainless, 5-axis CNC machining, 58 HRC": "Acero inoxidable 420, mecanizado CNC de 5 ejes, 58 HRC",
+    "420S/S": "420S/S",
+    "Ceramic": "Cerámica",
+    "DLC": "DLC",
+    "Gold Energy": "Gold Energy",
+    "Hardened Steel (62 HRC)": "Acero templado (62 HRC)",
+    "Hardened stainless steel": "Acero inoxidable templado",
+    "Hardened steel": "Acero templado",
+    "High nitrogen 420 Stainless Steel SUS420": "Acero inoxidable 420 con alto contenido de nitrógeno SUS420",
+    "High-Quality-Tool-Steel (ring burr) / Machining Steel (cone burr)": "Acero para herramientas de alta calidad (muela anular) / acero de mecanizado (muela cónica)",
+    "High-nitrogen 420 stainless steel": "Acero inoxidable 420 con alto contenido de nitrógeno",
+    "High-nitrogen alloy (NITRO BLADE)": "Aleación con alto contenido de nitrógeno (NITRO BLADE)",
+    "M340 stainless steel": "Acero inoxidable M340",
+    "Machining Steel": "Acero de mecanizado",
+    "Pure Diamond (patented Eureka)": "Diamante puro (patentado por Eureka)",
+    "Red Titanium coating": "Recubrimiento de titanio rojo",
+    "SUS420 Hardened Stainless Steel": "Acero inoxidable SUS420 templado",
+    "SUS420 hardened stainless steel, 58 HRC, 6-axis CNC": "Acero inoxidable SUS420 templado, 58 HRC, CNC de 6 ejes",
+    "SUS420 stainless steel": "Acero inoxidable SUS420",
+    "Special steel": "Acero especial",
+    "Stainless Steel": "Acero inoxidable",
+    "Stainless steel": "Acero inoxidable",
+    "Steel": "Acero",
+    "ceramic (Ditting)": "cerámica (Ditting)",
+    "hardened steel": "acero templado",
+    "high-alloyed high-nitrogen Nitro Blade ® stainless steel": "acero inoxidable de alta aleación y alto contenido de nitrógeno Nitro Blade ®",
+    "high-performance stainless steel alloy Nitro Rex®": "aleación de acero inoxidable de alto rendimiento Nitro Rex®",
+    "high-quality steel": "acero de alta calidad",
+    "low-carbon/high-nitrogen alloy": "aleación de bajo carbono y alto nitrógeno",
+    "proprietary NITRO REX® steel": "acero exclusivo NITRO REX®",
+    "special steel": "acero especial",
+    "stainless steel": "acero inoxidable",
+    "steel": "acero",
+    "steel (Ditting)": "acero (Ditting)",
+    "steel (Etzinger, Liechtenstein)": "acero (Etzinger, Liechtenstein)",
+    "titanium coated": "recubierto de titanio",
+    "10 numbers / 100 clicks per rotation": "10 números / 100 clics por vuelta",
+    "10 numbers / 30 clicks per round": "10 números / 30 clics por vuelta",
+    "11 settings with 31 total steps": "11 ajustes con 31 pasos en total",
+    "12 clicks per rotation": "12 clics por vuelta",
+    "15 settings and 29 micro-adjustments": "15 ajustes y 29 microajustes",
+    "150 settings": "150 ajustes",
+    "16 Macro": "16 ajustes macro",
+    "16 macro steps per rotation / 48 total clicks; finest grind setting 3": "16 pasos macro por vuelta / 48 clics en total; ajuste de molienda más fino: 3",
+    "220 grind settings": "220 ajustes de molienda",
+    "260 grind settings": "260 ajustes de molienda",
+    "28/16 steps/clicks from 1 – 29/16": "28/16 pasos/clics de 1 – 29/16",
+    "30 clicks": "30 clics",
+    "30 clicks / 10 numbers Per Round": "30 clics / 10 números por vuelta",
+    "30 clicks per rotation": "30 clics por vuelta",
+    "30 clicks per rotation (0 to 90 clicks)": "30 clics por vuelta (de 0 a 90 clics)",
+    "30 stepped settings": "30 ajustes escalonados",
+    "30-click adjustment per rotation": "Ajuste de 30 clics por vuelta",
+    "30-click system per rotation": "Sistema de 30 clics por vuelta",
+    "36 distinct settings": "36 ajustes distintos",
+    "40 Notches": "40 muescas",
+    "40 grind settings": "40 ajustes de molienda",
+    "40 individual grind settings": "40 ajustes de molienda individuales",
+    "40 settings": "40 ajustes",
+    "48 adjustable settings": "48 ajustes regulables",
+    "60 clicks per rotation": "60 clics por vuelta",
+    "60 grind settings": "60 ajustes de molienda",
+    "70 precise settings": "70 ajustes de precisión",
+    "88 settings": "88 ajustes",
+    "9 macro settings × 31 micro steps per rotation": "9 ajustes macro × 31 pasos micro por vuelta",
+    "9 numbers per rotation, 90 clicks per rotation": "9 números por vuelta, 90 clics por vuelta",
+    "90 steps per rotation": "90 pasos por vuelta",
+    "About 36 settings": "Aproximadamente 36 ajustes",
+    "Espresso 1-15 clicks; Moka 5-20 clicks; Pourover 50-80 clicks; French Press 80-90 clicks": "Espresso 1-15 clics; moka 5-20 clics; vertido manual 50-80 clics; prensa francesa 80-90 clics",
+    "Infinite stepless dial": "Selector continuo infinito",
+    "One rotation. All filter settings.": "Una vuelta: todos los ajustes para filtro",
+    "Over 100 clicks": "Más de 100 clics",
+    "Over 140 steps": "Más de 140 pasos",
+    "The macro adjust includes 16 steps (à 0.1mm)": "El ajuste macro incluye 16 pasos (de 0.1mm)",
+    "micro/macro": "micro/macro",
+    "0.015 mm per click": "0.015 mm por clic",
+    "0.015 mm per grid": "0.015 mm por división",
+    "0.01mm/setting": "0.01mm/ajuste",
+    "0.0233 mm per click": "0.0233 mm por clic",
+    "0.025mm adjustments": "ajustes de 0.025mm",
+    "0.02mm per step": "0.02mm por paso",
+    "0.031 mm per click": "0.031 mm por clic",
+    "0.0833 mm per click, 12 clicks per rotation": "0.0833 mm por clic, 12 clics por vuelta",
+    "0.1mm per step": "0.1mm por paso",
+    "0.1mm per step (macro); 0.01mm/setting (micro)": "0.1mm por paso (macro); 0.01mm/ajuste (micro)",
+    "10 macro settings × 22 micro steps per rotation": "10 ajustes macro × 22 pasos micro por vuelta",
+    "10 macro settings × 26 micro steps per rotation": "10 ajustes macro × 26 pasos micro por vuelta",
+    "10 microns": "10 µm",
+    "10 microns each": "10 µm cada uno",
+    "10 microns per indicated step": "10 µm por paso indicado",
+    "10µm each step": "10µm por paso",
+    "10µm steps": "pasos de 10µm",
+    "12.5 microns per click": "12.5 µm por clic",
+    "12.5 microns per step": "12.5 µm por paso",
+    "15 microns per click": "15 µm por clic",
+    "15-micron precision per click": "Precisión de 15 µm por clic",
+    "20 microns per click": "20 µm por clic",
+    "33-micron step": "Paso de 33 µm",
+    "5 microns per step": "5 µm por paso",
+    "8 microns per click": "8 µm por clic",
+    "88 steps à 0.02mm": "88 pasos de 0.02mm",
+    "90 clicks per rotation, 22 microns (0.022mm) per click": "90 clics por vuelta, 22 µm (0.022mm) por clic",
+    "Classic Dial: 0.0833 mm per click, 12 clicks per rotation": "Selector clásico: 0.0833 mm por clic, 12 clics por vuelta",
+    "each step is equal to 47 μm": "cada paso equivale a 47 μm",
+    "macro 0.1mm, micro 0.01mm": "macro 0.1mm, micro 0.01mm",
+    "micro-steps #1-20 for espresso, macro-steps #21-40 for brew": "microajustes #1-20 para espresso, macroajustes #21-40 para preparar café",
+    "single-step increments as small as 6 microns": "incrementos de un solo paso de hasta 6 µm",
+    "vertical burr pitch of 41.6μm per click, resulting change to target particle size around 21μm per click": "avance vertical de la muela de 41.6μm por clic, con un cambio resultante en el tamaño de partícula objetivo de alrededor de 21μm por clic",
+    "6063 aluminum alloy": "Aleación de aluminio 6063",
+    "ABS Plastic": "Plástico ABS",
+    "ADC12 die cast and machined aluminium": "Aluminio ADC12 fundido a presión y mecanizado",
+    "ADC12 die-cast aluminium alloy": "Aleación de aluminio ADC12 fundida a presión",
+    "ADC12 die-cast and machined aluminum": "Aluminio ADC12 fundido a presión y mecanizado",
+    "All-metal": "Todo metálico",
+    "Aluminium": "Aluminio",
+    "Aluminium body, real oak trim": "Cuerpo de aluminio, detalles de roble macizo",
+    "Aluminum": "Aluminio",
+    "Aluminum Alloy + 304 Stainless + Silicone": "Aleación de aluminio + acero inoxidable 304 + silicona",
+    "Aluminum alloy": "Aleación de aluminio",
+    "Aluminum body, plastic load bin and base, stainless steel burrs": "Cuerpo de aluminio, tolva y base de plástico, muelas de acero inoxidable",
+    "Aluminum, Plastic": "Aluminio, plástico",
+    "Aluminum, plastic": "Aluminio, plástico",
+    "Anodised Aluminum": "Aluminio anodizado",
+    "Cast zinc + plastic": "Zinc fundido + plástico",
+    "High-quality ABS, PC, nylon, and POM plastics, stainless steel conical burrs, and wood accents (varies by colorway)": "Plásticos ABS, PC, nailon y POM de alta calidad, muelas cónicas de acero inoxidable y detalles de madera (varían según el color)",
+    "Metal": "Metal",
+    "Methacrylate Resin": "Resina de metacrilato",
+    "Methacrylate resin": "Resina de metacrilato",
+    "Natural wood": "Madera natural",
+    "Olive wood": "Madera de olivo",
+    "Plastic": "Plástico",
+    "Polished stainless steel": "Acero inoxidable pulido",
+    "Polished stainless steel / anthracite powder coated": "Acero inoxidable pulido / recubrimiento en polvo color antracita",
+    "Polypropylene": "Polipropileno",
+    "QTP®": "QTP®",
+    "QTP® material": "Material QTP®",
+    "Space-Grade Aluminium Alloy": "Aleación de aluminio de calidad aeroespacial",
+    "Stainless Steel, Aluminum": "Acero inoxidable, aluminio",
+    "Stainless steel and anodized aluminium": "Acero inoxidable y aluminio anodizado",
+    "Stainless steel, Steel, Polypropylene, Polyacetal, PTFE": "Acero inoxidable, acero, polipropileno, poliacetal, PTFE",
+    "Walnut wood": "Madera de nogal",
+    "Wood": "Madera",
+    "aluminum": "aluminio",
+    "aluminum alloy 6063": "aleación de aluminio 6063",
+    "aluminum die casting": "aluminio fundido a presión",
+    "anodized aluminum": "aluminio anodizado",
+    "full metal body": "cuerpo completamente metálico",
+    "high-performance stainless steel": "acero inoxidable de alto rendimiento",
+    "high-quality aluminum; stainless steel housing or powder-coated housing in anthracite with stainless steel gear ring": "aluminio de alta calidad; carcasa de acero inoxidable o con recubrimiento en polvo color antracita y anillo dentado de acero inoxidable",
+    "matte black aluminum housing": "carcasa de aluminio negro mate",
+    "metal": "metal",
+    "plastic components, including the housing": "componentes de plástico, incluida la carcasa",
+    "stainless steel (plus wooden veneer or powder coating)": "acero inoxidable (más chapa de madera o recubrimiento en polvo)",
+    "wooden body": "cuerpo de madera",
+    "1 × Crank with oak knob, lacquered black*": "1 × manivela con pomo de roble, lacado en negro*",
+    "Aluminium Diecast, Polyplopylene": "Aluminio fundido a presión, polipropileno",
+    "Aluminum diecast, Polypropylene": "Aluminio fundido a presión, polipropileno",
+    "Black Crank; Big Joe knob made from solid European Oak": "Manivela negra; pomo Big Joe de roble macizo europeo",
+    "Crank Handle with Wooden Knob": "Manivela con pomo de madera",
+    "Curved handle with ball knob": "Manivela curvada con pomo esférico",
+    "Foldable Handle": "Manivela plegable",
+    "Foldable handle": "Manivela plegable",
+    "Hand Crank Handle with Magnet Connection": "Manivela manual con conexión magnética",
+    "Handle / Aluminum": "Manivela / aluminio",
+    "Magnetic Hand Crank Handle": "Manivela manual magnética",
+    "Magnetic crank": "Manivela magnética",
+    "Not foldable": "No plegable",
+    "Patented Folding Handle": "Manivela plegable patentada",
+    "Pull-to-Fold Handle": "Manivela plegable (tira de ella para plegarla)",
+    "Retractable Handle": "Manivela extensible",
+    "Retractable crank (125mm when extracted)": "Manivela extensible (125mm al extenderla)",
+    "Retractable crank (125mm when extracted), Ergonomic handle: 3 fingers only": "Manivela extensible (125mm al extenderla), mango ergonómico: solo para 3 dedos",
+    "Stainless steel, Polypropylene": "Acero inoxidable, polipropileno",
+    "Standard Handle: ergonomic solid-metal design": "Manivela estándar: diseño ergonómico de metal macizo",
+    "The handle slots into the band for easy storage.": "La manivela encaja en la banda para guardarla fácilmente",
+    "Walnut wood handle": "Manivela de madera de nogal",
+    "aluminum alloy": "aleación de aluminio",
+    "crank with oak knob, natural": "manivela con pomo de roble, acabado natural",
+    "handles that don’t fold": "manivelas no plegables",
+    "magnetized handle": "manivela imantada",
+    "pivots in to nest for compact storage": "gira hacia dentro y se pliega para ocupar menos espacio"
+  }
+}

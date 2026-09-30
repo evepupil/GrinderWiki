@@ -7,8 +7,11 @@ import type { MessageTree } from "@/lib/site/schema";
 
 /** 每句话都能用的变量，由翻译器自动填（见 translator.ts）。 */
 const GLOBAL_VARIABLES = new Set(["site", "nounOne", "nounOther", "nounA", "nounTitle", "nounTitleOne"]);
-/** 原文里的这一组键可以随便写（数据原话的对照表），不和原文对照。 */
-const FREE_FORM = new Set(["values"]);
+/**
+ * 这几组由各语言自己定，不和原文逐键对照：数据原话的对照表、国家放进句子里的写法（各语言要列的国家不同）、
+ * 单位符号（例如德语要多写一个 rpm）。
+ */
+const FREE_FORM = new Set(["values", "countries.inSentence", "units"]);
 
 // ICU 句式解析出来的元素种类（@formatjs/icu-messageformat-parser 的 TYPE）。
 const ARGUMENT = 1;
@@ -88,18 +91,34 @@ export interface TranslationReport {
   missing: string[];
 }
 
-/** 对照一种语言的文字和原文；tag 是这种语言的语言标签，解析单复数用。 */
-export function checkTranslation(source: MessageTree, translated: MessageTree, tag: string): TranslationReport {
+/**
+ * 对照一种语言的文字和原文；tag 是这种语言的语言标签。
+ * known 是译文可以写的全部句子（默认就是原文）：站点的译文除了站点自己的句子，也可以改写模板里的任何一句，
+ * 这时 known 传模板原文和站点原文合起来的那一份；漏翻只按 source 算。
+ */
+export function checkTranslation(
+  source: MessageTree,
+  translated: MessageTree,
+  tag: string,
+  known: MessageTree = source,
+): TranslationReport {
   const report: TranslationReport = { problems: [], missing: [] };
-  walk(source, translated, [], tag, report);
+  checkKeys(known, translated, [], tag, report);
+  findMissing(source, translated, [], report);
   return report;
 }
 
-function walk(source: MessageTree, translated: MessageTree, path: string[], tag: string, report: TranslationReport) {
+function checkKeys(
+  source: MessageTree,
+  translated: MessageTree,
+  path: string[],
+  tag: string,
+  report: TranslationReport,
+) {
   for (const [key, value] of Object.entries(translated)) {
     const at = [...path, key];
     const name = at.join(".");
-    if (path.length === 0 && FREE_FORM.has(key)) continue;
+    if (FREE_FORM.has(name)) continue;
     const original = source[key];
     if (original === undefined) {
       report.problems.push(`${name}：原文没有这个键（拼错了，或者原文已经删掉）`);
@@ -107,7 +126,7 @@ function walk(source: MessageTree, translated: MessageTree, path: string[], tag:
     }
     if (isTree(original)) {
       if (!isTree(value)) report.problems.push(`${name}：原文是一组句子，这里要写成同样的一组`);
-      else walk(original, value, at, tag, report);
+      else checkKeys(original, value, at, tag, report);
       continue;
     }
     if (Array.isArray(original)) {
@@ -120,10 +139,15 @@ function walk(source: MessageTree, translated: MessageTree, path: string[], tag:
     }
     compare(name, original as string, value, tag, report);
   }
+}
+
+function findMissing(source: MessageTree, translated: MessageTree, path: string[], report: TranslationReport) {
   for (const [key, value] of Object.entries(source)) {
-    if (path.length === 0 && FREE_FORM.has(key)) continue;
     const at = [...path, key];
-    if (!(key in translated)) collectMissing(value, at, report);
+    if (FREE_FORM.has(at.join("."))) continue;
+    const other = translated[key];
+    if (other === undefined) collectMissing(value, at, report);
+    else if (isTree(value) && isTree(other)) findMissing(value, other, at, report);
   }
 }
 

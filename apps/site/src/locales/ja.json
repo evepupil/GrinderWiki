@@ -1,0 +1,291 @@
+{
+  "grammar": {
+    "lowercaseNames": "no"
+  },
+  "noun": {
+    "one": "製品",
+    "other": "製品",
+    "a": "製品",
+    "title": "製品",
+    "titleOne": "製品"
+  },
+  "count": "{count, plural, other {#{nounOther}}}",
+  "format": {
+    "yes": "はい",
+    "no": "いいえ",
+    "listSeparator": "、"
+  },
+  "units": {
+    "lb": "lb",
+    "oz": "oz",
+    "kg": "kg",
+    "g": "g",
+    "in": "in",
+    "mm": "mm",
+    "rpm": "rpm"
+  },
+  "meta": {
+    "titleTemplate": "%s · {site}",
+    "home": {
+      "title": "{site} · {nounTitleOne}の仕様",
+      "description": "{nounOne}の仕様を、公式情報へのリンク付きで比較できます。"
+    },
+    "product": {
+      "title": "{name}の仕様",
+      "description": "{subtitle}：{summary}。公式情報へのリンク付きの詳細な仕様です。"
+    },
+    "brands": {
+      "title": "{nounTitleOne}ブランド一覧",
+      "description": "掲載しているすべての{nounOne}ブランドを、ブランドの本拠地の国別に紹介します。"
+    },
+    "brand": {
+      "title": "{brand}の{nounOther}",
+      "description": "{brand}の{count}件の{nounOther}{hasCountry, select, yes {（{country}）} other {}}の仕様を、公式情報へのリンク付きで掲載しています。"
+    },
+    "country": {
+      "title": "{country}の{nounTitle}",
+      "description": "ブランドの本拠地が{country}にある{count}件の{nounOther}の仕様を紹介します。掲載ブランドは{brands}です。"
+    },
+    "compare": {
+      "title": "{nounOther}を比較",
+      "description": "{nounOne}の仕様を、公式情報へのリンク付きで並べて比較できます。"
+    },
+    "glossary": {
+      "title": "{nounTitleOne}用語集",
+      "description": "{nounOne}の各仕様の意味と読み方を解説します。"
+    },
+    "term": {
+      "title": "{name}：意味",
+      "description": "{summary}読み方と、掲載している{nounOther}での一般的な範囲を解説します。"
+    },
+    "rankings": {
+      "title": "{nounTitleOne}ランキング",
+      "description": "{nounTitle}を主要な仕様でランキングしています。"
+    },
+    "ranking": {
+      "description": "メーカー公表の仕様に基づく{count}台の{title}{hasLeader, select, yes {。首位は{leader}です。} other {。}}"
+    },
+    "notFound": {
+      "title": "ページが見つかりません"
+    }
+  },
+  "common": {
+    "breadcrumb": "パンくずリスト",
+    "close": "閉じる"
+  },
+  "nav": {
+    "home": "{site}のホーム",
+    "primary": "メイン",
+    "products": "{nounTitle}",
+    "allProducts": "すべての{nounOther}",
+    "brands": "ブランド",
+    "glossary": "用語集",
+    "rankings": "ランキング",
+    "compare": "比較",
+    "mainMenu": "メインメニュー",
+    "language": "言語"
+  },
+  "footer": {
+    "notice": "© {year} {site} · 製品名と画像の権利は各メーカーに帰属します · <link>削除を依頼</link>"
+  },
+  "search": {
+    "label": "{nounOther}を検索",
+    "submit": "検索",
+    "didYouMean": "もしかして",
+    "matching": "一致する{nounOther}"
+  },
+  "scenes": {
+    "all": {
+      "label": "すべて",
+      "results": "{count, plural, other {#{nounOther}}}"
+    }
+  },
+  "catalog": {
+    "heading": "{nounTitleOne}の仕様",
+    "categories": "カテゴリ",
+    "filters": "絞り込み",
+    "filtersSelected": "絞り込み（{count}件選択中）",
+    "matching": "「{query}」に一致する{results}",
+    "query": "「{query}」",
+    "appliedFilters": "適用中の絞り込み",
+    "remove": "{label}を解除",
+    "clearAll": "すべて解除",
+    "showing": "{total}件中{shown}件を表示",
+    "showMore": "さらに表示",
+    "columns": "列",
+    "layout": "レイアウト",
+    "cards": "カード",
+    "table": "表",
+    "didYouMean": "もしかして",
+    "noMatches": "すべての条件に一致する{nounOther}はありません",
+    "removeOne": "さらに表示するには、条件を一つ解除してください：",
+    "browseByCountry": "国から探す",
+    "popularComparisons": "人気の比較",
+    "rankings": "ランキング",
+    "previous": "前の{title}",
+    "next": "次の{title}",
+    "compareColumn": "比較",
+    "productColumn": "{nounTitleOne}"
+  },
+  "filterPanel": {
+    "title": "絞り込み",
+    "description": "仕様で{nounOther}を絞り込めます。",
+    "about": "{name}について",
+    "any": "指定なし",
+    "brand": "ブランド",
+    "country": "ブランドの国",
+    "features": "機能",
+    "availability": "販売状況",
+    "includeUnavailable": "販売終了品を含める",
+    "includingUnavailable": "販売終了品を含む",
+    "minimum": "最小",
+    "maximum": "最大",
+    "clearAll": "すべて解除",
+    "noMatches": "一致する項目はありません",
+    "show": "{count, plural, other {#件の{nounOther}を表示}}",
+    "rangeChip": "{title} {range}"
+  },
+  "sortMenu": {
+    "label": "並べ替え：",
+    "sortBy": "並べ替え",
+    "newest": "新着順",
+    "name": "名前",
+    "byNewest": "新着順に並べ替え",
+    "byName": "名前順に並べ替え",
+    "byChoice": "{name}で並べ替え（{choice}を優先）",
+    "byColumn": "{name}で並べ替え",
+    "ascending": "小さい順",
+    "descending": "大きい順"
+  },
+  "compareBar": {
+    "region": "比較",
+    "removeItem": "{name}を比較から削除",
+    "addOne": "比較する製品をもう一つ追加",
+    "selected": "{count, plural, other {#件の{nounOther}を選択中}}",
+    "compare": "比較",
+    "clear": "比較をクリア"
+  },
+  "cardActions": {
+    "add": "{name}を比較に追加",
+    "remove": "{name}を比較から削除",
+    "addTip": "比較に追加",
+    "removeTip": "比較から削除"
+  },
+  "product": {
+    "compare": "比較",
+    "compareWithOthers": "他の製品と比較",
+    "officialPage": "公式サイト",
+    "userManual": "取扱説明書",
+    "keySpecs": "主な仕様",
+    "viewPhoto": "写真を表示",
+    "viewLarger": "{name}の拡大写真を表示",
+    "closePhoto": "写真を閉じる",
+    "share": "共有",
+    "linkCopied": "リンクをコピーしました",
+    "specifications": "仕様",
+    "quickAnswers": "仕様の要点",
+    "sources": "出典",
+    "madeBy": "メーカー：<link>{brand}</link>",
+    "brandCount": "掲載中：{count, plural, other {#件}}",
+    "similar": "類似の{nounOther}",
+    "compareWith": "{name}と比較",
+    "popularComparisons": "人気の比較",
+    "discontinued": "販売終了",
+    "availabilityUnknown": "販売状況不明",
+    "imageAlt": "{name}"
+  },
+  "sources": {
+    "mark": "出典{number}：{title}",
+    "heading": "出典{number}",
+    "checked": "{date}に確認",
+    "retailer": "販売店",
+    "press": "報道"
+  },
+  "compare": {
+    "title": "{nounOther}を比較",
+    "titleOne": "{name}を比較",
+    "separator": " 対 ",
+    "add": "{nounA}を追加",
+    "onlyDifferences": "違いのみ表示",
+    "keyDifferences": "主な違い",
+    "similarOne": "類似の{nounOne}と比較",
+    "similarMany": "類似の{nounOne}を追加",
+    "replace": "{name}と入れ替え",
+    "remove": "{name}を削除",
+    "empty": "仕様を並べて比較するには、{nounOther}を最大{max}件選択してください。",
+    "popular": "人気の比較",
+    "slots": "{count} / {max}",
+    "pickerDescription": "比較する{nounA}を検索",
+    "added": "追加済み",
+    "noResults": "「{query}」に一致する{nounOther}はありません。",
+    "optionPair": "{name}は{phrase}、{other}は{otherPhrase}。",
+    "optionOnly": "{name}だけ{phrase}。",
+    "caption": "{a} 対 {b}"
+  },
+  "brands": {
+    "heading": "ブランド",
+    "other": "その他",
+    "card": "{count, plural, other {#件の{nounOther}}} · {host}",
+    "logoAlt": "{brand}のロゴ"
+  },
+  "country": {
+    "heading": "{country}の{nounTitle}",
+    "card": "{count}件の{nounOther} · {brands}"
+  },
+  "countries": {
+    "inSentence": {
+      "AT": "オーストリア",
+      "AU": "オーストラリア",
+      "BE": "ベルギー",
+      "CA": "カナダ",
+      "CH": "スイス",
+      "CN": "中国",
+      "DE": "ドイツ",
+      "DK": "デンマーク",
+      "ES": "スペイン",
+      "FR": "フランス",
+      "GB": "イギリス",
+      "IT": "イタリア",
+      "JP": "日本",
+      "KR": "韓国",
+      "LI": "リヒテンシュタイン",
+      "NL": "オランダ",
+      "NZ": "ニュージーランド",
+      "SE": "スウェーデン",
+      "TW": "台湾",
+      "US": "アメリカ"
+    }
+  },
+  "phrases": {
+    "subtitle": "{brand}の{nounOne}"
+  },
+  "position": {
+    "every": "他の{nounOne}すべてより{phrase}です",
+    "share": "他の{nounOther}のうち、{percent}より{phrase}です",
+    "average": "他の{nounOther}と比べて平均的です"
+  },
+  "glossary": {
+    "heading": "用語集",
+    "alphabet": "",
+    "jump": "頭文字から移動",
+    "allTerms": "すべての用語",
+    "across": "掲載している{nounOther}全体で",
+    "related": "関連項目",
+    "moreTerms": "用語をもっと見る",
+    "numericSummary": "多くは<b>{low}</b>〜<b>{high}</b>で、中央値は<b>{median}</b>です。",
+    "numericCaption": "この仕様が掲載されている{count, plural, other {#件の{nounOther}}}の{name}。",
+    "optionCaption": "この仕様が掲載されている{count, plural, other {#件の{nounOther}}}全体での{name}。"
+  },
+  "rankings": {
+    "heading": "ランキング",
+    "leader": "首位 {name}",
+    "subtitle": "{count, plural, other {#件の{nounOther}}}：{name}順",
+    "more": "さらにランキングを見る"
+  },
+  "notFound": {
+    "code": "エラー404",
+    "title": "ページが見つかりません",
+    "links": "関連リンク",
+    "headTo": "または"
+  }
+}

@@ -1,0 +1,763 @@
+{
+  "noun": {
+    "one": "moulin à café",
+    "other": "moulins à café",
+    "a": "un moulin à café",
+    "title": "Moulins à café",
+    "titleOne": "Moulin à café"
+  },
+  "meta": {
+    "home": {
+      "title": "{site} · Caractéristiques des moulins à café",
+      "description": "Comparez les caractéristiques des moulins à café — diamètre des meules, poids, capacité et réglage — avec des liens vers les sources officielles."
+    },
+    "brands": {
+      "description": "Toutes les marques de moulins à café répertoriées, classées selon le pays où se trouve leur siège."
+    },
+    "brand": {
+      "description": "Caractéristiques de {count} {count, plural, one {moulin à café} other {moulins à café}} de la marque {brand}{hasCountry, select, yes {, {country}} other {}}, avec des liens vers les sources officielles."
+    },
+    "country": {
+      "title": "Moulins à café {country}",
+      "description": "Caractéristiques de {count} moulins à café de marques {country} : {brands}."
+    },
+    "compare": {
+      "description": "Comparez côte à côte les caractéristiques des moulins à café, avec des liens vers les sources officielles."
+    },
+    "glossary": {
+      "title": "Glossaire des moulins à café",
+      "description": "Signification et lecture des caractéristiques des moulins à café : diamètre et forme des meules, réglage et plus encore."
+    },
+    "term": {
+      "description": "{summary} Comment lire cette caractéristique et quelle est sa plage habituelle parmi les moulins à café répertoriés."
+    },
+    "rankings": {
+      "description": "Les moulins à café classés par diamètre des meules, poids, capacité de la trémie et vitesse de mouture."
+    }
+  },
+  "catalog": {
+    "heading": "Caractéristiques des moulins à café"
+  },
+  "groups": {
+    "basics": "Général",
+    "burrs": "Meules",
+    "grinding": "Mouture",
+    "size": "Capacité et dimensions",
+    "electrical": "Électricité"
+  },
+  "params": {
+    "grinder_type": {
+      "name": "Type",
+      "term": "Type de moulin",
+      "description": "Les moulins électriques fonctionnent avec un moteur ; les moulins manuels se tournent à la main.",
+      "options": {
+        "electric": "Électrique",
+        "manual": "Manuel"
+      },
+      "guide": [
+        "Les moulins électriques conviennent à un usage quotidien et aux grandes quantités ; ils sont généralement privilégiés pour l’espresso à la maison.",
+        "Les moulins à main ne nécessitent pas d’électricité, sont silencieux et faciles à transporter, mais demandent plus de temps et d’effort pour chaque dose."
+      ]
+    },
+    "brew_methods": {
+      "name": "Méthodes d’infusion",
+      "description": "Méthodes d’infusion indiquées comme compatibles par le fabricant.",
+      "options": {
+        "espresso": "Espresso",
+        "filter": "Filtre",
+        "French press": "Cafetière à piston",
+        "AeroPress": "AeroPress",
+        "cold brew": "Café infusé à froid",
+        "moka pot": "Cafetière moka",
+        "Turkish": "Café turc"
+      },
+      "guide": [
+        "Il s’agit de la liste du fabricant. L’espresso exige un réglage fin et précis ; les méthodes filtre demandent une mouture régulière et plus grossière."
+      ]
+    },
+    "release_year": {
+      "name": "Année de sortie",
+      "description": "Année de la première mise en vente du moulin.",
+      "guide": [
+        "Une année est indiquée uniquement si le fabricant ou son annonce de lancement la précise. Un modèle récent propose souvent des meules et des fonctionnalités plus récentes."
+      ]
+    },
+    "made_in": {
+      "name": "Fabrication",
+      "description": "Lieu de fabrication du moulin, selon les indications du fabricant.",
+      "guide": [
+        "Information tirée de la mention « Made in » ou « Manufactured in » du fabricant ; sinon, le champ reste vide.",
+        "Le lieu de fabrication d’un moulin peut différer du pays où se trouve le siège de la marque ; ces informations sont donc indiquées séparément."
+      ]
+    },
+    "body_material": {
+      "name": "Corps",
+      "term": "Matériau du corps",
+      "description": "Matériau principal du corps.",
+      "guide": [
+        "Un corps en métal semble plus robuste et alourdit le moulin ; le plastique le rend plus léger. Les meules influent bien davantage sur la mouture que le corps."
+      ]
+    },
+    "handle": {
+      "name": "Manivelle",
+      "description": "Conception ou matériau de la manivelle.",
+      "guide": [
+        "Sur un moulin à main, une manivelle plus longue demande moins d’effort. Les manivelles pliantes ou amovibles prennent moins de place une fois repliées."
+      ]
+    },
+    "burr_shape": {
+      "name": "Forme des meules",
+      "description": "Les meules plates sont formées de deux disques parallèles ; les meules coniques, d’un cône qui tourne à l’intérieur d’une bague.",
+      "options": {
+        "flat": "Plates",
+        "conical": "Coniques"
+      },
+      "guide": [
+        "Les deux formes peuvent offrir une bonne mouture. Les meules plates sont courantes sur les grands moulins électriques ; les meules coniques, sur les moulins à main et les modèles électriques compacts."
+      ]
+    },
+    "burr_diameter": {
+      "name": "Diamètre des meules",
+      "description": "Diamètre nominal du jeu de meules.",
+      "best": "Le plus grand",
+      "more": "Plus grand que",
+      "less": "Plus petit que",
+      "guide": [
+        "Des meules plus grandes offrent une surface de coupe plus importante : elles moulent généralement plus vite et chauffent moins.",
+        "Comparez les diamètres à forme égale : un jeu de meules coniques de 48 mm et un jeu de meules plates de 48 mm ne sont pas équivalents."
+      ]
+    },
+    "burr_material": {
+      "name": "Matériau des meules",
+      "description": "Matériau utilisé pour les meules.",
+      "guide": [
+        "La plupart des meules sont en acier trempé ; certaines sont en céramique ou revêtues. Le matériau influe surtout sur la durée pendant laquelle les meules restent affûtées."
+      ]
+    },
+    "burr_model": {
+      "name": "Modèle de meules",
+      "description": "Nom donné par le fabricant au jeu de meules.",
+      "guide": [
+        "Les fabricants réutilisent souvent les mêmes jeux de meules sur plusieurs modèles. Un même modèle de meules signifie une géométrie de coupe identique."
+      ]
+    },
+    "adjustment": {
+      "name": "Réglage",
+      "description": "Les moulins à crans passent d’un réglage fixe à l’autre ; les moulins à réglage continu permettent un ajustement progressif.",
+      "options": {
+        "stepped": "Par crans",
+        "stepless": "Continu"
+      },
+      "guide": [
+        "Les moulins à crans passent d’un réglage fixe à l’autre, ce qui permet de retrouver facilement un réglage.",
+        "Les moulins à réglage continu permettent un ajustement progressif, sans crans, et un réglage fin entre deux positions — pratique pour l’espresso."
+      ]
+    },
+    "settings": {
+      "name": "Réglages",
+      "term": "Réglages de mouture",
+      "description": "Nombre ou noms des réglages de mouture, selon les indications du fabricant.",
+      "guide": [
+        "Un plus grand nombre de réglages offre un contrôle plus fin, mais ne renseigne pas à lui seul sur l’écart entre chaque cran. Consultez le pas de réglage lorsqu’il est indiqué."
+      ]
+    },
+    "adjustment_resolution": {
+      "name": "Pas de réglage",
+      "description": "Plus petit écart indiqué entre deux réglages.",
+      "guide": [
+        "Un pas plus petit permet un réglage plus fin. Les fabricants l’expriment de différentes façons (en microns par cran ou en crans macro et micro) ; comparez des valeurs exprimées de la même manière."
+      ]
+    },
+    "grind_speed": {
+      "name": "Vitesse de mouture",
+      "description": "Grammes de café moulus par seconde.",
+      "best": "Le plus rapide",
+      "more": "Plus rapide que",
+      "less": "Plus lent que",
+      "guide": [
+        "Grammes de café moulu par seconde. Cette donnée compte pour les grandes quantités ; pour une seule dose, l’écart se mesure en quelques secondes."
+      ]
+    },
+    "scale_dosing": {
+      "name": "Balance intégrée",
+      "description": "Indique si le moulin peut doser le café au poids.",
+      "guide": [
+        "Une balance intégrée permet au moulin de s’arrêter au poids souhaité et évite d’utiliser une balance séparée."
+      ]
+    },
+    "capacity": {
+      "name": "Trémie",
+      "term": "Capacité de la trémie",
+      "description": "Quantité maximale de grains contenue dans la trémie.",
+      "best": "La plus grande",
+      "more": "Plus grande que",
+      "less": "Plus petite que",
+      "guide": [
+        "Une grande trémie convient aux personnes qui conservent leurs grains dans le moulin. Les moulins à dose unique ont une petite trémie, car on pèse et moud une dose à la fois."
+      ]
+    },
+    "weight": {
+      "name": "Poids",
+      "description": "Poids sans emballage.",
+      "best": "Le plus léger",
+      "more": "Plus lourd que",
+      "less": "Plus léger que",
+      "guide": [
+        "Les moulins électriques plus lourds sont souvent plus robustes et restent bien en place sur le plan de travail. Pour un moulin à main, un poids réduit facilite la prise en main et le transport."
+      ]
+    },
+    "height": {
+      "name": "Hauteur",
+      "description": "Hauteur totale.",
+      "more": "Plus haut que",
+      "less": "Plus bas que",
+      "guide": [
+        "Vérifiez que la hauteur, trémie installée, convient à l’espace sous vos placards."
+      ]
+    },
+    "width": {
+      "name": "Largeur",
+      "description": "Largeur totale.",
+      "more": "Plus large que",
+      "less": "Moins large que",
+      "guide": [
+        "La largeur indique l’espace que le moulin occupera sur le plan de travail."
+      ]
+    },
+    "length": {
+      "name": "Profondeur",
+      "description": "Profondeur totale, de l’avant vers l’arrière.",
+      "more": "Plus profond que",
+      "less": "Moins profond que",
+      "guide": [
+        "La profondeur compte sur un plan de travail ou une étagère peu profonde."
+      ]
+    },
+    "power": {
+      "name": "Puissance",
+      "description": "Puissance électrique nominale absorbée.",
+      "more": "Plus puissant que",
+      "less": "Moins puissant que",
+      "guide": [
+        "Puissance nominale du moteur, en watts. Elle donne une indication sur sa capacité à moudre des grains denses ; le diamètre et la conception des meules comptent davantage."
+      ]
+    },
+    "rpm": {
+      "name": "Vitesse des meules",
+      "description": "Vitesse de rotation des meules.",
+      "more": "Plus rapide que",
+      "less": "Plus lent que",
+      "guide": [
+        "Vitesse de rotation des meules, en tours par minute. Des meules plus lentes peuvent réduire la chaleur et l’électricité statique."
+      ]
+    },
+    "manual_url": {
+      "name": "Notice",
+      "description": "Lien vers la notice du produit publiée par le fabricant."
+    }
+  },
+  "scenes": {
+    "electric": {
+      "label": "Électriques",
+      "title": "Moulins électriques",
+      "results": "{count, plural, one {# moulin électrique} other {# moulins électriques}}"
+    },
+    "manual": {
+      "label": "Moulins à main",
+      "title": "Moulins à main",
+      "results": "{count, plural, one {# moulin à main} other {# moulins à main}}"
+    },
+    "flat": {
+      "label": "Meules plates",
+      "title": "Moulins à meules plates",
+      "results": "{count, plural, one {# moulin à meules plates} other {# moulins à meules plates}}"
+    },
+    "conical": {
+      "label": "Meules coniques",
+      "title": "Moulins à meules coniques",
+      "results": "{count, plural, one {# moulin à meules coniques} other {# moulins à meules coniques}}"
+    },
+    "large-burrs": {
+      "label": "Grandes meules",
+      "title": "Moulins à meules de 60 mm et plus",
+      "results": "{count, plural, one {# moulin avec des meules de 60 mm et plus} other {# moulins avec des meules de 60 mm et plus}}"
+    },
+    "stepless": {
+      "label": "Réglage continu",
+      "title": "Moulins à réglage continu",
+      "results": "{count, plural, one {# moulin à réglage continu} other {# moulins à réglage continu}}"
+    },
+    "portable": {
+      "label": "Portables",
+      "title": "Moulins à main portables",
+      "results": "{count, plural, one {# moulin à main portable} other {# moulins à main portables}}"
+    },
+    "scale": {
+      "label": "Balance intégrée",
+      "title": "Moulins avec balance intégrée",
+      "results": "{count, plural, one {# moulin avec balance intégrée} other {# moulins avec balance intégrée}}"
+    },
+    "espresso": {
+      "label": "Espresso",
+      "title": "Moulins pour espresso",
+      "results": "{count, plural, one {# moulin pour espresso} other {# moulins pour espresso}}"
+    },
+    "pour-over": {
+      "label": "Café filtre",
+      "title": "Moulins pour café filtre",
+      "results": "{count, plural, one {# moulin pour café filtre} other {# moulins pour café filtre}}"
+    }
+  },
+  "filters": {
+    "type": {
+      "title": "Type de moulin",
+      "help": "Les moulins électriques fonctionnent avec un moteur ; les moulins à main se tournent avec une manivelle.",
+      "any": "Tous types"
+    },
+    "burr": {
+      "title": "Diamètre des meules",
+      "help": "Diamètre nominal du jeu de meules.",
+      "any": "Tous diamètres",
+      "chip": "Meules {range}",
+      "presets": {
+        "small": "Moins de 50 mm",
+        "mid": "50–59 mm",
+        "large": "60 mm et plus"
+      }
+    },
+    "weight": {
+      "title": "Poids",
+      "help": "Poids du produit sans emballage."
+    },
+    "shape": {
+      "title": "Forme des meules",
+      "help": "Les meules plates sont formées de deux disques parallèles ; les meules coniques, d’un cône qui tourne à l’intérieur d’une bague.",
+      "any": "Toutes les formes",
+      "chips": {
+        "flat": "Meules plates",
+        "conical": "Meules coniques"
+      }
+    },
+    "adjustment": {
+      "title": "Réglage",
+      "help": "Les moulins à crans passent d’un réglage fixe à l’autre ; les moulins à réglage continu permettent un ajustement progressif."
+    },
+    "scale": {
+      "label": "Balance intégrée"
+    }
+  },
+  "sort": {
+    "burr": {
+      "desc": {
+        "short": "Les plus grandes",
+        "label": "Meules les plus grandes"
+      },
+      "asc": {
+        "short": "Les plus petites",
+        "label": "Meules les plus petites"
+      }
+    },
+    "weight": {
+      "asc": {
+        "short": "Les plus légers"
+      },
+      "desc": {
+        "short": "Les plus lourds"
+      }
+    },
+    "capacity": {
+      "desc": {
+        "short": "La plus grande",
+        "label": "Plus grandes trémies"
+      },
+      "asc": {
+        "short": "La plus petite",
+        "label": "Plus petites trémies"
+      }
+    },
+    "speed": {
+      "desc": {
+        "short": "Les plus rapides",
+        "label": "Mouture la plus rapide"
+      },
+      "asc": {
+        "short": "Les plus lents",
+        "label": "Mouture la plus lente"
+      }
+    },
+    "height": {
+      "asc": {
+        "short": "Les plus bas"
+      },
+      "desc": {
+        "short": "Les plus hauts"
+      }
+    },
+    "width": {
+      "asc": {
+        "short": "Les moins larges"
+      },
+      "desc": {
+        "short": "Les plus larges"
+      }
+    },
+    "depth": {
+      "asc": {
+        "short": "Les moins profonds"
+      },
+      "desc": {
+        "short": "Les plus profonds"
+      }
+    },
+    "power": {
+      "desc": {
+        "short": "La plus élevée",
+        "label": "Puissance maximale"
+      },
+      "asc": {
+        "short": "La plus faible",
+        "label": "Puissance minimale"
+      }
+    },
+    "rpm": {
+      "desc": {
+        "short": "Les plus rapides",
+        "label": "Meules les plus rapides"
+      },
+      "asc": {
+        "short": "Les plus lentes",
+        "label": "Meules les plus lentes"
+      }
+    }
+  },
+  "phrases": {
+    "subtitle": "{grinder_type_option, select, manual {Moulin à main} electric {Moulin électrique} other {Moulin à café}}{burr_shape_option, select, flat { à meules plates} conical { à meules coniques} other {}}",
+    "headlineSuffix": "{burr_shape_option, select, flat {(meules plates)} conical {(meules coniques)} other {(meules)}}",
+    "summary": {
+      "burr_diameter": "Meules de {burr_diameter}"
+    },
+    "card": {
+      "burr_shape": "{burr_shape_option, select, flat {Meules plates} conical {Meules coniques} other {}}"
+    },
+    "rankingFacts": {
+      "burr_diameter": "{burr_shape_option, select, flat {Meules plates} conical {Meules coniques} other {Meules}} de {burr_diameter}"
+    },
+    "comparison": "Meules de {a} contre {b}"
+  },
+  "highlights": {
+    "burrs": {
+      "title": "{burr_shape_option, select, flat {Meules plates} conical {Meules coniques} other {Meules}} de {burr_diameter}",
+      "text": "{hasPosition, select, yes {{position}.} other {Diamètre des meules indiqué par le fabricant.}}"
+    },
+    "adjustment": {
+      "stepless": {
+        "title": "Réglage continu",
+        "text": "La finesse de mouture se règle progressivement, sans crans fixes."
+      },
+      "stepped": {
+        "title": "Réglage par crans",
+        "text": "{hasDetail, select, yes {{detail}.} other {Réglage par crans fixes.}}"
+      }
+    },
+    "scale": {
+      "title": "Balance intégrée",
+      "text": "Le dosage se fait au poids, sans balance séparée."
+    },
+    "portable": {
+      "title": "Facile à transporter",
+      "text": "Pèse {weight}."
+    }
+  },
+  "superlatives": {
+    "burr_diameter": {
+      "label": "Meules les plus grandes",
+      "text": "Le jeu de meules le plus grand parmi les {count} moulins à café répertoriés."
+    },
+    "weight": {
+      "label": "Le plus léger",
+      "text": "Le plus léger parmi les {count} moulins à café répertoriés."
+    },
+    "capacity": {
+      "label": "La plus grande trémie",
+      "text": "Contient le plus de grains parmi les {count} moulins à café répertoriés."
+    },
+    "grind_speed": {
+      "label": "Mouture la plus rapide",
+      "text": "La vitesse de mouture indiquée la plus élevée parmi les {count} moulins à café répertoriés."
+    }
+  },
+  "questions": {
+    "burrs": {
+      "question": "Quelles meules équipent le {name} ?",
+      "answer": "{has_burr_diameter, select, yes {{burr_shape_option, select, flat {Meules plates} conical {Meules coniques} other {Meules}} de {burr_diameter}} other {{burr_shape_option, select, flat {Meules plates} conical {Meules coniques} other {Meules}}}}{has_burr_model, select, yes { ({burr_model})} other {}}."
+    },
+    "adjustment": {
+      "question": "Le réglage du {name} est-il continu ?",
+      "answer": "{adjustment_option, select, stepless {Oui. La finesse de mouture se règle progressivement, sans crans fixes.} other {Non. Le réglage se fait par crans fixes{has_settings, select, yes {: {settings}} other {}}.}}"
+    },
+    "weight": {
+      "question": "Quel est le poids du {name} ?",
+      "answer": "{weight}."
+    },
+    "capacity": {
+      "question": "Quelle quantité de grains le {name} peut-il contenir ?",
+      "answer": "La trémie peut contenir jusqu’à {capacity}."
+    },
+    "scale": {
+      "question": "Le {name} possède-t-il une balance intégrée ?",
+      "answer": "{scale_dosing_option, select, yes {Oui. Le dosage peut se faire au poids.} other {Non.}}"
+    },
+    "speed": {
+      "question": "À quelle vitesse le {name} moud-il le café ?",
+      "answer": "{grind_speed}."
+    }
+  },
+  "rankings": {
+    "titles": {
+      "burr_diameter": {
+        "all": "Moulins à café aux meules les plus grandes",
+        "electric": "Moulins électriques aux meules les plus grandes",
+        "manual": "Moulins à main aux meules les plus grandes"
+      },
+      "weight": {
+        "all": "Moulins à café les plus légers",
+        "electric": "Moulins électriques les plus légers",
+        "manual": "Moulins à main les plus légers"
+      },
+      "capacity": {
+        "all": "Moulins à café aux plus grandes trémies",
+        "electric": "Moulins électriques aux plus grandes trémies",
+        "manual": "Moulins à main aux plus grandes trémies"
+      },
+      "grind_speed": {
+        "all": "Moulins à café les plus rapides",
+        "electric": "Moulins électriques les plus rapides",
+        "manual": "Moulins à main les plus rapides"
+      }
+    }
+  },
+  "differences": {
+    "options": {
+      "grinder_type": "{value, select, manual {est un moulin à main} electric {est électrique} other {est {value}}}",
+      "burr_shape": "{value, select, flat {utilise des meules plates} conical {utilise des meules coniques} other {utilise des meules {value}}}",
+      "adjustment": "{value, select, stepless {a un réglage continu} stepped {a un réglage par crans} other {a un réglage {value}}}"
+    },
+    "numbers": {
+      "burr_diameter": {
+        "pair": "Le moulin {name} a des meules plus grandes : {value} contre {other}.",
+        "group": "Meules les plus grandes : {name} ({value})."
+      },
+      "weight": {
+        "pair": "Le moulin {name} est plus léger : {value} contre {other}.",
+        "group": "Le plus léger : {name} ({value})."
+      },
+      "capacity": {
+        "pair": "Le moulin {name} contient plus de grains : {value} contre {other}.",
+        "group": "Plus grande trémie : {name} ({value})."
+      },
+      "grind_speed": {
+        "pair": "Le moulin {name} moud plus vite : {value} contre {other}.",
+        "group": "Mouture la plus rapide : {name} ({value})."
+      }
+    },
+    "flags": {
+      "scale_dosing": "Seul le moulin {name} possède une balance intégrée."
+    }
+  },
+  "position": {
+    "every": "{phrase} tous les autres {peers, select, electric {moulins électriques} manual {moulins à main} other {moulins à café}}",
+    "share": "{phrase} {percent} des {peers, select, electric {moulins électriques} manual {moulins à main} other {moulins à café}}",
+    "average": "Dans la moyenne des {peers, select, electric {moulins électriques} manual {moulins à main} other {moulins à café}}"
+  },
+  "glossaryLinks": {
+    "burrSize": "Moulins par diamètre des meules",
+    "weight": "Moulins par poids",
+    "capacity": "Moulins par capacité de la trémie"
+  },
+  "values": {
+    "420 stainless, 5-axis CNC machining, 58 HRC": "acier inoxydable 420, usinage CNC 5 axes, 58 HRC",
+    "420S/S": "420S/S",
+    "Ceramic": "céramique",
+    "DLC": "DLC",
+    "Gold Energy": "Gold Energy",
+    "Hardened Steel (62 HRC)": "acier trempé (62 HRC)",
+    "Hardened stainless steel": "acier inoxydable trempé",
+    "Hardened steel": "acier trempé",
+    "High nitrogen 420 Stainless Steel SUS420": "acier inoxydable 420 à haute teneur en azote SUS420",
+    "High-Quality-Tool-Steel (ring burr) / Machining Steel (cone burr)": "acier à outils de haute qualité (meules annulaires) / acier d'usinage (meules coniques)",
+    "High-nitrogen 420 stainless steel": "acier inoxydable 420 à haute teneur en azote",
+    "High-nitrogen alloy (NITRO BLADE)": "alliage à haute teneur en azote (NITRO BLADE)",
+    "M340 stainless steel": "acier inoxydable M340",
+    "Machining Steel": "acier d'usinage",
+    "Pure Diamond (patented Eureka)": "diamant pur (brevet Eureka)",
+    "Red Titanium coating": "revêtement en titane rouge",
+    "SUS420 Hardened Stainless Steel": "acier inoxydable SUS420 trempé",
+    "SUS420 hardened stainless steel, 58 HRC, 6-axis CNC": "acier inoxydable SUS420 trempé, 58 HRC, usinage CNC 6 axes",
+    "SUS420 stainless steel": "acier inoxydable SUS420",
+    "Special steel": "acier spécial",
+    "Stainless Steel": "acier inoxydable",
+    "Stainless steel": "acier inoxydable",
+    "Steel": "acier",
+    "ceramic (Ditting)": "céramique (Ditting)",
+    "hardened steel": "acier trempé",
+    "high-alloyed high-nitrogen Nitro Blade ® stainless steel": "acier inoxydable Nitro Blade ® fortement allié à haute teneur en azote",
+    "high-performance stainless steel alloy Nitro Rex®": "alliage d'acier inoxydable haute performance Nitro Rex®",
+    "high-quality steel": "acier de haute qualité",
+    "low-carbon/high-nitrogen alloy": "alliage à faible teneur en carbone/forte teneur en azote",
+    "proprietary NITRO REX® steel": "acier exclusif NITRO REX®",
+    "special steel": "acier spécial",
+    "stainless steel": "acier inoxydable",
+    "steel": "acier",
+    "steel (Ditting)": "acier (Ditting)",
+    "steel (Etzinger, Liechtenstein)": "acier (Etzinger, Liechtenstein)",
+    "titanium coated": "revêtu de titane",
+    "10 numbers / 100 clicks per rotation": "10 repères / 100 clics par tour",
+    "10 numbers / 30 clicks per round": "10 repères / 30 clics par tour",
+    "11 settings with 31 total steps": "11 réglages avec 31 crans au total",
+    "12 clicks per rotation": "12 clics par tour",
+    "15 settings and 29 micro-adjustments": "15 réglages et 29 micro-réglages",
+    "150 settings": "150 réglages",
+    "16 Macro": "16 réglages macro",
+    "16 macro steps per rotation / 48 total clicks; finest grind setting 3": "16 crans macro par tour / 48 clics au total ; mouture la plus fine au cran 3",
+    "220 grind settings": "220 réglages de mouture",
+    "260 grind settings": "260 réglages de mouture",
+    "28/16 steps/clicks from 1 – 29/16": "28/16 crans/clics de 1 – 29/16",
+    "30 clicks": "30 clics",
+    "30 clicks / 10 numbers Per Round": "30 clics / 10 repères par tour",
+    "30 clicks per rotation": "30 clics par tour",
+    "30 clicks per rotation (0 to 90 clicks)": "30 clics par tour (0 à 90 clics)",
+    "30 stepped settings": "30 réglages par crans",
+    "30-click adjustment per rotation": "réglage sur 30 clics par tour",
+    "30-click system per rotation": "système à 30 clics par tour",
+    "36 distinct settings": "36 réglages distincts",
+    "40 Notches": "40 crans",
+    "40 grind settings": "40 réglages de mouture",
+    "40 individual grind settings": "40 réglages de mouture distincts",
+    "40 settings": "40 réglages",
+    "48 adjustable settings": "48 réglages ajustables",
+    "60 clicks per rotation": "60 clics par tour",
+    "60 grind settings": "60 réglages de mouture",
+    "70 precise settings": "70 réglages précis",
+    "88 settings": "88 réglages",
+    "9 macro settings × 31 micro steps per rotation": "9 réglages macro × 31 micro-crans par tour",
+    "9 numbers per rotation, 90 clicks per rotation": "9 repères par tour, 90 clics par tour",
+    "90 steps per rotation": "90 crans par tour",
+    "About 36 settings": "Environ 36 réglages",
+    "Espresso 1-15 clicks; Moka 5-20 clicks; Pourover 50-80 clicks; French Press 80-90 clicks": "Expresso 1-15 clics ; Moka 5-20 clics ; Café filtre 50-80 clics ; Cafetière à piston 80-90 clics",
+    "Infinite stepless dial": "molette à réglage continu, sans crans",
+    "One rotation. All filter settings.": "Un tour pour tous les réglages filtre",
+    "Over 100 clicks": "Plus de 100 clics",
+    "Over 140 steps": "Plus de 140 crans",
+    "The macro adjust includes 16 steps (à 0.1mm)": "Le réglage macro comprend 16 crans (à 0.1mm)",
+    "micro/macro": "micro/macro",
+    "0.015 mm per click": "0.015 mm par clic",
+    "0.015 mm per grid": "0.015 mm par graduation",
+    "0.01mm/setting": "0.01mm/réglage",
+    "0.0233 mm per click": "0.0233 mm par clic",
+    "0.025mm adjustments": "réglages de 0.025mm",
+    "0.02mm per step": "0.02mm par cran",
+    "0.031 mm per click": "0.031 mm par clic",
+    "0.0833 mm per click, 12 clicks per rotation": "0.0833 mm par clic, 12 clics par tour",
+    "0.1mm per step": "0.1mm par cran",
+    "0.1mm per step (macro); 0.01mm/setting (micro)": "0.1mm par cran (macro) ; 0.01mm/réglage (micro)",
+    "10 macro settings × 22 micro steps per rotation": "10 réglages macro × 22 micro-crans par tour",
+    "10 macro settings × 26 micro steps per rotation": "10 réglages macro × 26 micro-crans par tour",
+    "10 microns": "10 microns",
+    "10 microns each": "10 microns par cran",
+    "10 microns per indicated step": "10 microns par cran indiqué",
+    "10µm each step": "10µm par cran",
+    "10µm steps": "crans de 10µm",
+    "12.5 microns per click": "12.5 microns par clic",
+    "12.5 microns per step": "12.5 microns par cran",
+    "15 microns per click": "15 microns par clic",
+    "15-micron precision per click": "précision de 15 microns par clic",
+    "20 microns per click": "20 microns par clic",
+    "33-micron step": "cran de 33 microns",
+    "5 microns per step": "5 microns par cran",
+    "8 microns per click": "8 microns par clic",
+    "88 steps à 0.02mm": "88 crans à 0.02mm",
+    "90 clicks per rotation, 22 microns (0.022mm) per click": "90 clics par tour, 22 microns (0.022mm) par clic",
+    "Classic Dial: 0.0833 mm per click, 12 clicks per rotation": "Molette classique : 0.0833 mm par clic, 12 clics par tour",
+    "each step is equal to 47 μm": "chaque cran équivaut à 47 μm",
+    "macro 0.1mm, micro 0.01mm": "macro 0.1mm, micro 0.01mm",
+    "micro-steps #1-20 for espresso, macro-steps #21-40 for brew": "micro-crans #1-20 pour l'expresso, macro-crans #21-40 pour le café filtre",
+    "single-step increments as small as 6 microns": "incréments par cran de seulement 6 microns",
+    "vertical burr pitch of 41.6μm per click, resulting change to target particle size around 21μm per click": "pas vertical des meules de 41.6μm par clic, variation de la taille cible des particules d'environ 21μm par clic",
+    "6063 aluminum alloy": "alliage d'aluminium 6063",
+    "ABS Plastic": "plastique ABS",
+    "ADC12 die cast and machined aluminium": "aluminium ADC12 moulé sous pression et usiné",
+    "ADC12 die-cast aluminium alloy": "alliage d'aluminium ADC12 moulé sous pression",
+    "ADC12 die-cast and machined aluminum": "aluminium ADC12 moulé sous pression et usiné",
+    "All-metal": "tout métal",
+    "Aluminium": "aluminium",
+    "Aluminium body, real oak trim": "corps en aluminium, finitions en chêne véritable",
+    "Aluminum": "aluminium",
+    "Aluminum Alloy + 304 Stainless + Silicone": "alliage d'aluminium + inox 304 + silicone",
+    "Aluminum alloy": "alliage d'aluminium",
+    "Aluminum body, plastic load bin and base, stainless steel burrs": "corps en aluminium, trémie et base en plastique, meules en acier inoxydable",
+    "Aluminum, Plastic": "aluminium, plastique",
+    "Aluminum, plastic": "aluminium, plastique",
+    "Anodised Aluminum": "aluminium anodisé",
+    "Cast zinc + plastic": "zinc moulé + plastique",
+    "High-quality ABS, PC, nylon, and POM plastics, stainless steel conical burrs, and wood accents (varies by colorway)": "plastiques ABS, PC, nylon et POM de haute qualité, meules coniques en acier inoxydable et finitions en bois (selon la couleur)",
+    "Metal": "métal",
+    "Methacrylate Resin": "résine méthacrylate",
+    "Methacrylate resin": "résine méthacrylate",
+    "Natural wood": "bois naturel",
+    "Olive wood": "bois d'olivier",
+    "Plastic": "plastique",
+    "Polished stainless steel": "acier inoxydable poli",
+    "Polished stainless steel / anthracite powder coated": "acier inoxydable poli / finition anthracite thermolaquée",
+    "Polypropylene": "polypropylène",
+    "QTP®": "QTP®",
+    "QTP® material": "matériau QTP®",
+    "Space-Grade Aluminium Alloy": "alliage d'aluminium de qualité spatiale",
+    "Stainless Steel, Aluminum": "acier inoxydable, aluminium",
+    "Stainless steel and anodized aluminium": "acier inoxydable et aluminium anodisé",
+    "Stainless steel, Steel, Polypropylene, Polyacetal, PTFE": "acier inoxydable, acier, polypropylène, polyacétal, PTFE",
+    "Walnut wood": "bois de noyer",
+    "Wood": "bois",
+    "aluminum": "aluminium",
+    "aluminum alloy 6063": "alliage d'aluminium 6063",
+    "aluminum die casting": "aluminium moulé sous pression",
+    "anodized aluminum": "aluminium anodisé",
+    "full metal body": "corps entièrement métallique",
+    "high-performance stainless steel": "acier inoxydable haute performance",
+    "high-quality aluminum; stainless steel housing or powder-coated housing in anthracite with stainless steel gear ring": "aluminium de haute qualité ; boîtier en acier inoxydable ou boîtier thermolaqué anthracite avec couronne dentée en acier inoxydable",
+    "matte black aluminum housing": "boîtier en aluminium noir mat",
+    "metal": "métal",
+    "plastic components, including the housing": "éléments en plastique, boîtier compris",
+    "stainless steel (plus wooden veneer or powder coating)": "acier inoxydable (avec placage bois ou revêtement en poudre)",
+    "wooden body": "corps en bois",
+    "1 × Crank with oak knob, lacquered black*": "1 × manivelle avec pommeau en chêne, laquée noire*",
+    "Aluminium Diecast, Polyplopylene": "aluminium moulé sous pression, polypropylène",
+    "Aluminum diecast, Polypropylene": "aluminium moulé sous pression, polypropylène",
+    "Black Crank; Big Joe knob made from solid European Oak": "manivelle noire ; pommeau Big Joe en chêne massif européen",
+    "Crank Handle with Wooden Knob": "manivelle avec pommeau en bois",
+    "Curved handle with ball knob": "manivelle incurvée avec pommeau sphérique",
+    "Foldable Handle": "manivelle pliable",
+    "Foldable handle": "manivelle pliable",
+    "Hand Crank Handle with Magnet Connection": "manivelle avec fixation magnétique",
+    "Handle / Aluminum": "manivelle / aluminium",
+    "Magnetic Hand Crank Handle": "manivelle magnétique",
+    "Magnetic crank": "manivelle magnétique",
+    "Not foldable": "non pliable",
+    "Patented Folding Handle": "manivelle pliable brevetée",
+    "Pull-to-Fold Handle": "manivelle à tirer pour la replier",
+    "Retractable Handle": "manivelle rétractable",
+    "Retractable crank (125mm when extracted)": "manivelle rétractable (125mm une fois déployée)",
+    "Retractable crank (125mm when extracted), Ergonomic handle: 3 fingers only": "manivelle rétractable (125mm une fois déployée), poignée ergonomique pour 3 doigts uniquement",
+    "Stainless steel, Polypropylene": "acier inoxydable, polypropylène",
+    "Standard Handle: ergonomic solid-metal design": "manivelle standard : conception ergonomique tout métal",
+    "The handle slots into the band for easy storage.": "la manivelle se glisse dans la bande de maintien pour un rangement facile",
+    "Walnut wood handle": "manivelle en bois de noyer",
+    "aluminum alloy": "alliage d'aluminium",
+    "crank with oak knob, natural": "manivelle avec pommeau en chêne naturel",
+    "handles that don’t fold": "manivelles non pliantes",
+    "magnetized handle": "manivelle aimantée",
+    "pivots in to nest for compact storage": "pivote pour s'emboîter et se ranger de façon compacte"
+  },
+  "search": {
+    "label": "Chercher un moulin"
+  }
+}

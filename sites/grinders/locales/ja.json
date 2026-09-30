@@ -1,0 +1,760 @@
+{
+  "noun": {
+    "one": "コーヒーグラインダー",
+    "other": "コーヒーグラインダー",
+    "a": "コーヒーグラインダー",
+    "title": "コーヒーグラインダー",
+    "titleOne": "コーヒーグラインダー"
+  },
+  "meta": {
+    "home": {
+      "title": "{site} · コーヒーグラインダーの仕様",
+      "description": "刃径、重量、容量、調整方式などの仕様を比較できます。メーカー公式情報へのリンクも掲載しています。"
+    },
+    "brands": {
+      "description": "掲載中のコーヒーグラインダーブランドを、本拠地の国別に紹介します。"
+    },
+    "brand": {
+      "description": "{hasCountry, select, yes {{country}を拠点とする} other {}}{brand}のコーヒーグラインダー{count, plural, other {#台}}の仕様を、メーカー公式情報へのリンク付きで掲載しています。"
+    },
+    "country": {
+      "title": "{country}のコーヒーグラインダー",
+      "description": "{country}に拠点を置くブランドのコーヒーグラインダー{count}台の仕様です。掲載ブランド：{brands}。"
+    },
+    "compare": {
+      "description": "コーヒーグラインダーの仕様を並べて比較できます。メーカー公式情報へのリンクも掲載しています。"
+    },
+    "glossary": {
+      "title": "コーヒーグラインダー用語集",
+      "description": "刃径、刃の形状、調整方式など、各仕様の意味と見方を解説します。"
+    },
+    "term": {
+      "description": "{summary}読み方と、掲載中のコーヒーグラインダーにおける一般的な範囲を解説します。"
+    },
+    "rankings": {
+      "description": "刃径、重量、ホッパー容量、挽く速度でコーヒーグラインダーをランキングします。"
+    }
+  },
+  "catalog": {
+    "heading": "コーヒーグラインダーの仕様"
+  },
+  "groups": {
+    "basics": "基本",
+    "burrs": "刃",
+    "grinding": "挽き目・調整",
+    "size": "容量・サイズ",
+    "electrical": "電気仕様"
+  },
+  "params": {
+    "grinder_type": {
+      "name": "種類",
+      "term": "グラインダーの種類",
+      "description": "電動グラインダーはモーターで動き、手挽きミルは手で回します。",
+      "options": {
+        "electric": "電動",
+        "manual": "手挽き"
+      },
+      "guide": [
+        "電動グラインダーは毎日の使用や多めの抽出に向いており、自宅でエスプレッソを淹れる場合にも一般的な選択肢です。",
+        "手挽きミルは電源が不要で静かに使え、持ち運びにも便利ですが、一杯分を挽くのに時間と手間がかかります。"
+      ]
+    },
+    "brew_methods": {
+      "name": "抽出方法",
+      "description": "メーカーが対応する抽出方法として挙げているものです。",
+      "options": {
+        "espresso": "エスプレッソ",
+        "filter": "フィルター",
+        "French press": "フレンチプレス",
+        "AeroPress": "エアロプレス",
+        "cold brew": "コールドブリュー",
+        "moka pot": "マキネッタ",
+        "Turkish": "ターキッシュコーヒー"
+      },
+      "guide": [
+        "メーカーによる対応方法の一覧です。エスプレッソには細かく正確な調整が必要で、フィルター抽出では均一で粗めの粉が適しています。"
+      ]
+    },
+    "release_year": {
+      "name": "発売年",
+      "description": "グラインダーが初めて発売された年です。",
+      "guide": [
+        "メーカーまたは発売発表で確認できる場合に限り、発売年を掲載します。新しい製品には、より新しい刃や機能が採用されていることがあります。"
+      ]
+    },
+    "made_in": {
+      "name": "製造国",
+      "description": "メーカーが公表している製造地です。",
+      "guide": [
+        "メーカーの「Made in」または「Manufactured in」の表記をもとにしています。記載がない場合は空欄です。",
+        "製造地とブランドの本拠地は異なる場合があるため、それぞれ別に掲載しています。"
+      ]
+    },
+    "body_material": {
+      "name": "本体",
+      "term": "本体素材",
+      "description": "本体の主な素材です。",
+      "guide": [
+        "金属製の本体は頑丈に感じられ、重量も増します。樹脂製なら軽量です。挽き目への影響は、本体より刃のほうが大きいです。"
+      ]
+    },
+    "handle": {
+      "name": "ハンドル",
+      "description": "ハンドルの形状または素材です。",
+      "guide": [
+        "手挽きミルはハンドルが長いほど軽い力で回せます。折りたたみ式や取り外し式なら、よりコンパクトに収納できます。"
+      ]
+    },
+    "burr_shape": {
+      "name": "刃の形状",
+      "description": "フラット刃は平行に並んだ二つのリング状の刃です。コニカル刃はリング状の刃の内側で円錐状の刃が回転します。",
+      "options": {
+        "flat": "フラット刃",
+        "conical": "コニカル刃"
+      },
+      "guide": [
+        "どちらの形状でも良質な粉を挽けます。フラット刃は大型の電動グラインダーに、コニカル刃は手挽きミルや小型の電動モデルによく使われます。"
+      ]
+    },
+    "burr_diameter": {
+      "name": "刃径",
+      "description": "刃のセットの公称直径です。",
+      "best": "最大",
+      "more": "刃径が大きい",
+      "less": "刃径が小さい",
+      "guide": [
+        "刃が大きいほど粉を切る面積が広くなるため、一般に速く挽け、熱もこもりにくくなります。",
+        "形状が同じもの同士で比較してください。48 mmのコニカル刃と48 mmのフラット刃は同等ではありません。"
+      ]
+    },
+    "burr_material": {
+      "name": "刃の材質",
+      "description": "刃に使われている素材です。",
+      "guide": [
+        "刃の多くは硬化処理したスチール製ですが、セラミック製やコーティング仕様もあります。素材は主に刃の切れ味が続く期間に影響します。"
+      ]
+    },
+    "burr_model": {
+      "name": "刃のモデル",
+      "description": "メーカーが付けた刃のセットの名称です。",
+      "guide": [
+        "メーカーは同じ刃のセットを複数のモデルで使うことがあります。同じ刃のモデルなら、粉を切る形状も同じです。"
+      ]
+    },
+    "adjustment": {
+      "name": "調整方式",
+      "description": "段階式は決まった設定をクリックで切り替え、無段階は連続的に調整できます。",
+      "options": {
+        "stepped": "段階式",
+        "stepless": "無段階"
+      },
+      "guide": [
+        "段階式は決まった設定をクリックで切り替えるため、同じ設定に戻しやすい方式です。",
+        "無段階は連続的に調整でき、段階の間も細かく合わせられます。エスプレッソに便利です。"
+      ]
+    },
+    "settings": {
+      "name": "設定数",
+      "term": "挽き目設定",
+      "description": "メーカー公表の挽き目設定の数または名称です。",
+      "guide": [
+        "設定数が多いほど細かく調整できますが、数だけでは各段階の幅はわかりません。記載があれば調整幅も確認してください。"
+      ]
+    },
+    "adjustment_resolution": {
+      "name": "調整幅",
+      "description": "設定間の最小の変化幅です。",
+      "guide": [
+        "調整幅が小さいほど細かく設定できます。メーカーによってクリックあたりのマイクロン数や、マクロ・マイクロ段階など表記が異なるため、同じ基準で比較してください。"
+      ]
+    },
+    "grind_speed": {
+      "name": "挽く速度",
+      "description": "一秒あたりに挽けるコーヒーのグラム数です。",
+      "best": "最速",
+      "more": "挽く速度が速い",
+      "less": "挽く速度が遅い",
+      "guide": [
+        "一秒あたりに挽けるコーヒーのグラム数です。多めに挽く場合は重要ですが、一杯分なら差は数秒程度です。"
+      ]
+    },
+    "scale_dosing": {
+      "name": "内蔵スケール",
+      "description": "重量を基準に豆を計量できるかどうかです。",
+      "guide": [
+        "内蔵スケールがあれば、設定した重量でグラインダーが停止するため、別のスケールは不要です。"
+      ]
+    },
+    "capacity": {
+      "name": "ホッパー",
+      "term": "ホッパー容量",
+      "description": "ホッパーに入る豆の最大量です。",
+      "best": "最大",
+      "more": "ホッパー容量が大きい",
+      "less": "ホッパー容量が小さい",
+      "guide": [
+        "豆をグラインダーに入れたまま保管する場合は、大きなホッパーが便利です。シングルドーズ式は一回分ずつ計量して挽くため、ホッパーが小さくなっています。"
+      ]
+    },
+    "weight": {
+      "name": "重量",
+      "description": "梱包を除いた重量です。",
+      "best": "最軽量",
+      "more": "重い",
+      "less": "軽い",
+      "guide": [
+        "重い電動グラインダーは頑丈な傾向があり、カウンター上でも安定します。手挽きミルは軽いほど持ちやすく、持ち運びにも便利です。"
+      ]
+    },
+    "height": {
+      "name": "高さ",
+      "description": "本体全体の高さです。",
+      "more": "背が高い",
+      "less": "背が低い",
+      "guide": [
+        "ホッパーを取り付けた状態で、吊り戸棚の下に収まる高さか確認してください。"
+      ]
+    },
+    "width": {
+      "name": "幅",
+      "description": "本体全体の幅です。",
+      "more": "幅が広い",
+      "less": "幅が狭い",
+      "guide": [
+        "幅から、グラインダーに必要なカウンターのスペースがわかります。"
+      ]
+    },
+    "length": {
+      "name": "奥行き",
+      "description": "前面から背面までの全体の奥行きです。",
+      "more": "奥行きが深い",
+      "less": "奥行きが浅い",
+      "guide": [
+        "カウンターや棚の奥行きが限られている場合は、奥行きが重要です。"
+      ]
+    },
+    "power": {
+      "name": "消費電力",
+      "description": "定格入力電力です。",
+      "more": "消費電力が大きい",
+      "less": "消費電力が小さい",
+      "guide": [
+        "モーターの定格入力電力をワットで示します。硬い豆をどれだけ挽きやすいかの目安になりますが、刃のサイズや設計のほうが重要です。"
+      ]
+    },
+    "rpm": {
+      "name": "刃の回転速度",
+      "description": "刃が回転する速さです。",
+      "more": "刃の回転が速い",
+      "less": "刃の回転が遅い",
+      "guide": [
+        "刃が一分間に回転する数です。回転が遅いと、熱や静電気を抑えられることがあります。"
+      ]
+    },
+    "manual_url": {
+      "name": "取扱説明書",
+      "description": "メーカー製品マニュアルへのリンクです。"
+    }
+  },
+  "scenes": {
+    "electric": {
+      "label": "電動",
+      "title": "電動グラインダー",
+      "results": "{count, plural, other {#台の電動グラインダー}}"
+    },
+    "manual": {
+      "label": "手挽きミル",
+      "title": "手挽きミル",
+      "results": "{count, plural, other {#台の手挽きミル}}"
+    },
+    "flat": {
+      "label": "フラット刃",
+      "title": "フラット刃のグラインダー",
+      "results": "{count, plural, other {#台のフラット刃グラインダー}}"
+    },
+    "conical": {
+      "label": "コニカル刃",
+      "title": "コニカル刃のグラインダー",
+      "results": "{count, plural, other {#台のコニカル刃グラインダー}}"
+    },
+    "large-burrs": {
+      "label": "大径刃",
+      "title": "刃径60 mm以上のグラインダー",
+      "results": "{count, plural, other {#台の刃径60 mm以上のグラインダー}}"
+    },
+    "stepless": {
+      "label": "無段階調整",
+      "title": "無段階調整のグラインダー",
+      "results": "{count, plural, other {#台の無段階調整グラインダー}}"
+    },
+    "portable": {
+      "label": "携帯向け",
+      "title": "持ち運びやすい手挽きミル",
+      "results": "{count, plural, other {#台の携帯向け手挽きミル}}"
+    },
+    "scale": {
+      "label": "内蔵スケール",
+      "title": "内蔵スケール付きグラインダー",
+      "results": "{count, plural, other {#台の内蔵スケール付きグラインダー}}"
+    },
+    "espresso": {
+      "label": "エスプレッソ",
+      "title": "エスプレッソ用グラインダー",
+      "results": "{count, plural, other {#台のエスプレッソ用グラインダー}}"
+    },
+    "pour-over": {
+      "label": "ハンドドリップ",
+      "title": "ハンドドリップ用グラインダー",
+      "results": "{count, plural, other {#台のハンドドリップ用グラインダー}}"
+    }
+  },
+  "filters": {
+    "type": {
+      "title": "グラインダーの種類",
+      "help": "電動グラインダーはモーターで動き、手挽きミルはハンドルを回して挽きます。",
+      "any": "すべての種類"
+    },
+    "burr": {
+      "title": "刃径",
+      "help": "刃のセットの公称直径です。",
+      "any": "すべての刃径",
+      "chip": "刃径 {range}",
+      "presets": {
+        "small": "50 mm未満",
+        "mid": "50～59 mm",
+        "large": "60 mm以上"
+      }
+    },
+    "weight": {
+      "title": "重量",
+      "help": "梱包を除いた製品重量です。"
+    },
+    "shape": {
+      "title": "刃の形状",
+      "help": "フラット刃は平行に並んだ二つのリング状の刃です。コニカル刃はリング状の刃の内側で円錐状の刃が回転します。",
+      "any": "すべての形状",
+      "chips": {
+        "flat": "フラット刃",
+        "conical": "コニカル刃"
+      }
+    },
+    "adjustment": {
+      "title": "調整方式",
+      "help": "段階式は決まった設定をクリックで切り替え、無段階は連続的に調整できます。"
+    },
+    "scale": {
+      "label": "内蔵スケール"
+    }
+  },
+  "sort": {
+    "burr": {
+      "desc": {
+        "short": "最大",
+        "label": "最大の刃径"
+      },
+      "asc": {
+        "short": "最小",
+        "label": "最小の刃径"
+      }
+    },
+    "weight": {
+      "asc": {
+        "short": "最軽量"
+      },
+      "desc": {
+        "short": "最重量"
+      }
+    },
+    "capacity": {
+      "desc": {
+        "short": "最大",
+        "label": "最大のホッパー容量"
+      },
+      "asc": {
+        "short": "最小",
+        "label": "最小のホッパー容量"
+      }
+    },
+    "speed": {
+      "desc": {
+        "short": "最速",
+        "label": "挽く速度が最速"
+      },
+      "asc": {
+        "short": "最も遅い",
+        "label": "挽く速度が最遅"
+      }
+    },
+    "height": {
+      "asc": {
+        "short": "最も低い"
+      },
+      "desc": {
+        "short": "最も高い"
+      }
+    },
+    "width": {
+      "asc": {
+        "short": "最も狭い"
+      },
+      "desc": {
+        "short": "最も広い"
+      }
+    },
+    "depth": {
+      "asc": {
+        "short": "最も浅い"
+      },
+      "desc": {
+        "short": "最も深い"
+      }
+    },
+    "power": {
+      "desc": {
+        "short": "最大",
+        "label": "最大の消費電力"
+      },
+      "asc": {
+        "short": "最小",
+        "label": "最小の消費電力"
+      }
+    },
+    "rpm": {
+      "desc": {
+        "short": "最速",
+        "label": "刃の回転が最速"
+      },
+      "asc": {
+        "short": "最も遅い",
+        "label": "刃の回転が最遅"
+      }
+    }
+  },
+  "phrases": {
+    "subtitle": "{grinder_type_option, select, manual {手挽きミル} electric {電動グラインダー} other {コーヒーグラインダー}}{burr_shape_option, select, flat {（フラット刃）} conical {（コニカル刃）} other {}}",
+    "headlineSuffix": "{burr_shape_option, select, flat {フラット刃} conical {コニカル刃} other {刃}}",
+    "summary": {
+      "burr_diameter": "刃径{burr_diameter}"
+    },
+    "card": {
+      "burr_shape": "{burr_shape_option, select, flat {フラット刃} conical {コニカル刃} other {}}"
+    },
+    "rankingFacts": {
+      "burr_diameter": "{burr_diameter}の{burr_shape_option, select, flat {フラット刃} conical {コニカル刃} other {刃}}"
+    },
+    "comparison": "刃径{a}と{b}を比較"
+  },
+  "highlights": {
+    "burrs": {
+      "title": "{burr_diameter}の{burr_shape_option, select, flat {フラット刃} conical {コニカル刃} other {刃}}",
+      "text": "{hasPosition, select, yes {{position}。} other {メーカー公称の刃径です。}}"
+    },
+    "adjustment": {
+      "stepless": {
+        "title": "無段階調整",
+        "text": "挽き目を固定のクリック段階なしで連続的に調整できます。"
+      },
+      "stepped": {
+        "title": "段階式調整",
+        "text": "{hasDetail, select, yes {{detail}。} other {固定された段階で調整します。}}"
+      }
+    },
+    "scale": {
+      "title": "内蔵スケール",
+      "text": "重量を基準に計量できるため、別のスケールは不要です。"
+    },
+    "portable": {
+      "title": "持ち運びに便利",
+      "text": "重量は{weight}です。"
+    }
+  },
+  "superlatives": {
+    "burr_diameter": {
+      "label": "最大の刃径",
+      "text": "掲載中の{count}台の中で、刃のセットが最も大きいモデルです。"
+    },
+    "weight": {
+      "label": "最軽量",
+      "text": "掲載中の{count}台の中で最も軽量です。"
+    },
+    "capacity": {
+      "label": "最大のホッパー",
+      "text": "掲載中の{count}台の中で、豆を最も多く入れられます。"
+    },
+    "grind_speed": {
+      "label": "最速",
+      "text": "掲載中の{count}台の中で、公称の挽く速度が最も速いモデルです。"
+    }
+  },
+  "questions": {
+    "burrs": {
+      "question": "{name}にはどの刃が使われていますか？",
+      "answer": "{has_burr_diameter, select, yes {{burr_diameter}の{burr_shape_option, select, flat {フラット刃} conical {コニカル刃} other {刃}}} other {{burr_shape_option, select, flat {フラット刃} conical {コニカル刃} other {刃}}}}{has_burr_model, select, yes {（{burr_model}）} other {}}です。"
+    },
+    "adjustment": {
+      "question": "{name}は無段階調整ですか？",
+      "answer": "{adjustment_option, select, stepless {はい。挽き目を固定の段階なしで連続的に調整できます。} other {いいえ。段階式です{has_settings, select, yes {（設定：{settings}）} other {}}。}}"
+    },
+    "weight": {
+      "question": "{name}の重量はどのくらいですか？",
+      "answer": "{weight}です。"
+    },
+    "capacity": {
+      "question": "{name}には豆がどのくらい入りますか？",
+      "answer": "ホッパーには最大{capacity}の豆が入ります。"
+    },
+    "scale": {
+      "question": "{name}には内蔵スケールがありますか？",
+      "answer": "{scale_dosing_option, select, yes {はい。重量を基準に計量できます。} other {いいえ。}}"
+    },
+    "speed": {
+      "question": "{name}はどのくらいの速さで挽けますか？",
+      "answer": "{grind_speed}です。"
+    }
+  },
+  "rankings": {
+    "titles": {
+      "burr_diameter": {
+        "all": "刃径が大きいグラインダー",
+        "electric": "刃径が大きい電動グラインダー",
+        "manual": "刃径が大きい手挽きミル"
+      },
+      "weight": {
+        "all": "軽量グラインダー",
+        "electric": "軽量電動グラインダー",
+        "manual": "軽量手挽きミル"
+      },
+      "capacity": {
+        "all": "ホッパー容量が大きいグラインダー",
+        "electric": "ホッパー容量が大きい電動グラインダー",
+        "manual": "ホッパー容量が大きい手挽きミル"
+      },
+      "grind_speed": {
+        "all": "挽く速度が速いグラインダー",
+        "electric": "挽く速度が速い電動グラインダー",
+        "manual": "挽く速度が速い手挽きミル"
+      }
+    }
+  },
+  "differences": {
+    "options": {
+      "grinder_type": "{value, select, manual {手挽きミルです} electric {電動グラインダーです} other {{value}です}}",
+      "burr_shape": "{value, select, flat {フラット刃です} conical {コニカル刃です} other {{value}の刃です}}",
+      "adjustment": "{value, select, stepless {無段階調整です} stepped {段階式調整です} other {{value}です}}"
+    },
+    "numbers": {
+      "burr_diameter": {
+        "pair": "{name}の刃径は{value}で、{other}より大きいです。",
+        "group": "最大の刃径：{name}（{value}）。"
+      },
+      "weight": {
+        "pair": "{name}の重量は{value}で、{other}より軽いです。",
+        "group": "最軽量：{name}（{value}）。"
+      },
+      "capacity": {
+        "pair": "{name}のホッパー容量は{value}で、{other}より大きいです。",
+        "group": "最大のホッパー容量：{name}（{value}）。"
+      },
+      "grind_speed": {
+        "pair": "{name}の挽く速度は{value}で、{other}より速いです。",
+        "group": "最速：{name}（{value}）。"
+      }
+    },
+    "flags": {
+      "scale_dosing": "内蔵スケールがあるのは{name}だけです。"
+    }
+  },
+  "position": {
+    "every": "他の{peers, select, electric {電動グラインダー} manual {手挽きミル} other {コーヒーグラインダー}}すべてより{phrase}です",
+    "share": "同じ{peers, select, electric {電動グラインダー} manual {手挽きミル} other {コーヒーグラインダー}}のうち{percent}より{phrase}です",
+    "average": "同じ{peers, select, electric {電動グラインダー} manual {手挽きミル} other {コーヒーグラインダー}}の中では平均的です"
+  },
+  "glossaryLinks": {
+    "burrSize": "刃径別に見るグラインダー",
+    "weight": "重量別に見るグラインダー",
+    "capacity": "ホッパー容量別に見るグラインダー"
+  },
+  "values": {
+    "420 stainless, 5-axis CNC machining, 58 HRC": "420ステンレス鋼、5軸CNC加工、58 HRC",
+    "420S/S": "420S/S",
+    "Ceramic": "セラミック",
+    "DLC": "DLC",
+    "Gold Energy": "Gold Energy",
+    "Hardened Steel (62 HRC)": "焼入れ鋼（62 HRC）",
+    "Hardened stainless steel": "焼入れステンレス鋼",
+    "Hardened steel": "焼入れ鋼",
+    "High nitrogen 420 Stainless Steel SUS420": "高窒素420ステンレス鋼 SUS420",
+    "High-Quality-Tool-Steel (ring burr) / Machining Steel (cone burr)": "高品質工具鋼（リング刃）／加工鋼（コニカル刃）",
+    "High-nitrogen 420 stainless steel": "高窒素420ステンレス鋼",
+    "High-nitrogen alloy (NITRO BLADE)": "高窒素合金（NITRO BLADE）",
+    "M340 stainless steel": "M340ステンレス鋼",
+    "Machining Steel": "加工鋼",
+    "Pure Diamond (patented Eureka)": "純ダイヤモンド（Eureka特許）",
+    "Red Titanium coating": "レッドチタンコーティング",
+    "SUS420 Hardened Stainless Steel": "SUS420焼入れステンレス鋼",
+    "SUS420 hardened stainless steel, 58 HRC, 6-axis CNC": "SUS420焼入れステンレス鋼、58 HRC、6軸CNC加工",
+    "SUS420 stainless steel": "SUS420ステンレス鋼",
+    "Special steel": "特殊鋼",
+    "Stainless Steel": "ステンレス鋼",
+    "Stainless steel": "ステンレス鋼",
+    "Steel": "鋼",
+    "ceramic (Ditting)": "セラミック（Ditting）",
+    "hardened steel": "焼入れ鋼",
+    "high-alloyed high-nitrogen Nitro Blade ® stainless steel": "高合金・高窒素Nitro Blade ®ステンレス鋼",
+    "high-performance stainless steel alloy Nitro Rex®": "高性能ステンレス合金Nitro Rex®",
+    "high-quality steel": "高品質鋼",
+    "low-carbon/high-nitrogen alloy": "低炭素・高窒素合金",
+    "proprietary NITRO REX® steel": "独自開発NITRO REX®鋼",
+    "special steel": "特殊鋼",
+    "stainless steel": "ステンレス鋼",
+    "steel": "鋼",
+    "steel (Ditting)": "鋼（Ditting）",
+    "steel (Etzinger, Liechtenstein)": "鋼（Etzinger、リヒテンシュタイン）",
+    "titanium coated": "チタンコーティング",
+    "10 numbers / 100 clicks per rotation": "1回転あたり10目盛り／100クリック",
+    "10 numbers / 30 clicks per round": "1周あたり10目盛り／30クリック",
+    "11 settings with 31 total steps": "11段階、全31ステップ",
+    "12 clicks per rotation": "1回転あたり12クリック",
+    "15 settings and 29 micro-adjustments": "15段階、マイクロ調整29段階",
+    "150 settings": "150段階",
+    "16 Macro": "マクロ16段階",
+    "16 macro steps per rotation / 48 total clicks; finest grind setting 3": "1回転あたりマクロ16段階／合計48クリック、最も細かい挽き目設定は3",
+    "220 grind settings": "挽き目220段階",
+    "260 grind settings": "挽き目260段階",
+    "28/16 steps/clicks from 1 – 29/16": "1 – 29/16における28/16ステップ／クリック",
+    "30 clicks": "30クリック",
+    "30 clicks / 10 numbers Per Round": "1周あたり30クリック／10目盛り",
+    "30 clicks per rotation": "1回転あたり30クリック",
+    "30 clicks per rotation (0 to 90 clicks)": "1回転あたり30クリック（0～90クリック）",
+    "30 stepped settings": "30段階調整",
+    "30-click adjustment per rotation": "1回転あたり30クリック調整",
+    "30-click system per rotation": "1回転あたり30クリック方式",
+    "36 distinct settings": "独立した36段階調整",
+    "40 Notches": "40目盛り",
+    "40 grind settings": "挽き目40段階",
+    "40 individual grind settings": "個別の挽き目設定40段階",
+    "40 settings": "40段階",
+    "48 adjustable settings": "調整可能な48段階",
+    "60 clicks per rotation": "1回転あたり60クリック",
+    "60 grind settings": "挽き目60段階",
+    "70 precise settings": "精密な70段階調整",
+    "88 settings": "88段階",
+    "9 macro settings × 31 micro steps per rotation": "1回転あたりマクロ9段階 × マイクロ31ステップ",
+    "9 numbers per rotation, 90 clicks per rotation": "1回転あたり9目盛り、90クリック",
+    "90 steps per rotation": "1回転あたり90ステップ",
+    "About 36 settings": "約36段階",
+    "Espresso 1-15 clicks; Moka 5-20 clicks; Pourover 50-80 clicks; French Press 80-90 clicks": "エスプレッソ 1-15クリック、モカ 5-20クリック、ハンドドリップ 50-80クリック、フレンチプレス 80-90クリック",
+    "Infinite stepless dial": "無段階調整ダイヤル",
+    "One rotation. All filter settings.": "1回転でフィルター向け全設定に対応",
+    "Over 100 clicks": "100クリック以上",
+    "Over 140 steps": "140ステップ以上",
+    "The macro adjust includes 16 steps (à 0.1mm)": "マクロ調整は16段階（各0.1mm）",
+    "micro/macro": "マイクロ／マクロ",
+    "0.015 mm per click": "1クリックあたり0.015 mm",
+    "0.015 mm per grid": "1目盛りあたり0.015 mm",
+    "0.01mm/setting": "0.01mm／段階",
+    "0.0233 mm per click": "1クリックあたり0.0233 mm",
+    "0.025mm adjustments": "0.025mm調整",
+    "0.02mm per step": "1ステップあたり0.02mm",
+    "0.031 mm per click": "1クリックあたり0.031 mm",
+    "0.0833 mm per click, 12 clicks per rotation": "1クリックあたり0.0833 mm、1回転あたり12クリック",
+    "0.1mm per step": "1ステップあたり0.1mm",
+    "0.1mm per step (macro); 0.01mm/setting (micro)": "マクロは1ステップあたり0.1mm、マイクロは0.01mm／段階",
+    "10 macro settings × 22 micro steps per rotation": "1回転あたりマクロ10段階 × マイクロ22ステップ",
+    "10 macro settings × 26 micro steps per rotation": "1回転あたりマクロ10段階 × マイクロ26ステップ",
+    "10 microns": "10 µm",
+    "10 microns each": "各10 µm",
+    "10 microns per indicated step": "表示1ステップあたり10 µm",
+    "10µm each step": "各ステップ10 µm",
+    "10µm steps": "10 µmステップ",
+    "12.5 microns per click": "1クリックあたり12.5 µm",
+    "12.5 microns per step": "1ステップあたり12.5 µm",
+    "15 microns per click": "1クリックあたり15 µm",
+    "15-micron precision per click": "1クリックあたり15 µmの精度",
+    "20 microns per click": "1クリックあたり20 µm",
+    "33-micron step": "33 µmステップ",
+    "5 microns per step": "1ステップあたり5 µm",
+    "8 microns per click": "1クリックあたり8 µm",
+    "88 steps à 0.02mm": "0.02mm刻みで88ステップ",
+    "90 clicks per rotation, 22 microns (0.022mm) per click": "1回転あたり90クリック、1クリックあたり22 µm（0.022mm）",
+    "Classic Dial: 0.0833 mm per click, 12 clicks per rotation": "Classic Dial：1クリックあたり0.0833 mm、1回転あたり12クリック",
+    "each step is equal to 47 μm": "1ステップあたり47 µm",
+    "macro 0.1mm, micro 0.01mm": "マクロ0.1mm、マイクロ0.01mm",
+    "micro-steps #1-20 for espresso, macro-steps #21-40 for brew": "エスプレッソはマイクロステップ#1-20、ハンドドリップはマクロステップ#21-40",
+    "single-step increments as small as 6 microns": "最小6 µm刻みのシングルステップ調整",
+    "vertical burr pitch of 41.6μm per click, resulting change to target particle size around 21μm per click": "垂直刃のピッチは1クリックあたり41.6 µm、目標粒径の変化は1クリックあたり約21 µm",
+    "6063 aluminum alloy": "6063アルミニウム合金",
+    "ABS Plastic": "ABS樹脂",
+    "ADC12 die cast and machined aluminium": "ADC12アルミダイカスト・切削加工",
+    "ADC12 die-cast aluminium alloy": "ADC12アルミダイカスト合金",
+    "ADC12 die-cast and machined aluminum": "ADC12アルミダイカスト・切削加工",
+    "All-metal": "オールメタル",
+    "Aluminium": "アルミニウム",
+    "Aluminium body, real oak trim": "アルミニウム製ボディ、天然オーク材の装飾",
+    "Aluminum": "アルミニウム",
+    "Aluminum Alloy + 304 Stainless + Silicone": "アルミニウム合金＋304ステンレス鋼＋シリコーン",
+    "Aluminum alloy": "アルミニウム合金",
+    "Aluminum body, plastic load bin and base, stainless steel burrs": "アルミニウム製ボディ、樹脂製ホッパーとベース、ステンレス製刃",
+    "Aluminum, Plastic": "アルミニウム、樹脂",
+    "Aluminum, plastic": "アルミニウム、樹脂",
+    "Anodised Aluminum": "アルマイト処理アルミニウム",
+    "Cast zinc + plastic": "亜鉛ダイカスト＋樹脂",
+    "High-quality ABS, PC, nylon, and POM plastics, stainless steel conical burrs, and wood accents (varies by colorway)": "高品質ABS、PC、ナイロン、POM樹脂、ステンレス製コニカル刃、木製アクセント（カラーにより異なる）",
+    "Metal": "金属",
+    "Methacrylate Resin": "メタクリル樹脂",
+    "Methacrylate resin": "メタクリル樹脂",
+    "Natural wood": "天然木",
+    "Olive wood": "オリーブ材",
+    "Plastic": "樹脂",
+    "Polished stainless steel": "研磨仕上げステンレス鋼",
+    "Polished stainless steel / anthracite powder coated": "研磨仕上げステンレス鋼／アンスラサイト粉体塗装",
+    "Polypropylene": "ポリプロピレン",
+    "QTP®": "QTP®",
+    "QTP® material": "QTP®素材",
+    "Space-Grade Aluminium Alloy": "宇宙グレードアルミニウム合金",
+    "Stainless Steel, Aluminum": "ステンレス鋼、アルミニウム",
+    "Stainless steel and anodized aluminium": "ステンレス鋼、アルマイト処理アルミニウム",
+    "Stainless steel, Steel, Polypropylene, Polyacetal, PTFE": "ステンレス鋼、鋼、ポリプロピレン、ポリアセタール、PTFE",
+    "Walnut wood": "ウォールナット材",
+    "Wood": "木材",
+    "aluminum": "アルミニウム",
+    "aluminum alloy 6063": "アルミニウム合金6063",
+    "aluminum die casting": "アルミダイカスト",
+    "anodized aluminum": "アルマイト処理アルミニウム",
+    "full metal body": "フルメタルボディ",
+    "high-performance stainless steel": "高性能ステンレス鋼",
+    "high-quality aluminum; stainless steel housing or powder-coated housing in anthracite with stainless steel gear ring": "高品質アルミニウム；ステンレス製ハウジング、またはアンスラサイト粉体塗装ハウジング（ステンレス製ギアリング付き）",
+    "matte black aluminum housing": "マットブラックアルミニウム製ハウジング",
+    "metal": "金属",
+    "plastic components, including the housing": "ハウジングを含む樹脂部品",
+    "stainless steel (plus wooden veneer or powder coating)": "ステンレス鋼（木目化粧板または粉体塗装仕上げ）",
+    "wooden body": "木製ボディ",
+    "1 × Crank with oak knob, lacquered black*": "1 × オーク材ノブ付きクランク、黒色ラッカー仕上げ*",
+    "Aluminium Diecast, Polyplopylene": "アルミダイカスト、ポリプロピレン",
+    "Aluminum diecast, Polypropylene": "アルミダイカスト、ポリプロピレン",
+    "Black Crank; Big Joe knob made from solid European Oak": "ブラッククランク；ヨーロピアンオーク無垢材製Big Joeノブ",
+    "Crank Handle with Wooden Knob": "木製ノブ付きクランクハンドル",
+    "Curved handle with ball knob": "ボールノブ付きカーブハンドル",
+    "Foldable Handle": "折りたたみ式ハンドル",
+    "Foldable handle": "折りたたみ式ハンドル",
+    "Hand Crank Handle with Magnet Connection": "マグネット着脱式クランクハンドル",
+    "Handle / Aluminum": "ハンドル／アルミニウム",
+    "Magnetic Hand Crank Handle": "マグネット着脱式クランクハンドル",
+    "Magnetic crank": "マグネット式クランク",
+    "Not foldable": "折りたたみ不可",
+    "Patented Folding Handle": "特許取得の折りたたみ式ハンドル",
+    "Pull-to-Fold Handle": "引いて折りたたむハンドル",
+    "Retractable Handle": "伸縮式ハンドル",
+    "Retractable crank (125mm when extracted)": "伸縮式クランク（伸長時125mm）",
+    "Retractable crank (125mm when extracted), Ergonomic handle: 3 fingers only": "伸縮式クランク（伸長時125mm）、人間工学に基づく3本指用ハンドル",
+    "Stainless steel, Polypropylene": "ステンレス鋼、ポリプロピレン",
+    "Standard Handle: ergonomic solid-metal design": "標準ハンドル：人間工学に基づく金属一体型デザイン",
+    "The handle slots into the band for easy storage.": "ハンドルはバンドに差し込んで収納可能",
+    "Walnut wood handle": "ウォールナット材ハンドル",
+    "aluminum alloy": "アルミニウム合金",
+    "crank with oak knob, natural": "ナチュラル（無着色）オーク材ノブ付きクランク",
+    "handles that don’t fold": "折りたたみ不可のハンドル",
+    "magnetized handle": "磁石式ハンドル",
+    "pivots in to nest for compact storage": "回転して折りたたみ、コンパクトに収納"
+  }
+}

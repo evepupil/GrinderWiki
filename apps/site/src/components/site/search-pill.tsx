@@ -2,7 +2,16 @@
 
 import Image from "next/image";
 import { Search } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,6 +67,30 @@ function segmentsOf(i18n: I18n): Segment[] {
           }));
     return [{ filter, choices: [any, ...choices] }];
   });
+}
+
+/** 中日韩文字、全角符号所在的码位区间，这些字一个占两个字母宽。 */
+const WIDE_RANGES: readonly (readonly [number, number])[] = [
+  [0x1100, 0x115f],
+  [0x2e80, 0xa4cf],
+  [0xac00, 0xd7a3],
+  [0xf900, 0xfaff],
+  [0xfe30, 0xfe4f],
+  [0xff00, 0xff60],
+  [0xffe0, 0xffe6],
+];
+
+/**
+ * 电脑上搜索框的宽度：放得下占位字（例如法语 Chercher un moulin），最窄 10rem、最宽 15rem；
+ * 英语「Search grinders」在最窄的 10rem 以内。字宽按拉丁字母的平均宽度 0.55em 估（留了一点余量），
+ * 不用 ch：它是数字 0 的宽度，比平均字母宽，会把短句也算宽。
+ */
+function searchWidth(placeholder: string): string {
+  const units = [...placeholder].reduce((sum, char) => {
+    const point = char.codePointAt(0) ?? 0;
+    return sum + (WIDE_RANGES.some(([from, to]) => point >= from && point <= to) ? 2 : 1);
+  }, 0);
+  return `max(10rem, min(calc(${(units * 0.55).toFixed(2)}em + 2.25rem), 15rem))`;
 }
 
 /** 网址里的值不在常用选项里时（例如在筛选面板里拖出来的区间），照实写出来。 */
@@ -186,7 +219,8 @@ function SearchPillInner({ items, initialQuery, params }: InnerProps) {
             }}
             onFocus={() => setOpen(true)}
             onKeyDown={onKeyDown}
-            className="h-full min-w-0 flex-1 rounded-full bg-transparent px-3 text-sm font-medium placeholder:font-medium placeholder:text-foreground focus-visible:outline-none md:w-40 md:flex-none md:pl-6 [&::-webkit-search-cancel-button]:hidden"
+            style={{ "--search-width": searchWidth(searchLabel) } as CSSProperties}
+            className="h-full min-w-0 flex-1 rounded-full bg-transparent px-3 text-sm font-medium placeholder:font-medium placeholder:text-foreground focus-visible:outline-none md:w-[var(--search-width)] md:flex-initial md:pl-6 [&::-webkit-search-cancel-button]:hidden"
           />
           {segments.map((segment) => {
             const value = params.get(segment.filter.id);
@@ -286,7 +320,7 @@ function SegmentMenu({ label, muted, choices, selectedId, onSelect }: SegmentMen
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "hidden h-full min-w-28 items-center justify-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted data-[state=open]:bg-muted md:flex",
+          "hidden h-full min-w-28 shrink-0 items-center justify-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted data-[state=open]:bg-muted md:flex",
           muted && "text-muted-foreground",
         )}
       >

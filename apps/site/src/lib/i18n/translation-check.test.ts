@@ -8,6 +8,8 @@ const source = {
   phrases: { suffix: "{shape, select, flat {flat burrs} conical {conical burrs} other {burrs}}" },
   params: { weight: { name: "Weight", guide: ["One.", "Two."] } },
   values: { Aluminum: "Aluminum" },
+  countries: { inSentence: { US: "the United States" } },
+  units: { mm: "mm" },
 };
 
 describe("checkTranslation", () => {
@@ -22,6 +24,8 @@ describe("checkTranslation", () => {
         phrases: { suffix: "{shape, select, flat {Flachmahlscheiben} other {Mahlscheiben}}" },
         params: { weight: { name: "Gewicht", guide: ["Eins."] } },
         values: { Aluminum: "Aluminium", "anything goes": "…" },
+        countries: { inSentence: { US: "den USA", CH: "der Schweiz" } },
+        units: { rpm: "U/min" },
       },
       "de-DE",
     );
@@ -51,6 +55,18 @@ describe("checkTranslation", () => {
       "params.weight.name：原文是一句话，这里要写成一句话",
       "params.weight.guide：原文是几段话，这里要写成几段话的列表",
       "extra：原文没有这个键（拼错了，或者原文已经删掉）",
+    ]);
+  });
+
+  it("lets a site translation rewrite template sentences, checked against the template original", () => {
+    const template = { meta: { country: { title: "{nounTitle} from {country}" } } };
+    const site = { params: { weight: { name: "Weight" } } };
+    const known = { ...template, ...site };
+    const rewritten = { params: { weight: { name: "Poids" } }, meta: { country: { title: "Moulins {country}" } } };
+    expect(checkTranslation(site, rewritten, "fr-FR", known)).toEqual({ problems: [], missing: [] });
+    const broken = { ...rewritten, meta: { country: { title: "Moulins {pays}" } } };
+    expect(checkTranslation(site, broken, "fr-FR", known).problems).toEqual([
+      "meta.country.title：原文没有变量 {pays}，变量名不要翻译",
     ]);
   });
 });
