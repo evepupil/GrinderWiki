@@ -235,6 +235,23 @@ describe("translate commands", () => {
     expect(existsSync(fleet.sent[0]?.promptFile ?? "")).toBe(true);
   });
 
+  it("cancels a worker that is still running and then asks it to hand in its report; a stopped one is only asked", () => {
+    const { lines, fleet, translate } = harness([]);
+    fleet.rows = [worker("wrev01", "工作中")];
+    expect(translate("wrapup", "--site", "example", "--id", "wrev01")).toBe(0);
+    expect(fleet.cancelled).toEqual(["wrev01"]);
+    expect(fleet.sent).toHaveLength(1);
+    expect(readFileSync(fleet.sent[0]?.promptFile ?? "", "utf8")).toContain("现在就交回报");
+    fleet.rows = [worker("wrev02", "已取消")];
+    expect(translate("wrapup", "--site", "example", "--id", "wrev02")).toBe(0);
+    expect(fleet.cancelled).toEqual(["wrev01"]);
+    expect(fleet.sent).toHaveLength(2);
+    expect(lines.at(-1)).toContain("已催 wrev02 现在交报告");
+    fleet.sendResult = { ok: false, output: "还在排队\n详情" };
+    expect(translate("wrapup", "--site", "example", "--id", "wrev02")).toBe(1);
+    expect(lines.at(-1)).toBe("催 wrev02 失败：还在排队");
+  });
+
   it("passes the gap check through and exits non-zero when it does", () => {
     const { lines, translate } = harness([]);
     expect(translate("gaps", "--site", "example", "--locale", "all")).toBe(0);

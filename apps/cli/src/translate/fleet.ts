@@ -67,6 +67,8 @@ export interface Fleet {
   /** 最多等这么多秒，任何一个结束就返回。 */
   wait(ids: readonly string[], seconds: number): void;
   show(id: string): string;
+  /** 取消还在跑的苦工；它的会话留着，取消后还能接着发消息。 */
+  cancel(id: string): void;
   /** 接着原来的会话发一条消息（返工用）。 */
   send(id: string, promptFile: string, timeoutMinutes: number): CommandResult;
 }
@@ -89,6 +91,9 @@ export function createFleet(cwd: string, run: CommandRunner = runCommand): Fleet
     },
     show(id) {
       return run("fleet", ["show", id], { cwd, timeoutSeconds: 60 }).output;
+    },
+    cancel(id) {
+      run("fleet", ["cancel", id], { cwd, timeoutSeconds: 60 });
     },
     send(id, promptFile, timeoutMinutes) {
       return run("fleet", ["send", id, "--timeout", String(timeoutMinutes), "--prompt-file", promptFile], {

@@ -197,6 +197,11 @@ export function returnBrief(
   });
 }
 
+/** 苦工超时还没交报告时，取消后接着发给它的话。 */
+export function wrapUpBrief(projectRoot: string): string {
+  return readTemplate(projectRoot, "催收尾.md");
+}
+
 export interface FixItem {
   readonly key: string;
   readonly current: string;

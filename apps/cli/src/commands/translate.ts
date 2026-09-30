@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadSiteContext, parseSiteId, type SiteContext } from "../site-config.js";
 import { acceptLane, applyLane, type ApplyReport } from "../translate/accept.js";
-import { returnBrief, type BriefContext } from "../translate/brief.js";
+import { returnBrief, wrapUpBrief, type BriefContext } from "../translate/brief.js";
 import { dispatchPlans } from "../translate/dispatch.js";
 import { createFleet, isRunning, type Fleet } from "../translate/fleet.js";
 import { checkGaps } from "../translate/gaps.js";
@@ -29,6 +29,7 @@ export const TRANSLATE_USAGE = [
   "  pnpm wiki translate review   --site <站点> --locale <语言> [--lane ...] [--pool 池]  派复核苦工",
   "  pnpm wiki translate issues   --site <站点> --review <复核编号> [--out <文件>]         读复核意见，写成可以删误报的清单",
   "  pnpm wiki translate fix      --site <站点> --file <意见清单.json>                    把判过真伪的意见发回原来翻这一路的苦工",
+  "  pnpm wiki translate wrapup   --site <站点> --id <苦工编号>                           苦工超时还没交报告：取消它再催它现在交（会话留着，它读过的东西不丢）",
 ].join("\n");
 
 export interface TranslateDeps {
@@ -55,6 +56,7 @@ interface Options {
   readonly timeout: number | undefined;
   readonly seconds: number | undefined;
   readonly review: string | undefined;
+  readonly id: string | undefined;
   readonly file: string | undefined;
   readonly out: string | undefined;
 }
@@ -74,7 +76,18 @@ export function parseTranslateOptions(args: readonly string[]): Options {
     if (value === undefined || value.startsWith("--")) throw new Error(`${flag} 后面要跟一个值`);
     values.set(flag, value);
   }
-  const known = ["--site", "--locale", "--lane", "--pool", "--timeout", "--seconds", "--review", "--file", "--out"];
+  const known = [
+    "--site",
+    "--locale",
+    "--lane",
+    "--pool",
+    "--timeout",
+    "--seconds",
+    "--review",
+    "--id",
+    "--file",
+    "--out",
+  ];
   for (const flag of values.keys()) if (!known.includes(flag)) throw new Error(`不认识的参数：${flag}`);
   const timeout = values.get("--timeout");
   const seconds = values.get("--seconds");
@@ -86,6 +99,7 @@ export function parseTranslateOptions(args: readonly string[]): Options {
     timeout: timeout === undefined ? undefined : positive("--timeout", timeout),
     seconds: seconds === undefined ? undefined : positive("--seconds", seconds),
     review: values.get("--review"),
+    id: values.get("--id"),
     file: values.get("--file"),
     out: values.get("--out"),
   };
@@ -443,6 +457,23 @@ function fix(setup: Setup, options: Options): number {
   return results.some((item) => item.result !== "sent") ? 1 : 0;
 }
 
+function wrapup(setup: Setup, options: Options): number {
+  const id = need(options.id, "--id");
+  const { fleet, out } = setup.deps;
+  // 发消息要等苦工停下；还在跑的先取消，取消后会话还在，接着发也行。
+  if (fleet.list().some((row) => row.id === id && isRunning(row.status))) fleet.cancel(id);
+  const file = path.join(setup.layout.ledgerDirectory, "wrapup.md");
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, wrapUpBrief(setup.context.projectRoot));
+  const sent = fleet.send(id, file, 15);
+  out(
+    sent.ok
+      ? `已催 ${id} 现在交报告，过几分钟用 translate watch 或 fleet show ${id} 看`
+      : `催 ${id} 失败：${sent.output.trim().split(/\r?\n/)[0] ?? ""}`,
+  );
+  return sent.ok ? 0 : 1;
+}
+
 const COMMANDS: Readonly<Record<string, (setup: Setup, options: Options) => number>> = {
   gaps,
   plan,
@@ -454,6 +485,7 @@ const COMMANDS: Readonly<Record<string, (setup: Setup, options: Options) => numb
   review,
   issues,
   fix,
+  wrapup,
 };
 
 /** translate 下面的子命令入口；返回退出码。 */

@@ -13,6 +13,7 @@ export function temporaryDirectory(): string {
 export interface FakeFleet extends Fleet {
   readonly dispatched: DispatchRequest[];
   readonly sent: { id: string; promptFile: string }[];
+  readonly cancelled: string[];
   rows: WorkerRow[];
   /** 派活时依次给出的苦工编号；用完以后派不出去。 */
   ids: string[];
@@ -28,6 +29,7 @@ export function fakeFleet(): FakeFleet {
   const fleet: FakeFleet = {
     dispatched: [],
     sent: [],
+    cancelled: [],
     rows: [],
     ids: ["wa0001", "wa0002", "wa0003", "wa0004"],
     shows: {},
@@ -40,6 +42,9 @@ export function fakeFleet(): FakeFleet {
     list: () => fleet.rows,
     wait: () => undefined,
     show: (id) => fleet.shows[id] ?? "",
+    cancel(id) {
+      fleet.cancelled.push(id);
+    },
     send(id, promptFile) {
       fleet.sent.push({ id, promptFile });
       return fleet.sendResult;

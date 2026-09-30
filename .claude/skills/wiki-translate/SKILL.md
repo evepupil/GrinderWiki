@@ -48,12 +48,14 @@ pnpm wiki translate status   --site <站点>                       # 每一路�
 pnpm wiki translate review   --site <站点> --locale zh --pool dsf    # 派复核（换一家模型）
 pnpm wiki translate issues   --site <站点> --review <复核编号>    # 读复核意见，写成一份可以删误报的清单
 pnpm wiki translate fix      --site <站点> --file <清单.json>     # 判过真伪的意见发回原来那一路，接着它的会话改
+pnpm wiki translate wrapup   --site <站点> --id <苦工编号>         # 苦工超时还没交报告：取消它再催它现在交（会话留着，读过的东西不丢）
 ```
 
 - `--lane ui,site,values` 只做其中几路；不写就是三路都查，有缺口的才拆。
 - 补译和新开语言走同一条路：缺什么拆什么，已经翻好的不会重翻。
 - `plan` 只拆活（写待翻的稿子和任务书），不派；`accept` 手动验收一路（苦工超时但稿子已经写好时）；`verify` 只检查稿子不写文件（任务书里让苦工交稿前自己跑）。
 - 翻译和复核**用不同的池**：同一家模型自己翻自己查，查不出语感问题。涉及台湾等内容时国产模型（GLM、DeepSeek、Qwen）可能拦下，报「不安全或敏感内容」就换池重派（例如 luna）。
+- 复核可以按路拆开同时跑：`review --lane site` 和 `review --lane values` 各派一个，比一个人读三份文件快得多；每个复核任务书写了 15 分钟的时间上限，但复核苦工常常不当回事，跑过头就用 `wrapup` 催它交报告。
 - 复核意见逐条判真伪：误报从清单里删掉，成立的留着再 `fix`；涉及句式的修复改完会自动重新验收。复核苦工看不到页面，`fix` 之后建议构建一遍、抽几页看渲染。
 
 ## 文件放哪
