@@ -1,9 +1,9 @@
 // 批量填任务书：拿第 1、2 步交回的清单，按模板填好一批任务书，打印派活命令。给主会话用。
 //
 // 用法：
-//   node brief.mjs models  --site grinders --brands <brands.json> --pick 品牌名,品牌名
-//   node brief.mjs product --site grinders --models <models.json> --pick 型号标识,型号标识 [--focus 参数,参数]
-//   node brief.mjs review  --site grinders --files <product.json>,<product.json> --name 批次名
+//   node brief.mjs models  --site <站点> --brands <brands.json> --pick 品牌名,品牌名
+//   node brief.mjs product --site <站点> --models <models.json> --pick 型号标识,型号标识 [--focus 参数,参数]
+//   node brief.mjs review  --site <站点> --files <product.json>,<product.json> --name 批次名
 //
 // 任务书写到 .fleet/briefs/<日期>-<种类>-<标识>.md。「主库里现有的资料」一律填「无」，
 // 要补缺的款请派之前手动改那一行。
@@ -76,7 +76,7 @@ function modelsBriefs(options) {
       品牌: brand.name,
       品牌标识: slug,
       官网: brand.website,
-      目录页: brand.catalogUrl ?? "品牌清单里没找到，从官网首页的导航找磨豆机（Grinders）目录",
+      目录页: brand.catalogUrl ?? "品牌清单里没找到，从官网首页的导航找这类产品的目录",
       "已有型号，没有写「无」": options.existing ?? "无",
     });
     return write(`${today}-models-${slug}.md`, text, `列型号：${brand.name}`, "collector");

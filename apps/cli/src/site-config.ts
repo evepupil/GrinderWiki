@@ -44,7 +44,7 @@ export function findProjectRoot(): string {
 }
 
 export function parseSiteId(raw: string | undefined): string {
-  if (raw === undefined || raw.length === 0) throw new Error("缺少 --site，例如 --site grinders");
+  if (raw === undefined || raw.length === 0) throw new Error("缺少 --site，例如 --site example");
   if (!SITE_ID_PATTERN.test(raw)) throw new Error(`站点标识「${raw}」只能用小写字母、数字和连字符`);
   return raw;
 }

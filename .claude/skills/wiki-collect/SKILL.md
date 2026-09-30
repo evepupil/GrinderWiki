@@ -23,7 +23,7 @@ description: 给 wiki-forge 参数库网站收产品数据的流程：主会话�
 
 1. `fleet pools` 确认 fleet 能用；用不了就按 fleet-dispatch 第二节用本家子代理兜底。
 2. 读 `sites/<站点>/收集说明.md`：这个品类每个参数怎么看、常见的坑、找品牌从哪起步。
-3. 读 `docs/数据进度.md`，跑 `pnpm wiki status --site <站点>`，弄清做到哪了。
+3. 读 `sites/<站点>/docs/数据进度.md`，跑 `pnpm wiki status --site <站点>`，弄清做到哪了。
 4. 任务书用 `templates/` 里的模板填，草稿放 `.fleet/briefs/`（不进 git）。
 
 ## 文件放哪
@@ -45,7 +45,7 @@ sites/<站点>/inbox/                    苦工交资料的地方，不进 git
 ### 第 1 步 找品牌
 
 - 起点：收集说明里列的零售商分类页。Shopify 商店的分类页，取单页工具会直接列出每款产品和它的品牌。再加上主库和数据进度里已有的品牌。
-- 拆法：按分段（例如电动、手摇）或按零售商分 2～4 路，每路最多 15 个品牌。
+- 拆法：按产品线（品类定义 `category.json` 的 `brandSegments`，例如磨豆机的电动、手摇）或按零售商分 2～4 路，每路最多 15 个品牌。
 - 交回：`brands.json`，格式见 `references/资料格式.md`。每个品牌要有官网、国家（有来源才填）、产品目录页、美国有没有卖，顺带横版标志和方形小图标。
 - 已有品牌缺标志图时，用 `templates/任务书-补标志.md` 补，每路 6 个品牌左右，交回 `logos.json`。
 - 主会话：`pnpm wiki check` → 多路结果去重 → `pnpm wiki ingest`（品牌的官网和国家进主库）→ 按美国有卖、主流程度挑出这一轮要做的品牌，记进数据进度。
@@ -89,12 +89,12 @@ sites/<站点>/inbox/                    苦工交资料的地方，不进 git
 ## 入库、备份、导出
 
 ```bash
-pnpm wiki check  --site grinders --dir sites/grinders/inbox/products/<品牌标识>
-pnpm wiki ingest --site grinders --dir sites/grinders/inbox/products/<品牌标识>
-pnpm wiki backup --site grinders   # 每批入库后备份一次
-pnpm wiki status --site grinders   # 按品牌看现状，抄进数据进度
-pnpm wiki export --site grinders   # 导出网站数据和图片，再 pnpm build 看页面
-pnpm wiki remove --site grinders --slug <型号标识>   # 核实后超出范围的（例如美国买不到），删之前自动备份
+pnpm wiki check  --site <站点> --dir sites/<站点>/inbox/products/<品牌标识>
+pnpm wiki ingest --site <站点> --dir sites/<站点>/inbox/products/<品牌标识>
+pnpm wiki backup --site <站点>   # 每批入库后备份一次
+pnpm wiki status --site <站点>   # 按品牌看现状，抄进数据进度
+pnpm wiki export --site <站点>   # 导出网站数据和图片，再 pnpm build 看页面
+pnpm wiki remove --site <站点> --slug <型号标识>   # 核实后超出范围的（例如美国买不到），删之前自动备份
 ```
 
 - 同一款再交就整体更新，入库可以反复执行。
@@ -102,10 +102,10 @@ pnpm wiki remove --site grinders --slug <型号标识>   # 核实后超出范围
 
 ## 进度记账
 
-- `docs/数据进度.md` 只由主会话维护：
+- `sites/<站点>/docs/数据进度.md` 只由主会话维护：
   - 顶部放最近一次 `pnpm wiki status` 的输出；
   - 下面按品牌列型号和状态：待收、已派（苦工编号）、已交、退回、已入库、有冲突、放弃（写原因）。
-- 每批结束，在 `docs/进度/<日期>.md` 按 fleet-dispatch 第九节记检查点。
+- 每批结束，在 `sites/<站点>/docs/进度/<日期>.md` 按 fleet-dispatch 第九节记检查点。收数据是站点自己的事，记在站点目录里，不写进模板的 `docs/`，免得站点仓库合并模板时冲突。
 
 ## 向用户汇报之前
 

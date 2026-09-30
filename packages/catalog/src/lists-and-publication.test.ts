@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseInputFile } from "./input.js";
 import { InputError } from "./issues.js";
@@ -142,13 +142,18 @@ describe("looksAnnotated", () => {
   });
 });
 
-describe("site category file", () => {
-  it("parses the grinder category definition", () => {
-    const raw: unknown = JSON.parse(
-      readFileSync(new URL("../../../sites/grinders/category.json", import.meta.url), "utf8"),
-    );
-    const category = parseCategory(raw);
-    expect(category.parameters.map((parameter) => parameter.key)).toContain("burr_diameter");
-    expect(category.minimumFacts).toBe(5);
+describe("site category files", () => {
+  // 模板里只有样例站；站点仓库里还有它自己的站，一起查。
+  const sitesDirectory = new URL("../../../sites/", import.meta.url);
+  const sites = readdirSync(sitesDirectory).filter((name) =>
+    existsSync(new URL(`${name}/category.json`, sitesDirectory)),
+  );
+
+  it("parses every site's category definition", () => {
+    expect(sites).toContain("example");
+    for (const site of sites) {
+      const raw: unknown = JSON.parse(readFileSync(new URL(`${site}/category.json`, sitesDirectory), "utf8"));
+      expect(parseCategory(raw).parameters.length).toBeGreaterThan(0);
+    }
   });
 });

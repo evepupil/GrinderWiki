@@ -1,7 +1,7 @@
 // 把网站数据里每款产品的主图拼成几张总览图，给主会话逐张看：场景照、局部特写、别的型号的图。
 // 复核苦工看不到图片内容，这一步只能主会话自己看。先 pnpm wiki export，再跑这个。
 //
-// 用法：node image-sheet.mjs --site grinders [--out <目录>]
+// 用法：node image-sheet.mjs --site <站点> [--out <目录>]
 // 总览图写到 <目录>/products-<序号>.png（默认 .fleet/image-sheets/），每张 48 款，图下写序号和型号标识。
 import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";

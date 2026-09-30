@@ -1,5 +1,5 @@
 // 翻译体检（给翻译的人交稿前自己跑）：对照一种语言的模板界面文字和站点文字，列出必须改的问题和还没翻的句子。
-// 用法（仓库根目录）：pnpm tsx apps/site/scripts/check-translations.ts --site grinders --locale de
+// 用法（仓库根目录）：pnpm tsx apps/site/scripts/check-translations.ts --site <站点> --locale de
 // 构建网站时也会跑同样的检查，有必须改的问题构建直接失败。
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ const repoRoot = path.resolve(siteRoot, "..", "..");
 function option(name: string): string {
   const index = process.argv.indexOf(`--${name}`);
   const value = index === -1 ? undefined : process.argv[index + 1];
-  if (value === undefined) throw new Error(`缺少 --${name}，例如 --site grinders --locale de`);
+  if (value === undefined) throw new Error(`缺少 --${name}，例如 --site example --locale de`);
   return value;
 }
 
