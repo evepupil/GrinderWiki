@@ -442,7 +442,8 @@
     "rankingFacts": {
       "burr_diameter": "{burr_diameter}の{burr_shape_option, select, flat {フラット刃} conical {コニカル刃} other {刃}}"
     },
-    "comparison": "刃径{a}と{b}を比較"
+    "comparison": "刃径{a}と{b}を比較",
+    "overview": "{name}は、{burr_shape_option, select, flat {{has_burr_diameter, select, yes {{burr_diameter_short}の} other {}}フラット刃を備えた} conical {{has_burr_diameter, select, yes {{burr_diameter_short}の} other {}}コニカル刃を備えた} other {{has_burr_diameter, select, yes {{burr_diameter_short}の刃を備えた} other {}}}}{grinder_type_option, select, manual {手挽きの} electric {電動の} other {}}コーヒーグラインダーです。{adjustment_option, select, stepped {挽き目は段階式で調整します。} stepless {挽き目は無段階で調整できます。} other {}}{has_weight, select, yes {重さは{weight}です。} other {}}{has_capacity, select, yes {豆は{capacity}まで入ります。} other {}}"
   },
   "highlights": {
     "burrs": {

@@ -442,7 +442,8 @@
     "rankingFacts": {
       "burr_diameter": "Mahlscheiben mit {burr_diameter} Durchmesser{burr_shape_option, select, flat { (flach)} conical { (konisch)} other {}}"
     },
-    "comparison": "Mahlscheiben: {a} vs. {b}"
+    "comparison": "Mahlscheiben: {a} vs. {b}",
+    "overview": "Die {name} ist {grinder_type_option, select, manual {eine Handmühle} electric {eine elektrische Kaffeemühle} other {eine Kaffeemühle}}{burr_shape_option, select, flat { mit flachen Mahlscheiben{has_burr_diameter, select, yes { ({burr_diameter_short})} other {}}} conical { mit konischen Mahlscheiben{has_burr_diameter, select, yes { ({burr_diameter_short})} other {}}} other {{has_burr_diameter, select, yes { mit Mahlscheiben ({burr_diameter_short})} other {}}}}.{adjustment_option, select, stepped { Der Mahlgrad wird in festen Stufen eingestellt.} stepless { Der Mahlgrad lässt sich stufenlos einstellen.} other {}}{has_weight, select, yes { Sie wiegt {weight}.} other {}}{has_capacity, select, yes { Sie fasst {capacity} Bohnen.} other {}}"
   },
   "highlights": {
     "burrs": {

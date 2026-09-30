@@ -442,7 +442,8 @@
     "rankingFacts": {
       "burr_diameter": "{burr_shape_option, select, flat {Muelas planas de } conical {Muelas cónicas de } other {Muelas de }}{burr_diameter}"
     },
-    "comparison": "Muelas: {a} frente a {b}"
+    "comparison": "Muelas: {a} frente a {b}",
+    "overview": "El {name} es {grinder_type_option, select, manual {un molinillo manual} electric {un molinillo eléctrico} other {un molinillo}}{burr_shape_option, select, flat { de muelas planas{has_burr_diameter, select, yes { de {burr_diameter_short}} other {}}} conical { de muelas cónicas{has_burr_diameter, select, yes { de {burr_diameter_short}} other {}}} other {{has_burr_diameter, select, yes { con muelas de {burr_diameter_short}} other {}}}}.{adjustment_option, select, stepped { La molienda se ajusta por pasos.} stepless { La molienda se ajusta de forma continua.} other {}}{has_weight, select, yes { Pesa {weight}.} other {}}{has_capacity, select, yes { Admite {capacity} de café en grano.} other {}}"
   },
   "highlights": {
     "burrs": {

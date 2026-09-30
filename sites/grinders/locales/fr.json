@@ -442,7 +442,8 @@
     "rankingFacts": {
       "burr_diameter": "{burr_shape_option, select, flat {Meules plates} conical {Meules coniques} other {Meules}} de {burr_diameter}"
     },
-    "comparison": "Meules de {a} contre {b}"
+    "comparison": "Meules de {a} contre {b}",
+    "overview": "Le {name} est {grinder_type_option, select, manual {un moulin à café manuel} electric {un moulin à café électrique} other {un moulin à café}}{burr_shape_option, select, flat { à meules plates{has_burr_diameter, select, yes { de {burr_diameter_short}} other {}}} conical { à meules coniques{has_burr_diameter, select, yes { de {burr_diameter_short}} other {}}} other {{has_burr_diameter, select, yes { à meules de {burr_diameter_short}} other {}}}}.{adjustment_option, select, stepped { La mouture se règle par crans.} stepless { La mouture se règle en continu.} other {}}{has_weight, select, yes { Il pèse {weight}.} other {}}{has_capacity, select, yes { Il contient {capacity} de grains.} other {}}"
   },
   "highlights": {
     "burrs": {

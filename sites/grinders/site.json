@@ -1,12 +1,13 @@
 {
   "id": "grinders",
-  "name": "Grinder Index",
-  "origin": null,
-  "contactEmail": "hello@grinderindex.com",
+  "name": "Grinder Wiki",
+  "origin": "https://grinderwiki.com",
+  "contactEmail": "hello@grinderwiki.com",
   "accentColor": "#D62F45",
   "accentColorDark": "#F0566A",
   "adsEnabled": false,
   "defaultLocale": "en",
+  "pagesProject": "grinderwiki",
   "locales": [
     {
       "code": "en",
@@ -18,25 +19,29 @@
       "code": "de",
       "tag": "de-DE",
       "label": "Deutsch",
-      "units": "metric"
+      "units": "metric",
+      "published": false
     },
     {
       "code": "fr",
       "tag": "fr-FR",
       "label": "Français",
-      "units": "metric"
+      "units": "metric",
+      "published": false
     },
     {
       "code": "es",
       "tag": "es-ES",
       "label": "Español",
-      "units": "metric"
+      "units": "metric",
+      "published": false
     },
     {
       "code": "ja",
       "tag": "ja-JP",
       "label": "日本語",
-      "units": "metric"
+      "units": "metric",
+      "published": false
     }
   ]
 }

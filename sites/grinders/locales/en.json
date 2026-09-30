@@ -137,7 +137,9 @@
     "burr_model": {
       "name": "Burr model",
       "description": "The manufacturer's name for the burr set.",
-      "guide": ["Makers often reuse burr sets across models. The same burr model means the same cutting geometry."]
+      "guide": [
+        "Makers often reuse burr sets across models. The same burr model means the same cutting geometry."
+      ]
     },
     "adjustment": {
       "name": "Adjustment",
@@ -179,7 +181,9 @@
     "scale_dosing": {
       "name": "Built-in scale",
       "description": "Whether the grinder can dose by weight.",
-      "guide": ["A built-in scale lets the grinder stop at a target weight, so you don't need a separate scale."]
+      "guide": [
+        "A built-in scale lets the grinder stop at a target weight, so you don't need a separate scale."
+      ]
     },
     "capacity": {
       "name": "Hopper",
@@ -207,21 +211,27 @@
       "description": "Overall height.",
       "more": "Taller than",
       "less": "Shorter than",
-      "guide": ["Check the height against the space under your cabinets, with the hopper fitted."]
+      "guide": [
+        "Check the height against the space under your cabinets, with the hopper fitted."
+      ]
     },
     "width": {
       "name": "Width",
       "description": "Overall width.",
       "more": "Wider than",
       "less": "Narrower than",
-      "guide": ["Width tells you how much counter space the grinder needs."]
+      "guide": [
+        "Width tells you how much counter space the grinder needs."
+      ]
     },
     "length": {
       "name": "Depth",
       "description": "Overall depth, front to back.",
       "more": "Deeper than",
       "less": "Shallower than",
-      "guide": ["Depth matters on shallow counters and shelves."]
+      "guide": [
+        "Depth matters on shallow counters and shelves."
+      ]
     },
     "power": {
       "name": "Power",
@@ -237,7 +247,9 @@
       "description": "How fast the burrs turn.",
       "more": "Faster than",
       "less": "Slower than",
-      "guide": ["How fast the burrs turn, in revolutions per minute. Slower burrs can reduce heat and static."]
+      "guide": [
+        "How fast the burrs turn, in revolutions per minute. Slower burrs can reduce heat and static."
+      ]
     },
     "manual_url": {
       "name": "Manual",
@@ -336,40 +348,86 @@
   },
   "sort": {
     "burr": {
-      "desc": { "short": "Largest", "label": "Largest burrs" },
-      "asc": { "short": "Smallest", "label": "Smallest burrs" }
+      "desc": {
+        "short": "Largest",
+        "label": "Largest burrs"
+      },
+      "asc": {
+        "short": "Smallest",
+        "label": "Smallest burrs"
+      }
     },
     "weight": {
-      "asc": { "short": "Lightest" },
-      "desc": { "short": "Heaviest" }
+      "asc": {
+        "short": "Lightest"
+      },
+      "desc": {
+        "short": "Heaviest"
+      }
     },
     "capacity": {
-      "desc": { "short": "Biggest", "label": "Biggest hopper" },
-      "asc": { "short": "Smallest", "label": "Smallest hopper" }
+      "desc": {
+        "short": "Biggest",
+        "label": "Biggest hopper"
+      },
+      "asc": {
+        "short": "Smallest",
+        "label": "Smallest hopper"
+      }
     },
     "speed": {
-      "desc": { "short": "Fastest", "label": "Fastest grinding" },
-      "asc": { "short": "Slowest", "label": "Slowest grinding" }
+      "desc": {
+        "short": "Fastest",
+        "label": "Fastest grinding"
+      },
+      "asc": {
+        "short": "Slowest",
+        "label": "Slowest grinding"
+      }
     },
     "height": {
-      "asc": { "short": "Shortest" },
-      "desc": { "short": "Tallest" }
+      "asc": {
+        "short": "Shortest"
+      },
+      "desc": {
+        "short": "Tallest"
+      }
     },
     "width": {
-      "asc": { "short": "Narrowest" },
-      "desc": { "short": "Widest" }
+      "asc": {
+        "short": "Narrowest"
+      },
+      "desc": {
+        "short": "Widest"
+      }
     },
     "depth": {
-      "asc": { "short": "Shallowest" },
-      "desc": { "short": "Deepest" }
+      "asc": {
+        "short": "Shallowest"
+      },
+      "desc": {
+        "short": "Deepest"
+      }
     },
     "power": {
-      "desc": { "short": "Most", "label": "Most power" },
-      "asc": { "short": "Least", "label": "Least power" }
+      "desc": {
+        "short": "Most",
+        "label": "Most power"
+      },
+      "asc": {
+        "short": "Least",
+        "label": "Least power"
+      }
     },
     "rpm": {
-      "desc": { "short": "Fastest", "label": "Fastest burrs" },
-      "asc": { "short": "Slowest", "label": "Slowest burrs" }
+      "desc": {
+        "short": "Fastest",
+        "label": "Fastest burrs"
+      },
+      "asc": {
+        "short": "Slowest",
+        "label": "Slowest burrs"
+      }
     }
   },
   "phrases": {
@@ -384,7 +442,8 @@
     "rankingFacts": {
       "burr_diameter": "{burr_diameter} {burr_shape_option, select, flat {flat } conical {conical } other {}}burrs"
     },
-    "comparison": "{a} vs {b} burrs"
+    "comparison": "{a} vs {b} burrs",
+    "overview": "The {name} is {grinder_type_option, select, manual {a manual coffee grinder} electric {an electric coffee grinder} other {a coffee grinder}}{burr_shape_option, select, flat { with {has_burr_diameter, select, yes {{burr_diameter_short} } other {}}flat burrs} conical { with {has_burr_diameter, select, yes {{burr_diameter_short} } other {}}conical burrs} other {{has_burr_diameter, select, yes { with {burr_diameter_short} burrs} other {}}}}.{adjustment_option, select, stepped { Grind size is set in fixed steps.} stepless { Grind size adjusts steplessly.} other {}}{has_weight, select, yes { It weighs {weight}.} other {}}{has_capacity, select, yes { It holds {capacity} of beans.} other {}}"
   },
   "highlights": {
     "burrs": {
