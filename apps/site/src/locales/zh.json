@@ -1,0 +1,293 @@
+{
+  "grammar": {
+    "lowercaseNames": "no"
+  },
+  "noun": {
+    "one": "产品",
+    "other": "产品",
+    "a": "产品",
+    "title": "产品",
+    "titleOne": "产品"
+  },
+  "count": "{count, plural, other {# 款{nounOther}}}",
+  "format": {
+    "yes": "是",
+    "no": "否",
+    "listSeparator": "、"
+  },
+  "units": {
+    "lb": "lb",
+    "oz": "oz",
+    "kg": "kg",
+    "g": "g",
+    "in": "in",
+    "mm": "mm",
+    "rpm": "rpm"
+  },
+  "meta": {
+    "titleTemplate": "%s · {site}",
+    "home": {
+      "title": "{site} · {nounTitleOne}参数",
+      "description": "比较{nounOne}参数，并查看官方来源。"
+    },
+    "product": {
+      "title": "{name} 参数",
+      "description": "{subtitle}：{summary}。完整参数及官方来源。"
+    },
+    "brands": {
+      "title": "{nounTitleOne}品牌",
+      "description": "按品牌所属国家整理本站收录的所有{nounOne}品牌。"
+    },
+    "brand": {
+      "title": "{brand} {nounOther}",
+      "description": "共 {count} 款 {brand} {count, plural, other {{nounOther}}}{hasCountry, select, yes {（{country}）} other {}}，附官方来源链接。"
+    },
+    "country": {
+      "title": "{country}的{nounTitle}",
+      "description": "来自总部位于{country}的品牌的 {count} 款{nounOther}：{brands}。"
+    },
+    "compare": {
+      "title": "比较{nounOther}",
+      "description": "并排比较{nounOne}参数，并查看官方来源链接。"
+    },
+    "glossary": {
+      "title": "{nounTitleOne}术语表",
+      "description": "了解每项{nounOne}参数的含义和读法。"
+    },
+    "term": {
+      "title": "{name}：含义",
+      "description": "{summary}了解读法，以及本站收录的{nounOther}中该参数的常见范围。"
+    },
+    "rankings": {
+      "title": "{nounTitleOne}排行榜",
+      "description": "按关键参数为{nounTitle}排名。"
+    },
+    "ranking": {
+      "description": "按厂商参数评出的 {count} 款{title}{hasLeader, select, yes {。排名第一的是 {leader}。} other {。}}"
+    },
+    "notFound": {
+      "title": "页面未找到"
+    },
+    "about": {
+      "title": "关于 {site}",
+      "description": "了解 {site} 上的{nounOne}参数来源、核验方式，以及如何申请更正。"
+    }
+  },
+  "common": {
+    "breadcrumb": "面包屑导航",
+    "close": "关闭"
+  },
+  "nav": {
+    "home": "{site} 首页",
+    "primary": "主导航",
+    "products": "{nounTitle}",
+    "allProducts": "全部{nounOther}",
+    "brands": "品牌",
+    "glossary": "术语表",
+    "rankings": "排行榜",
+    "compare": "比较",
+    "mainMenu": "主菜单",
+    "language": "语言",
+    "about": "关于"
+  },
+  "footer": {
+    "notice": "© {year} {site} · 产品名称和图片归各自厂商所有 · <link>申请移除</link>"
+  },
+  "search": {
+    "label": "搜索{nounOther}",
+    "submit": "搜索",
+    "didYouMean": "你要找的是不是",
+    "matching": "匹配的{nounOther}"
+  },
+  "scenes": {
+    "all": {
+      "label": "全部",
+      "results": "{count, plural, other {# 款{nounOther}}}"
+    }
+  },
+  "catalog": {
+    "heading": "{nounTitleOne}参数",
+    "categories": "类别",
+    "filters": "筛选条件",
+    "filtersSelected": "筛选条件，已选 {count} 项",
+    "matching": "与“{query}”匹配的 {results}",
+    "query": "“{query}”",
+    "appliedFilters": "已应用的筛选条件",
+    "remove": "移除 {label}",
+    "clearAll": "全部清除",
+    "showing": "共 {total} 款，当前显示 {shown} 款",
+    "showMore": "显示更多",
+    "columns": "列",
+    "layout": "布局",
+    "cards": "卡片",
+    "table": "表格",
+    "didYouMean": "你要找的是不是",
+    "noMatches": "没有{nounOther}符合所有这些条件",
+    "removeOne": "移除一项以查看更多：",
+    "browseByCountry": "按国家/地区浏览",
+    "popularComparisons": "热门比较",
+    "rankings": "排行榜",
+    "previous": "上一个{title}",
+    "next": "下一个{title}",
+    "compareColumn": "比较",
+    "productColumn": "{nounTitleOne}"
+  },
+  "filterPanel": {
+    "title": "筛选条件",
+    "description": "按参数筛选{nounOther}。",
+    "about": "关于{name}",
+    "any": "不限",
+    "brand": "品牌",
+    "country": "品牌所属国家/地区",
+    "features": "功能",
+    "availability": "供应状态",
+    "includeUnavailable": "包括已停产的产品",
+    "includingUnavailable": "包括已停产的产品",
+    "minimum": "最小值",
+    "maximum": "最大值",
+    "clearAll": "全部清除",
+    "noMatches": "没有匹配项",
+    "show": "显示 {count, plural, other {# 款{nounOther}}}",
+    "rangeChip": "{title} {range}"
+  },
+  "sortMenu": {
+    "label": "排序：",
+    "sortBy": "排序方式",
+    "newest": "最新",
+    "name": "名称",
+    "byNewest": "按最新排序",
+    "byName": "按名称排序",
+    "byChoice": "按{name}排序，{choice}优先",
+    "byColumn": "按{name}排序",
+    "ascending": "从低到高",
+    "descending": "从高到低"
+  },
+  "compareBar": {
+    "region": "比较栏",
+    "removeItem": "从比较中移除 {name}",
+    "addOne": "再添加一款进行比较",
+    "selected": "已选择 {count, plural, other {# 款{nounOther}}}",
+    "compare": "比较",
+    "clear": "清空比较项"
+  },
+  "cardActions": {
+    "add": "将 {name} 加入比较",
+    "remove": "将 {name} 从比较中移除",
+    "addTip": "加入比较",
+    "removeTip": "从比较中移除"
+  },
+  "product": {
+    "compare": "比较",
+    "compareWithOthers": "与其他产品比较",
+    "officialPage": "官方页面",
+    "userManual": "用户手册",
+    "keySpecs": "关键参数",
+    "viewPhoto": "查看照片",
+    "viewLarger": "查看 {name} 的大图",
+    "closePhoto": "关闭照片",
+    "share": "分享",
+    "linkCopied": "链接已复制",
+    "specifications": "参数",
+    "quickAnswers": "快速了解",
+    "sources": "来源",
+    "madeBy": "由 <link>{brand}</link> 制造",
+    "brandCount": "此处共收录 {count, plural, other {# 款{nounOther}}}",
+    "similar": "相似{nounOther}",
+    "compareWith": "与 {name} 比较",
+    "popularComparisons": "热门比较",
+    "discontinued": "已停产",
+    "availabilityUnknown": "供应状态未确认",
+    "imageAlt": "{name} 产品图",
+    "checked": "已于 {date}对照 {count, plural, other {# 个来源}}核验参数。"
+  },
+  "sources": {
+    "mark": "来源 {number}：{title}",
+    "heading": "来源 {number}",
+    "checked": "核验日期：{date}",
+    "retailer": "零售商",
+    "press": "新闻稿"
+  },
+  "compare": {
+    "title": "比较{nounOther}",
+    "titleOne": "比较 {name}",
+    "separator": " 与 ",
+    "add": "添加{nounA}",
+    "onlyDifferences": "仅显示差异",
+    "keyDifferences": "主要差异",
+    "similarOne": "与相似的{nounOne}比较",
+    "similarMany": "添加一款相似的{nounOne}",
+    "replace": "替换 {name}",
+    "remove": "移除 {name}",
+    "empty": "选择最多 {max} 款{nounOther}，并排查看参数。",
+    "popular": "热门比较",
+    "slots": "{count} / {max}",
+    "pickerDescription": "搜索要加入比较的{nounA}。",
+    "added": "已添加",
+    "noResults": "没有{nounOther}符合“{query}”。",
+    "optionPair": "{name} {phrase}；{other} {otherPhrase}。",
+    "optionOnly": "只有 {name} {phrase}。",
+    "caption": "{a} 与 {b}"
+  },
+  "brands": {
+    "heading": "品牌",
+    "other": "其他",
+    "card": "{count, plural, other {# 款{nounOther}}} · {host}",
+    "logoAlt": "{brand} 标志"
+  },
+  "country": {
+    "heading": "来自{country}的{nounTitle}",
+    "card": "{count} 款{nounOther} · {brands}"
+  },
+  "phrases": {
+    "subtitle": "{brand} {nounOne}",
+    "overview": "{name} 是 {brand} 旗下的{nounA}。主要参数：{summary}。"
+  },
+  "position": {
+    "every": "比所有其他{nounOne}都{phrase}",
+    "share": "比 {percent} 的{nounOther}都{phrase}",
+    "average": "在{nounOther}中处于平均水平"
+  },
+  "glossary": {
+    "heading": "术语表",
+    "alphabet": "",
+    "jump": "跳转到字母",
+    "allTerms": "所有术语",
+    "across": "在本站收录的{nounOther}中",
+    "related": "相关术语",
+    "moreTerms": "更多术语",
+    "numericSummary": "大多数介于 <b>{low}</b> 和 <b>{high}</b> 之间；中位数为 <b>{median}</b>。",
+    "numericCaption": "{name}（已收录且具有此参数的 {count} 款{nounOther}）",
+    "optionCaption": "已收录且具有此参数的 {count} 款{nounOther}中的{name}"
+  },
+  "rankings": {
+    "heading": "排行榜",
+    "leader": "排名第一：{name}",
+    "subtitle": "按{name}排序的 {count} 款{nounOther}",
+    "more": "更多排行榜"
+  },
+  "about": {
+    "heading": "关于 {site}",
+    "intro": "{site} 并列展示来自 {brands, plural, other {# 个品牌}}的 {products, plural, other {# 款{nounOther}}}参数，每项数据均附有来源页面。",
+    "sourcesHeading": "数据来源",
+    "sources": "参数优先取自制造商资料，包括产品页面、网上商店和用户手册。只有制造商未提供信息时，才会用大型零售商的产品页面或制造商新闻稿补充，并标注为“零售商”或“新闻稿”。不使用评测或论坛内容。",
+    "checkingHeading": "核验方式",
+    "checking": "每项数据都会保留来源页面、查阅日期和页面原文。点击数据旁的小数字即可查看。每款{nounOne}上线前都会再次对照来源核验；来源存在分歧的数据会暂不收录，直到确认无误。",
+    "notHereHeading": "本站不提供的内容",
+    "notHere": "没有价格、联盟链接或评分，仅提供参数。",
+    "contactHeading": "更正与移除",
+    "contact": "发现数据有误，或希望移除产品图片？请写信至 <link>{email}</link>。",
+    "dataHeading": "供程序和 AI 使用的数据",
+    "data": "完整目录以纯文本形式提供于 <full>llms-full.txt</full>，概览见 <summary>llms.txt</summary>。每个{nounOne}页面旁还提供相同数据的 JSON 和 Markdown 文件。",
+    "updated": "最后更新：{date}。"
+  },
+  "llms": {
+    "pages": "页面",
+    "fullCatalog": "包含全部参数和来源的{nounOne}纯文本目录"
+  },
+  "notFound": {
+    "code": "错误 404",
+    "title": "找不到此页面",
+    "links": "实用链接",
+    "headTo": "或前往"
+  }
+}

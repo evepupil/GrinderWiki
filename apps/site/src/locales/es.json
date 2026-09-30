@@ -197,7 +197,7 @@
     "popularComparisons": "Comparativas populares",
     "discontinued": "Descatalogado",
     "availabilityUnknown": "Disponibilidad sin confirmar",
-    "imageAlt": "{name}",
+    "imageAlt": "{name}, foto del producto",
     "checked": "Especificaciones comprobadas el {date} con {count, plural, one {# fuente} other {# fuentes}}."
   },
   "sources": {

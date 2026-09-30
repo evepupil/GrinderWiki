@@ -197,7 +197,7 @@
     "popularComparisons": "Beliebte Vergleiche",
     "discontinued": "Eingestellt",
     "availabilityUnknown": "Verfügbarkeit nicht bestätigt",
-    "imageAlt": "{name}",
+    "imageAlt": "{name}, Produktfoto",
     "checked": "Daten am {date} mit {count, plural, one {# Quelle} other {# Quellen}} abgeglichen."
   },
   "sources": {
