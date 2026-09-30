@@ -20,6 +20,14 @@ export function loadProducts(): Product[] {
   return products.map((product) => ({ ...product, brandCountry: brandCountry.get(product.brand) ?? null }));
 }
 
+/**
+ * 列表页（首页、品牌页、国家页）交给浏览器的产品：去掉来源和原文摘录。列表、筛选、卡片用不到它们，
+ * 它们却占了网页里产品数据的三分之一，手机上解析这些数据拖慢页面能点的时间；产品页、对比页、排行照常用 loadProducts。
+ */
+export function loadListingProducts(): Product[] {
+  return loadProducts().map((product) => ({ ...product, sources: [], citations: {} }));
+}
+
 /** 品牌资料：官网、国家、标志图。只有产品上了网站的品牌才会导出。 */
 export function loadBrandRecords(): BrandRecord[] {
   return loadCatalog().brands;

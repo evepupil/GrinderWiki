@@ -8,7 +8,7 @@ import { CountryName } from "@/components/catalog/country-name";
 import { JsonLd } from "@/components/site/json-ld";
 import { CatalogHome } from "@/features/catalog/catalog-home";
 import { countryInSentence } from "@/lib/catalog/countries";
-import { loadBrands, loadCountryPageCodes, loadProducts } from "@/lib/catalog/data";
+import { loadBrands, loadCountryPageCodes, loadListingProducts } from "@/lib/catalog/data";
 import { shareImagePath } from "@/lib/publish/share-images";
 import { breadcrumbList, ldUrl } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
@@ -46,7 +46,7 @@ export function brandMetadata(locale: string | undefined, slug: string): Metadat
  */
 export function BrandPage({ locale, slug }: { locale?: string; slug: string }) {
   const i18n = getI18n(locale);
-  const products = loadProducts();
+  const products = loadListingProducts();
   const brand = findBrand(slug) ?? notFound();
   const countryPages = loadCountryPageCodes();
   const brandsLabel = i18n.t("nav.brands");
