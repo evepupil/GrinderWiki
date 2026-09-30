@@ -17,7 +17,7 @@ export function parseInputFile(input: unknown, category: CategoryDefinition): In
     case "product":
       return { kind, product: parseProduct(input, category) };
     case "brands":
-      return { kind, list: parseBrandList(input) };
+      return { kind, list: parseBrandList(input, category) };
     case "models":
       return { kind, list: parseModelList(input) };
     case "logos":

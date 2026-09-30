@@ -33,13 +33,25 @@ function pathsOf(parse: () => unknown): string[] {
 
 describe("brand and model lists", () => {
   it("accepts a brand list and flags repeated brands", () => {
-    expect(parseBrandList({ kind: "brands", brands: [brand] }).brands[0]?.country).toBe("DE");
-    expect(pathsOf(() => parseBrandList({ kind: "brands", brands: [{ ...brand, country: "Germany" }] }))).toEqual([
-      "brands.0.country",
-    ]);
+    expect(parseBrandList({ kind: "brands", brands: [brand] }, testCategory).brands[0]?.country).toBe("DE");
     expect(
-      pathsOf(() => parseBrandList({ kind: "brands", brands: [brand, { ...brand, name: " comandante " }] })),
+      pathsOf(() => parseBrandList({ kind: "brands", brands: [{ ...brand, country: "Germany" }] }, testCategory)),
+    ).toEqual(["brands.0.country"]);
+    expect(
+      pathsOf(() =>
+        parseBrandList({ kind: "brands", brands: [brand, { ...brand, name: " comandante " }] }, testCategory),
+      ),
     ).toEqual(["brands.0.name", "brands.1.name"]);
+  });
+
+  it("checks product lines against the category and allows any when it lists none", () => {
+    const blade = { ...brand, segments: ["blade"] };
+    expect(pathsOf(() => parseBrandList({ kind: "brands", brands: [blade] }, testCategory))).toEqual([
+      "brands.0.segments.0",
+    ]);
+    const { brandSegments, ...openCategory } = testCategory;
+    expect(brandSegments).toEqual(["electric", "manual"]);
+    expect(parseBrandList({ kind: "brands", brands: [blade] }, openCategory).brands[0]?.segments).toEqual(["blade"]);
   });
 
   it("requires a catalog source for a model list and unique slugs", () => {

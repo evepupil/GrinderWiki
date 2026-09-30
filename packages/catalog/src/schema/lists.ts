@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { COUNTRY_CODE_MESSAGE, isCountryCode } from "../countries.js";
 import { InputError, issuesFromZod, type InputIssue } from "../issues.js";
-import type { BrandList, BrandLogoList, ModelList } from "../types.js";
+import type { BrandList, BrandLogoList, CategoryDefinition, ModelList } from "../types.js";
 import { httpUrlSchema, nonBlankString, slugSchema, sourceEvidenceSchema } from "./primitives.js";
 
 // 第 1 步交回的品牌清单（kind: "brands"）、第 2 步交回的型号清单（kind: "models"），
@@ -21,7 +21,7 @@ const brandListSchema = z
             country: z.string().refine(isCountryCode, { message: COUNTRY_CODE_MESSAGE }).nullable(),
             source: sourceEvidenceSchema,
             catalogUrl: httpUrlSchema.nullable(),
-            segments: z.array(z.enum(["electric", "manual"])).min(1, { message: "至少写一类：electric 或 manual" }),
+            segments: z.array(nonBlankString).min(1, { message: "至少写一条产品线" }),
             usMarket: z.enum(["yes", "no", "unknown"]),
             notes: nonBlankString.nullable(),
             logo: brandImageSchema.nullable().optional(),
@@ -63,15 +63,25 @@ function duplicates(values: readonly string[]): Set<string> {
   return repeated;
 }
 
-export function parseBrandList(input: unknown): BrandList {
+/** 品牌清单：产品线要在品类定义的 brandSegments 里（定义里没写就不限）。 */
+export function parseBrandList(input: unknown, category: CategoryDefinition): BrandList {
   const parsed = brandListSchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
   const repeated = duplicates(parsed.data.brands.map((brand) => brand.name));
+  const allowed = category.brandSegments;
   const issues: InputIssue[] = [];
   parsed.data.brands.forEach((brand, index) => {
     if (repeated.has(brand.name.trim().toLowerCase())) {
       issues.push({ path: `brands.${String(index)}.name`, message: "品牌重复出现" });
     }
+    brand.segments.forEach((segment, segmentIndex) => {
+      if (allowed !== undefined && !allowed.includes(segment)) {
+        issues.push({
+          path: `brands.${String(index)}.segments.${String(segmentIndex)}`,
+          message: `只能从 ${allowed.join("、")} 里选`,
+        });
+      }
+    });
   });
   if (issues.length > 0) throw new InputError(issues);
   return {

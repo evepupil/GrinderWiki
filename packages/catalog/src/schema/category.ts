@@ -59,6 +59,10 @@ const categorySchema = z
     requiredFields: z.array(z.string()),
     minimumFacts: z.number().int().nonnegative(),
     scenarios: z.array(scenarioSchema).optional(),
+    brandSegments: z
+      .array(z.string().regex(/^[a-z0-9][a-z0-9-]*$/))
+      .min(1)
+      .optional(),
   })
   .strict()
   .superRefine((category, context) => {
@@ -92,6 +96,13 @@ const categorySchema = z
       if (new Set(parameter.options).size !== parameter.options.length) issue([...path, "options"], "选项重复");
     });
 
+    if (
+      category.brandSegments !== undefined &&
+      new Set(category.brandSegments).size !== category.brandSegments.length
+    ) {
+      issue(["brandSegments"], "产品线重复");
+    }
+
     for (const field of ["listFields", "requiredFields"] as const) {
       category[field].forEach((key, index) => {
         if (!definitions.has(key)) issue([field, index], "没有这个参数");
@@ -120,11 +131,12 @@ const categorySchema = z
 export function parseCategory(input: unknown): CategoryDefinition {
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
-  const { parameters, scenarios, productName, productNamePlural, ...base } = parsed.data;
+  const { parameters, scenarios, productName, productNamePlural, brandSegments, ...base } = parsed.data;
   return {
     ...base,
     ...(productName === undefined ? {} : { productName }),
     ...(productNamePlural === undefined ? {} : { productNamePlural }),
+    ...(brandSegments === undefined ? {} : { brandSegments }),
     parameters: parameters.map(({ preferredDirection, format, ...definition }) => ({
       ...definition,
       ...(preferredDirection === undefined ? {} : { preferredDirection }),

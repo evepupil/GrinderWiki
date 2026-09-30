@@ -73,6 +73,8 @@ export interface CategoryDefinition {
   readonly requiredFields: readonly string[];
   readonly minimumFacts: number;
   readonly scenarios?: readonly CatalogScenario[];
+  /** 找品牌时按哪几条产品线记品牌做什么（磨豆机是 electric、manual）；不写时随便写。 */
+  readonly brandSegments?: readonly string[];
 }
 
 /** 网站开的一种语言（功能 13.1、13.7）。 */
@@ -173,7 +175,8 @@ export interface StoredBrandImage {
 /** 第 1 步「找品牌」交回的一条：品牌资料之外，还带给下一步用的目录页和美国销售情况。 */
 export interface BrandListEntry extends BrandRecord {
   readonly catalogUrl: string | null;
-  readonly segments: readonly ("electric" | "manual")[];
+  /** 品牌做哪几条产品线，取值来自品类定义的 brandSegments。 */
+  readonly segments: readonly string[];
   readonly usMarket: "yes" | "no" | "unknown";
   readonly notes: string | null;
   /** 横版标志（品牌名的正式写法）。 */

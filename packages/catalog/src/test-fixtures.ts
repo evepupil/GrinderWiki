@@ -6,6 +6,7 @@ export const testCategory: CategoryDefinition = {
   id: "grinders",
   schemaVersion: 1,
   name: "Coffee grinders",
+  brandSegments: ["electric", "manual"],
   groups: [
     { key: "basic", label: "Basic" },
     { key: "burrs", label: "Burrs" },

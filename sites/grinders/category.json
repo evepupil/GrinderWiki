@@ -288,6 +288,10 @@
     "grinder_type"
   ],
   "minimumFacts": 5,
+  "brandSegments": [
+    "electric",
+    "manual"
+  ],
   "scenarios": [
     {
       "id": "pour-over",
