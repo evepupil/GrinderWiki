@@ -1,0 +1,291 @@
+{
+  "grammar": {
+    "lowercaseNames": "yes"
+  },
+  "noun": {
+    "one": "produit",
+    "other": "produits",
+    "a": "un produit",
+    "title": "Produits",
+    "titleOne": "Produit"
+  },
+  "count": "{count, plural, one {# {nounOne}} other {# {nounOther}}}",
+  "format": {
+    "yes": "Oui",
+    "no": "Non",
+    "listSeparator": ", "
+  },
+  "units": {
+    "lb": "lb",
+    "oz": "oz",
+    "kg": "kg",
+    "g": "g",
+    "in": "in",
+    "mm": "mm",
+    "rpm": "tr/min"
+  },
+  "meta": {
+    "titleTemplate": "%s · {site}",
+    "home": {
+      "title": "{site} · {nounTitleOne} : fiche technique",
+      "description": "Comparez les caractéristiques des {nounOther} avec des liens vers les sources officielles."
+    },
+    "product": {
+      "title": "{name} : caractéristiques",
+      "description": "{subtitle} : {summary}. Toutes les caractéristiques et leurs sources officielles."
+    },
+    "brands": {
+      "title": "{nounTitleOne} : marques",
+      "description": "Toutes les marques de {nounOne} répertoriées, regroupées selon le pays où se trouve le siège de chaque marque."
+    },
+    "brand": {
+      "title": "{nounOther} {brand}",
+      "description": "Caractéristiques de {count, plural, one {# {nounOne} {brand}} other {# {nounOther} {brand}}}{hasCountry, select, yes { {country}} other {}}, avec des liens vers les sources officielles."
+    },
+    "country": {
+      "title": "{nounTitle} {country}",
+      "description": "Caractéristiques de {count} {nounOther} de marques {country} : {brands}."
+    },
+    "compare": {
+      "title": "Comparer {nounOther}",
+      "description": "Comparez les caractéristiques des {nounOther} côte à côte, avec des liens vers les sources officielles."
+    },
+    "glossary": {
+      "title": "{nounTitleOne} : glossaire",
+      "description": "Signification et mode de lecture de chaque caractéristique de {nounOne}."
+    },
+    "term": {
+      "title": "{name} : signification",
+      "description": "{summary} Comment l’interpréter et quelle est sa plage habituelle parmi les {nounOther} répertoriés."
+    },
+    "rankings": {
+      "title": "{nounTitleOne} : classements",
+      "description": "Les {nounTitle} classés selon leurs principales caractéristiques."
+    },
+    "ranking": {
+      "description": "{count} {title}, d’après les caractéristiques des fabricants{hasLeader, select, yes {. {leader} est en tête.} other {.}}"
+    },
+    "notFound": {
+      "title": "Page introuvable"
+    }
+  },
+  "common": {
+    "breadcrumb": "Fil d’Ariane",
+    "close": "Fermer"
+  },
+  "nav": {
+    "home": "Accueil de {site}",
+    "primary": "Navigation principale",
+    "products": "{nounTitle}",
+    "allProducts": "Tous les {nounOther}",
+    "brands": "Marques",
+    "glossary": "Glossaire",
+    "rankings": "Classements",
+    "compare": "Comparer",
+    "mainMenu": "Menu principal",
+    "language": "Langue"
+  },
+  "footer": {
+    "notice": "© {year} {site} · Les noms et images des produits appartiennent à leurs fabricants · <link>Demander le retrait</link>"
+  },
+  "search": {
+    "label": "Rechercher des {nounOther}",
+    "submit": "Rechercher",
+    "didYouMean": "Vouliez-vous dire",
+    "matching": "{nounOther} correspondants"
+  },
+  "scenes": {
+    "all": {
+      "label": "Tout",
+      "results": "{count, plural, one {# {nounOne}} other {# {nounOther}}}"
+    }
+  },
+  "catalog": {
+    "heading": "{nounTitleOne} : caractéristiques",
+    "categories": "Catégories",
+    "filters": "Filtres",
+    "filtersSelected": "Filtres, {count} sélectionnés",
+    "matching": "{results} correspondant à « {query} »",
+    "query": "« {query} »",
+    "appliedFilters": "Filtres appliqués",
+    "remove": "Supprimer {label}",
+    "clearAll": "Tout effacer",
+    "showing": "Affichage de {shown} sur {total}",
+    "showMore": "Afficher plus",
+    "columns": "Colonnes",
+    "layout": "Affichage",
+    "cards": "Cartes",
+    "table": "Tableau",
+    "didYouMean": "Vouliez-vous dire",
+    "noMatches": "Pas de correspondance parmi les {nounOther} pour l’ensemble de ces critères",
+    "removeOne": "Supprimez-en un pour voir plus de résultats :",
+    "browseByCountry": "Parcourir par pays",
+    "popularComparisons": "Comparaisons populaires",
+    "rankings": "Classements",
+    "previous": "{title} précédent",
+    "next": "{title} suivant",
+    "compareColumn": "Comparer",
+    "productColumn": "{nounTitleOne}"
+  },
+  "filterPanel": {
+    "title": "Filtres",
+    "description": "Affinez la sélection de {nounOther} selon leurs caractéristiques.",
+    "about": "À propos de {name}",
+    "any": "Tous",
+    "brand": "Marque",
+    "country": "Pays de la marque",
+    "features": "Caractéristiques",
+    "availability": "Disponibilité",
+    "includeUnavailable": "Inclure les modèles arrêtés",
+    "includingUnavailable": "Y compris les modèles arrêtés",
+    "minimum": "Minimum",
+    "maximum": "Maximum",
+    "clearAll": "Tout effacer",
+    "noMatches": "Aucun résultat",
+    "show": "Afficher {count, plural, one {# {nounOne}} other {# {nounOther}}}",
+    "rangeChip": "{title} {range}"
+  },
+  "sortMenu": {
+    "label": "Trier :",
+    "sortBy": "Trier par",
+    "newest": "Plus récents",
+    "name": "Nom",
+    "byNewest": "Trier du plus récent au plus ancien",
+    "byName": "Trier par nom",
+    "byChoice": "Trier par {name}, {choice} en premier",
+    "byColumn": "Trier par {name}",
+    "ascending": "Le plus bas",
+    "descending": "Le plus élevé"
+  },
+  "compareBar": {
+    "region": "Comparaison",
+    "removeItem": "Retirer {name} de la comparaison",
+    "addOne": "Ajouter un autre élément à comparer",
+    "selected": "Sélection : {count, plural, one {# {nounOne}} other {# {nounOther}}}",
+    "compare": "Comparer",
+    "clear": "Effacer la comparaison"
+  },
+  "cardActions": {
+    "add": "Ajouter {name} à la comparaison",
+    "remove": "Retirer {name} de la comparaison",
+    "addTip": "Ajouter à la comparaison",
+    "removeTip": "Retirer de la comparaison"
+  },
+  "product": {
+    "compare": "Comparer",
+    "compareWithOthers": "Comparer avec d’autres",
+    "officialPage": "Page officielle",
+    "userManual": "Manuel d’utilisation",
+    "keySpecs": "Caractéristiques clés",
+    "viewPhoto": "Voir la photo",
+    "viewLarger": "Voir une photo plus grande de {name}",
+    "closePhoto": "Fermer la photo",
+    "share": "Partager",
+    "linkCopied": "Lien copié",
+    "specifications": "Caractéristiques",
+    "quickAnswers": "Réponses rapides",
+    "sources": "Sources",
+    "madeBy": "Fabriqué par <link>{brand}</link>",
+    "brandCount": "{count, plural, one {# {nounOne}} other {# {nounOther}}} ici",
+    "similar": "{nounOther} similaires",
+    "compareWith": "Comparer avec {name}",
+    "popularComparisons": "Comparaisons populaires",
+    "discontinued": "Modèle arrêté",
+    "availabilityUnknown": "Disponibilité non confirmée",
+    "imageAlt": "{name}"
+  },
+  "sources": {
+    "mark": "Source {number} : {title}",
+    "heading": "Source {number}",
+    "checked": "Vérifié le {date}",
+    "retailer": "Revendeur",
+    "press": "Presse"
+  },
+  "compare": {
+    "title": "Comparer {nounOther}",
+    "titleOne": "Comparer {name}",
+    "separator": " contre ",
+    "add": "Ajouter {nounA}",
+    "onlyDifferences": "Afficher uniquement les différences",
+    "keyDifferences": "Principales différences",
+    "similarOne": "Comparer avec un {nounOne} similaire",
+    "similarMany": "Ajouter un {nounOne} similaire",
+    "replace": "Remplacer {name}",
+    "remove": "Retirer {name}",
+    "empty": "Choisissez jusqu’à {max} {nounOther} pour comparer leurs caractéristiques côte à côte.",
+    "popular": "Comparaisons populaires",
+    "slots": "{count} sur {max}",
+    "pickerDescription": "Recherchez {nounA} à ajouter à la comparaison.",
+    "added": "Ajouté",
+    "noResults": "Aucun résultat pour « {query} » parmi les {nounOther}.",
+    "optionPair": "{name} {phrase} ; {other} {otherPhrase}.",
+    "optionOnly": "Seul {name} {phrase}.",
+    "caption": "{a} contre {b}"
+  },
+  "brands": {
+    "heading": "Marques",
+    "other": "Autres",
+    "card": "{count, plural, one {# {nounOne}} other {# {nounOther}}} · {host}",
+    "logoAlt": "Logo de {brand}"
+  },
+  "country": {
+    "heading": "{nounTitle} {country}",
+    "card": "{count} {nounOther} · {brands}"
+  },
+  "countries": {
+    "inSentence": {
+      "AT": "d’Autriche",
+      "AU": "d’Australie",
+      "BE": "de Belgique",
+      "CA": "du Canada",
+      "CH": "de Suisse",
+      "CN": "de Chine",
+      "DE": "d’Allemagne",
+      "DK": "du Danemark",
+      "ES": "d’Espagne",
+      "FR": "de France",
+      "GB": "du Royaume-Uni",
+      "IT": "d’Italie",
+      "JP": "du Japon",
+      "KR": "de Corée du Sud",
+      "LI": "du Liechtenstein",
+      "NL": "des Pays-Bas",
+      "NZ": "de Nouvelle-Zélande",
+      "SE": "de Suède",
+      "TW": "de Taïwan",
+      "US": "des États-Unis"
+    }
+  },
+  "phrases": {
+    "subtitle": "{nounOne} {brand}"
+  },
+  "position": {
+    "every": "{phrase} tous les autres {nounOne}",
+    "share": "{phrase} {percent} des {nounOther}",
+    "average": "Dans la moyenne des {nounOther}"
+  },
+  "glossary": {
+    "heading": "Glossaire",
+    "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "jump": "Aller à la lettre",
+    "allTerms": "Tous les termes",
+    "across": "Parmi les {nounOther} répertoriés",
+    "related": "Associés",
+    "moreTerms": "Plus de termes",
+    "numericSummary": "La plupart se situent entre <b>{low}</b> et <b>{high}</b> ; la médiane est de <b>{median}</b>.",
+    "numericCaption": "{name} pour les {count, plural, one {# {nounOne}} other {# {nounOther}}} répertoriés avec cette caractéristique.",
+    "optionCaption": "{name} parmi les {count, plural, one {# {nounOne}} other {# {nounOther}}} répertoriés avec cette caractéristique."
+  },
+  "rankings": {
+    "heading": "Classements",
+    "leader": "N° 1 : {name}",
+    "subtitle": "{count, plural, one {# {nounOne}} other {# {nounOther}}}, classés selon {name}",
+    "more": "Plus de classements"
+  },
+  "notFound": {
+    "code": "Erreur 404",
+    "title": "Cette page est introuvable",
+    "links": "Liens utiles",
+    "headTo": "Ou consultez"
+  }
+}

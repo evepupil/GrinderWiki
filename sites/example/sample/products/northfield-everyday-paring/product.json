@@ -1,0 +1,170 @@
+{
+  "kind": "product",
+  "slug": "northfield-everyday-paring",
+  "brand": "Northfield Cutlery",
+  "model": "Everyday Paring 3.5\"",
+  "aliases": [],
+  "officialUrl": "https://northfield-cutlery.example/products/everyday-paring",
+  "marketEvidence": {
+    "url": "https://kitchen-store.example/northfield-everyday-paring",
+    "title": "Northfield Cutlery Everyday Paring 3.5\" | Kitchen Store",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Northfield Cutlery Everyday Paring 3.5\" — in stock",
+    "kind": "retailer"
+  },
+  "availability": "available",
+  "availabilitySource": {
+    "url": "https://northfield-cutlery.example/products/everyday-paring",
+    "title": "Northfield Cutlery Everyday Paring 3.5\"",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Northfield Cutlery Everyday Paring 3.5\" paring knife.",
+    "kind": "official"
+  },
+  "facts": {
+    "knife_type": {
+      "value": "paring",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Northfield Cutlery Everyday Paring 3.5\" paring knife.",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_length": {
+      "value": 3.5,
+      "unit": "in",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Blade length: 3.5 in",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_steel": {
+      "value": "420HC stainless steel",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Steel: 420HC stainless steel",
+          "kind": "official"
+        }
+      ]
+    },
+    "hardness": {
+      "value": 55,
+      "unit": "count",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Hardness: 55 HRC",
+          "kind": "official"
+        }
+      ]
+    },
+    "edge_bevel": {
+      "value": "double",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Double-bevel edge, 15° per side",
+          "kind": "official"
+        }
+      ]
+    },
+    "weight": {
+      "value": 2.1,
+      "unit": "oz",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Weight: 2.1 oz",
+          "kind": "official"
+        }
+      ]
+    },
+    "handle_material": {
+      "value": "Polypropylene",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Handle: Polypropylene",
+          "kind": "official"
+        }
+      ]
+    },
+    "dishwasher_safe": {
+      "value": true,
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Dishwasher safe.",
+          "kind": "official"
+        }
+      ]
+    },
+    "made_in": {
+      "value": "CN",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Made in China",
+          "kind": "official"
+        }
+      ]
+    },
+    "release_year": {
+      "value": 2023,
+      "unit": "year",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/everyday-paring",
+          "title": "Northfield Cutlery Everyday Paring 3.5\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Introduced in 2023.",
+          "kind": "official"
+        }
+      ]
+    }
+  },
+  "unresolvedFacts": [],
+  "images": [
+    {
+      "path": "images/1.png",
+      "alt": "Northfield Cutlery Everyday Paring 3.5\" paring knife, side view",
+      "source": {
+        "url": "https://northfield-cutlery.example/products/everyday-paring",
+        "title": "Northfield Cutlery Everyday Paring 3.5\"",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "https://northfield-cutlery.example/media/northfield-everyday-paring-1.png",
+        "kind": "official"
+      }
+    }
+  ],
+  "relations": null
+}

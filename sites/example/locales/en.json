@@ -1,0 +1,293 @@
+{
+  "noun": {
+    "one": "knife",
+    "other": "knives",
+    "a": "a knife",
+    "title": "Knives",
+    "titleOne": "Knife"
+  },
+  "meta": {
+    "home": {
+      "title": "{site} · Kitchen knife specs",
+      "description": "Compare kitchen knife specs — blade length, steel, hardness and weight — with links to official sources."
+    },
+    "rankings": {
+      "description": "Kitchen knives ranked by blade length, hardness and weight."
+    }
+  },
+  "catalog": {
+    "heading": "Kitchen knife specifications"
+  },
+  "groups": {
+    "basics": "Basics",
+    "blade": "Blade",
+    "handling": "Handling"
+  },
+  "params": {
+    "knife_type": {
+      "name": "Type",
+      "term": "Knife type",
+      "description": "What the blade is shaped for.",
+      "options": {
+        "chef": "Chef's knife",
+        "santoku": "Santoku",
+        "nakiri": "Nakiri",
+        "paring": "Paring knife",
+        "bread": "Bread knife"
+      },
+      "guide": [
+        "A chef's knife handles most jobs. A santoku is shorter and flatter, a nakiri is made for vegetables, and a paring knife is for small work in the hand."
+      ]
+    },
+    "blade_length": {
+      "name": "Blade length",
+      "description": "Length of the cutting edge, heel to tip.",
+      "best": "Longest",
+      "more": "Longer than",
+      "less": "Shorter than",
+      "guide": [
+        "A longer blade slices in fewer strokes; a shorter one is easier to control on a small board.",
+        "Makers measure from the heel of the edge to the tip, so the handle is not included."
+      ]
+    },
+    "blade_steel": {
+      "name": "Steel",
+      "term": "Blade steel",
+      "description": "Steel the blade is made of, as the maker names it.",
+      "guide": ["The steel decides how sharp the edge can get, how long it stays sharp and whether it can rust."]
+    },
+    "hardness": {
+      "name": "Hardness (HRC)",
+      "term": "Hardness",
+      "description": "Rockwell hardness of the blade steel.",
+      "best": "Hardest",
+      "more": "Harder than",
+      "less": "Softer than",
+      "guide": [
+        "Harder steel holds a fine edge longer but can chip if it hits bone or a hard board.",
+        "Most Western knives sit around 56–58 HRC; many Japanese knives are 60 HRC or more."
+      ]
+    },
+    "edge_bevel": {
+      "name": "Edge",
+      "term": "Edge bevel",
+      "description": "Single-bevel edges are ground on one side; double-bevel edges on both.",
+      "options": {
+        "double": "Double bevel",
+        "single": "Single bevel"
+      },
+      "guide": [
+        "Double-bevel knives cut straight for both left- and right-handed cooks. Single-bevel knives cut very cleanly but are made for one hand."
+      ]
+    },
+    "weight": {
+      "name": "Weight",
+      "description": "Weight of the knife.",
+      "best": "Lightest",
+      "more": "Heavier than",
+      "less": "Lighter than",
+      "guide": ["Heavier knives push through hard vegetables; lighter ones tire the hand less over long prep."]
+    },
+    "handle_material": {
+      "name": "Handle",
+      "description": "Handle material.",
+      "guide": ["Wood feels warm and grips well; plastic and composite handles cope better with water."]
+    },
+    "dishwasher_safe": {
+      "name": "Dishwasher safe",
+      "description": "Whether the maker allows the dishwasher.",
+      "guide": ["Even when it is allowed, hand washing keeps an edge sharp for longer."]
+    },
+    "made_in": {
+      "name": "Made in",
+      "description": "Where the knife is made, as the maker states it.",
+      "guide": ["Where a knife is made can differ from where the brand is based, so the two are listed separately."]
+    },
+    "release_year": {
+      "name": "Release year",
+      "description": "Year the knife went on sale.",
+      "guide": ["We show a year only when the maker states it."]
+    }
+  },
+  "scenes": {
+    "chef": {
+      "label": "Chef's knives",
+      "title": "Chef's knives",
+      "results": "{count, plural, one {# chef's knife} other {# chef's knives}}"
+    },
+    "hard-steel": {
+      "label": "Hard steel",
+      "title": "Knives with 60+ HRC steel",
+      "results": "{count, plural, one {# knife with 60+ HRC steel} other {# knives with 60+ HRC steel}}"
+    },
+    "light": {
+      "label": "Lightweight",
+      "title": "Lightweight knives",
+      "results": "{count, plural, one {# lightweight knife} other {# lightweight knives}}"
+    },
+    "single-bevel": {
+      "label": "Single bevel",
+      "title": "Single-bevel knives",
+      "results": "{count, plural, one {# single-bevel knife} other {# single-bevel knives}}"
+    },
+    "dishwasher": {
+      "label": "Dishwasher safe",
+      "title": "Dishwasher-safe knives",
+      "results": "{count, plural, one {# dishwasher-safe knife} other {# dishwasher-safe knives}}"
+    }
+  },
+  "filters": {
+    "type": {
+      "title": "Knife type",
+      "help": "What the blade is shaped for.",
+      "any": "Any type"
+    },
+    "length": {
+      "title": "Blade length",
+      "help": "Length of the cutting edge, heel to tip.",
+      "any": "Any length",
+      "chip": "Blade {range}",
+      "presets": {
+        "short": "Under 6 in",
+        "mid": "6–8 in",
+        "long": "8 in and up"
+      }
+    },
+    "hardness": {
+      "title": "Hardness (HRC)",
+      "help": "Rockwell hardness of the blade steel."
+    },
+    "weight": {
+      "title": "Weight",
+      "help": "Weight of the knife."
+    },
+    "bevel": {
+      "title": "Edge bevel",
+      "help": "Single-bevel edges are ground on one side; double-bevel edges on both."
+    },
+    "dishwasher": {
+      "label": "Dishwasher safe"
+    }
+  },
+  "sort": {
+    "length": {
+      "desc": { "short": "Longest", "label": "Longest blade" },
+      "asc": { "short": "Shortest", "label": "Shortest blade" }
+    },
+    "hardness": {
+      "desc": { "short": "Hardest", "label": "Hardest steel" },
+      "asc": { "short": "Softest", "label": "Softest steel" }
+    },
+    "weight": {
+      "asc": { "short": "Lightest" },
+      "desc": { "short": "Heaviest" }
+    }
+  },
+  "phrases": {
+    "subtitle": "{knife_type_option, select, chef {Chef's knife} santoku {Santoku} nakiri {Nakiri} paring {Paring knife} bread {Bread knife} other {Kitchen knife}}{edge_bevel_option, select, single { with a single-bevel edge} other {}}",
+    "headlineSuffix": "blade",
+    "summary": {
+      "blade_length": "{blade_length} blade",
+      "hardness": "{hardness} HRC"
+    },
+    "card": {
+      "hardness": "{hardness} HRC"
+    }
+  },
+  "highlights": {
+    "blade": {
+      "title": "{blade_length} blade",
+      "text": "{hasPosition, select, yes {{position}.} other {Blade length from the maker.}}"
+    },
+    "bevel": {
+      "single": {
+        "title": "Single-bevel edge",
+        "text": "Ground on one side only, for very clean cuts."
+      },
+      "double": {
+        "title": "Double-bevel edge",
+        "text": "Ground on both sides, so it cuts straight in either hand."
+      }
+    },
+    "dishwasher": {
+      "title": "Dishwasher safe",
+      "text": "The maker allows the dishwasher."
+    },
+    "hard": {
+      "title": "{hardness} HRC steel",
+      "text": "Hard steel that holds a fine edge for longer."
+    }
+  },
+  "superlatives": {
+    "blade_length": {
+      "label": "Longest blade",
+      "text": "The longest blade of the {count} knives we list."
+    },
+    "hardness": {
+      "label": "Hardest steel",
+      "text": "The hardest stated steel of the {count} knives we list."
+    },
+    "weight": {
+      "label": "Lightest",
+      "text": "The lightest of the {count} knives we list."
+    }
+  },
+  "questions": {
+    "length": {
+      "question": "How long is the blade of the {name}?",
+      "answer": "{blade_length}."
+    },
+    "steel": {
+      "question": "What steel does the {name} use?",
+      "answer": "{has_blade_steel, select, yes {{blade_steel}} other {The maker doesn't name the steel}}{has_hardness, select, yes {, hardened to {hardness} HRC} other {}}."
+    },
+    "weight": {
+      "question": "How much does the {name} weigh?",
+      "answer": "{weight}."
+    },
+    "dishwasher": {
+      "question": "Can the {name} go in the dishwasher?",
+      "answer": "{dishwasher_safe_option, select, yes {Yes. The maker allows it.} other {No. The maker says to wash it by hand.}}"
+    }
+  },
+  "rankings": {
+    "titles": {
+      "blade_length": { "all": "Knives with the longest blades" },
+      "hardness": { "all": "Knives with the hardest steel" },
+      "weight": { "all": "Lightest knives" }
+    }
+  },
+  "differences": {
+    "options": {
+      "knife_type": "{value, select, chef {is a chef's knife} santoku {is a santoku} nakiri {is a nakiri} paring {is a paring knife} bread {is a bread knife} other {is {value}}}",
+      "edge_bevel": "{value, select, single {has a single-bevel edge} double {has a double-bevel edge} other {has a {value} edge}}"
+    },
+    "numbers": {
+      "blade_length": {
+        "pair": "{name} has a longer blade: {value} vs {other}.",
+        "group": "Longest blade: {name} ({value})."
+      },
+      "hardness": {
+        "pair": "{name} has harder steel: {value} vs {other} HRC.",
+        "group": "Hardest steel: {name} ({value} HRC)."
+      },
+      "weight": {
+        "pair": "{name} is lighter: {value} vs {other}.",
+        "group": "Lightest: {name} ({value})."
+      }
+    },
+    "flags": {
+      "dishwasher_safe": "Only {name} is dishwasher safe."
+    }
+  },
+  "position": {
+    "every": "{phrase} every other {peers, select, chef {chef's knife} santoku {santoku} nakiri {nakiri} paring {paring knife} bread {bread knife} other {knife}}",
+    "share": "{phrase} {percent} of {peers, select, chef {chef's knives} santoku {santokus} nakiri {nakiris} paring {paring knives} bread {bread knives} other {knives}}",
+    "average": "About average for {peers, select, chef {chef's knives} santoku {santokus} nakiri {nakiris} paring {paring knives} bread {bread knives} other {knives}}"
+  },
+  "glossaryLinks": {
+    "bladeLength": "Knives by blade length",
+    "hardness": "Knives by hardness",
+    "weight": "Knives by weight"
+  }
+}

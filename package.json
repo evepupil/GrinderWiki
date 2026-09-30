@@ -1,0 +1,39 @@
+{
+  "name": "wiki-forge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "wiki": "tsx apps/cli/src/main.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint packages apps/cli .claude/skills && pnpm -r run lint",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r run typecheck",
+    "test": "vitest run && pnpm -r run test",
+    "build": "pnpm -r run build",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.19.0",
+    "@wiki-forge/build": "workspace:*",
+    "@wiki-forge/catalog": "workspace:*",
+    "@wiki-forge/storage": "workspace:*",
+    "eslint": "9.39.5",
+    "globals": "17.12.0",
+    "pdfjs-dist": "6.3.289",
+    "playwright": "1.63.0",
+    "prettier": "3.9.9",
+    "sharp": "0.35.4",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.70.1",
+    "vitest": "5.0.2"
+  }
+}

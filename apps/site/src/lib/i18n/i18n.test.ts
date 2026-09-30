@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import type { ParamDef } from "@/lib/site/model";
+import { testI18n, testSite as site } from "@/lib/site/test-site";
+import { clientMessages, lookupText, mergeMessages } from "./messages";
+import { languageAlternates, localizePath, splitLocalePath } from "./paths";
+import { formatNumeric } from "./units";
+
+describe("mergeMessages", () => {
+  it("lets later layers win, deep inside nested groups", () => {
+    const merged = mergeMessages(
+      { nav: { brands: "Brands", glossary: "Glossary" }, noun: { one: "product" } },
+      { noun: { one: "grinder" } },
+      { nav: { brands: "Marken" } },
+    );
+    expect(merged).toEqual({ nav: { brands: "Marken", glossary: "Glossary" }, noun: { one: "grinder" } });
+    expect(lookupText(merged, ["nav", "glossary"])).toBe("Glossary");
+    expect(lookupText(merged, ["nav"])).toBeUndefined();
+  });
+
+  it("keeps only what the browser needs", () => {
+    const client = clientMessages({
+      meta: { title: "x" },
+      nav: { brands: "Brands" },
+      params: { weight: { name: "Weight", guide: ["long text"], term: "Weight" } },
+    });
+    expect(client).toEqual({ nav: { brands: "Brands" }, params: { weight: { name: "Weight" } } });
+  });
+});
+
+describe("translator", () => {
+  const en = testI18n();
+
+  it("fills in the site's product noun and plural forms", () => {
+    expect(en.t("search.label")).toBe("Search grinders");
+    expect(en.t("filterPanel.show", { count: 1 })).toBe("Show 1 grinder");
+    expect(en.t("filterPanel.show", { count: 12 })).toBe("Show 12 grinders");
+    expect(en.t("nav.home")).toBe("Grinder Index home");
+    expect(en.t(["params", "brew_methods", "options", "French press"])).toBe("French press");
+  });
+
+  it("fails loudly on missing text and returns undefined for optional text", () => {
+    expect(() => en.t("nav.nothing")).toThrow("nav.nothing");
+    expect(en.maybe("nav.nothing")).toBeUndefined();
+  });
+
+  it("falls back to the default language and keeps each language's own grammar", () => {
+    const de = testI18n("de", {
+      grammar: { lowercaseNames: "no" },
+      nav: { brands: "Marken" },
+      values: { Aluminum: "Aluminium" },
+    });
+    expect(de.t("nav.brands")).toBe("Marken");
+    expect(de.t("nav.glossary")).toBe("Glossary");
+    expect(de.lower("Burr size")).toBe("Burr size");
+    expect(en.lower("Burr size")).toBe("burr size");
+    expect(de.value("Aluminum")).toBe("Aluminium");
+    expect(en.value("Aluminum")).toBe("Aluminum");
+  });
+
+  it("formats numbers and dates for the language", () => {
+    expect(en.number(1450.25, { maximumFractionDigits: 1 })).toBe("1,450.3");
+    expect(testI18n("de").number(1450.25, { maximumFractionDigits: 1 })).toBe("1.450,3");
+    expect(en.date("2026-09-26")).toBe("Sep 26, 2026");
+  });
+
+  it("writes counts and years as bare numbers and keeps other units", () => {
+    const count: ParamDef = {
+      key: "hardness",
+      type: "number",
+      unit: "count",
+      options: [],
+      display: "number",
+      better: undefined,
+      position: false,
+    };
+    expect(formatNumeric(en, count, { min: 61, max: 61 }).text).toBe("61");
+    expect(formatNumeric(en, count, { min: 58, max: 60 }).text).toBe("58–60");
+    expect(formatNumeric(en, { ...count, key: "power", unit: "W" }, { min: 1200, max: 1200 }).text).toBe("1,200 W");
+  });
+
+  it("splits sentences with tags so pages can turn them into links", () => {
+    const parts = en.parts("product.madeBy", { brand: "Niche" }, { link: (chunks) => ({ link: chunks }) });
+    expect(parts).toEqual(["Made by ", { link: ["Niche"] }]);
+  });
+});
+
+describe("localized paths", () => {
+  it("keeps the default language at the root and prefixes the others", () => {
+    expect(testI18n().path("/specs/duo/")).toBe("/specs/duo/");
+    expect(testI18n("de").path("/specs/duo/")).toBe("/de/specs/duo/");
+    expect(testI18n("de").path("/")).toBe("/de/");
+    expect(localizePath(site.config, "de", "/brands/")).toBe("/de/brands/");
+  });
+
+  it("finds the language of an address", () => {
+    expect(splitLocalePath(site.config, "/de/specs/duo/")).toEqual({ code: "de", path: "/specs/duo/" });
+    expect(splitLocalePath(site.config, "/de")).toEqual({ code: "de", path: "/" });
+    expect(splitLocalePath(site.config, "/design/")).toEqual({ code: "en", path: "/design/" });
+    expect(splitLocalePath(site.config, "/specs/duo/")).toEqual({ code: "en", path: "/specs/duo/" });
+  });
+
+  it("lists every language version for search engines", () => {
+    expect(languageAlternates(site.config, "/brands/")).toEqual({
+      en: "/brands/",
+      de: "/de/brands/",
+      "x-default": "/brands/",
+    });
+    const single = { ...site.config, locales: site.config.locales.slice(0, 1) };
+    expect(languageAlternates(single, "/brands/")).toBeUndefined();
+  });
+});

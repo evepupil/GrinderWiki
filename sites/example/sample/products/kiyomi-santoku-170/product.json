@@ -1,0 +1,170 @@
+{
+  "kind": "product",
+  "slug": "kiyomi-santoku-170",
+  "brand": "Kiyomi Hamono",
+  "model": "Santoku 170",
+  "aliases": [],
+  "officialUrl": "https://kiyomi-hamono.example/knives/santoku-170",
+  "marketEvidence": {
+    "url": "https://kitchen-store.example/kiyomi-santoku-170",
+    "title": "Kiyomi Hamono Santoku 170 | Kitchen Store",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Kiyomi Hamono Santoku 170 — in stock",
+    "kind": "retailer"
+  },
+  "availability": "available",
+  "availabilitySource": {
+    "url": "https://kiyomi-hamono.example/knives/santoku-170",
+    "title": "Kiyomi Hamono Santoku 170",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Kiyomi Hamono Santoku 170 santoku.",
+    "kind": "official"
+  },
+  "facts": {
+    "knife_type": {
+      "value": "santoku",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Kiyomi Hamono Santoku 170 santoku.",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_length": {
+      "value": 170,
+      "unit": "mm",
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Blade length: 170 mm",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_steel": {
+      "value": "VG-10 core with 33-layer Damascus cladding",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Steel: VG-10 core with 33-layer Damascus cladding",
+          "kind": "official"
+        }
+      ]
+    },
+    "hardness": {
+      "value": 61,
+      "unit": "count",
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Hardness: 61 HRC",
+          "kind": "official"
+        }
+      ]
+    },
+    "edge_bevel": {
+      "value": "double",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Double-bevel edge, 15° per side",
+          "kind": "official"
+        }
+      ]
+    },
+    "weight": {
+      "value": 150,
+      "unit": "g",
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Weight: 150 g",
+          "kind": "official"
+        }
+      ]
+    },
+    "handle_material": {
+      "value": "Octagonal walnut",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Handle: Octagonal walnut",
+          "kind": "official"
+        }
+      ]
+    },
+    "dishwasher_safe": {
+      "value": false,
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Hand wash only.",
+          "kind": "official"
+        }
+      ]
+    },
+    "made_in": {
+      "value": "JP",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Made in Japan",
+          "kind": "official"
+        }
+      ]
+    },
+    "release_year": {
+      "value": 2021,
+      "unit": "year",
+      "sources": [
+        {
+          "url": "https://kiyomi-hamono.example/knives/santoku-170",
+          "title": "Kiyomi Hamono Santoku 170",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Introduced in 2021.",
+          "kind": "official"
+        }
+      ]
+    }
+  },
+  "unresolvedFacts": [],
+  "images": [
+    {
+      "path": "images/1.png",
+      "alt": "Kiyomi Hamono Santoku 170 santoku, side view",
+      "source": {
+        "url": "https://kiyomi-hamono.example/knives/santoku-170",
+        "title": "Kiyomi Hamono Santoku 170",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "https://kiyomi-hamono.example/media/kiyomi-santoku-170-1.png",
+        "kind": "official"
+      }
+    }
+  ],
+  "relations": null
+}

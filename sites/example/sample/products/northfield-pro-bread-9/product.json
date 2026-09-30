@@ -1,0 +1,170 @@
+{
+  "kind": "product",
+  "slug": "northfield-pro-bread-9",
+  "brand": "Northfield Cutlery",
+  "model": "Pro Bread 9\"",
+  "aliases": [],
+  "officialUrl": "https://northfield-cutlery.example/products/pro-bread-9",
+  "marketEvidence": {
+    "url": "https://kitchen-store.example/northfield-pro-bread-9",
+    "title": "Northfield Cutlery Pro Bread 9\" | Kitchen Store",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Northfield Cutlery Pro Bread 9\" — in stock",
+    "kind": "retailer"
+  },
+  "availability": "available",
+  "availabilitySource": {
+    "url": "https://northfield-cutlery.example/products/pro-bread-9",
+    "title": "Northfield Cutlery Pro Bread 9\"",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Northfield Cutlery Pro Bread 9\" bread knife.",
+    "kind": "official"
+  },
+  "facts": {
+    "knife_type": {
+      "value": "bread",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Northfield Cutlery Pro Bread 9\" bread knife.",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_length": {
+      "value": 9,
+      "unit": "in",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Blade length: 9 in",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_steel": {
+      "value": "X50CrMoV15 stainless steel",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Steel: X50CrMoV15 stainless steel",
+          "kind": "official"
+        }
+      ]
+    },
+    "hardness": {
+      "value": 56,
+      "unit": "count",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Hardness: 56 HRC",
+          "kind": "official"
+        }
+      ]
+    },
+    "edge_bevel": {
+      "value": "double",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Double-bevel edge, 15° per side",
+          "kind": "official"
+        }
+      ]
+    },
+    "weight": {
+      "value": 6.5,
+      "unit": "oz",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Weight: 6.5 oz",
+          "kind": "official"
+        }
+      ]
+    },
+    "handle_material": {
+      "value": "POM composite",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Handle: POM composite",
+          "kind": "official"
+        }
+      ]
+    },
+    "dishwasher_safe": {
+      "value": false,
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Hand wash only.",
+          "kind": "official"
+        }
+      ]
+    },
+    "made_in": {
+      "value": "US",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Made in USA",
+          "kind": "official"
+        }
+      ]
+    },
+    "release_year": {
+      "value": 2019,
+      "unit": "year",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-bread-9",
+          "title": "Northfield Cutlery Pro Bread 9\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Introduced in 2019.",
+          "kind": "official"
+        }
+      ]
+    }
+  },
+  "unresolvedFacts": [],
+  "images": [
+    {
+      "path": "images/1.png",
+      "alt": "Northfield Cutlery Pro Bread 9\" bread knife, side view",
+      "source": {
+        "url": "https://northfield-cutlery.example/products/pro-bread-9",
+        "title": "Northfield Cutlery Pro Bread 9\"",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "https://northfield-cutlery.example/media/northfield-pro-bread-9-1.png",
+        "kind": "official"
+      }
+    }
+  ],
+  "relations": null
+}

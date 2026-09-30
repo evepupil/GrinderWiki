@@ -1,0 +1,170 @@
+{
+  "kind": "product",
+  "slug": "klingenwerk-classic-santoku-18",
+  "brand": "Klingenwerk",
+  "model": "Classic Santoku 18",
+  "aliases": [],
+  "officialUrl": "https://klingenwerk.example/en/classic/santoku-18",
+  "marketEvidence": {
+    "url": "https://kitchen-store.example/klingenwerk-classic-santoku-18",
+    "title": "Klingenwerk Classic Santoku 18 | Kitchen Store",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Klingenwerk Classic Santoku 18 — in stock",
+    "kind": "retailer"
+  },
+  "availability": "discontinued",
+  "availabilitySource": {
+    "url": "https://klingenwerk.example/en/classic",
+    "title": "Classic series",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "The Classic Santoku 18 is no longer made.",
+    "kind": "official"
+  },
+  "facts": {
+    "knife_type": {
+      "value": "santoku",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Klingenwerk Classic Santoku 18 santoku.",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_length": {
+      "value": 18,
+      "unit": "cm",
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Blade length: 18 cm",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_steel": {
+      "value": "1.4116 stainless steel",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Steel: 1.4116 stainless steel",
+          "kind": "official"
+        }
+      ]
+    },
+    "hardness": {
+      "value": 58,
+      "unit": "count",
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Hardness: 58 HRC",
+          "kind": "official"
+        }
+      ]
+    },
+    "edge_bevel": {
+      "value": "double",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Double-bevel edge, 15° per side",
+          "kind": "official"
+        }
+      ]
+    },
+    "weight": {
+      "value": 210,
+      "unit": "g",
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Weight: 210 g",
+          "kind": "official"
+        }
+      ]
+    },
+    "handle_material": {
+      "value": "Triple-riveted POM",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Handle: Triple-riveted POM",
+          "kind": "official"
+        }
+      ]
+    },
+    "dishwasher_safe": {
+      "value": true,
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Dishwasher safe.",
+          "kind": "official"
+        }
+      ]
+    },
+    "made_in": {
+      "value": "DE",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Made in Germany",
+          "kind": "official"
+        }
+      ]
+    },
+    "release_year": {
+      "value": 2016,
+      "unit": "year",
+      "sources": [
+        {
+          "url": "https://klingenwerk.example/en/classic/santoku-18",
+          "title": "Klingenwerk Classic Santoku 18",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Introduced in 2016.",
+          "kind": "official"
+        }
+      ]
+    }
+  },
+  "unresolvedFacts": [],
+  "images": [
+    {
+      "path": "images/1.png",
+      "alt": "Klingenwerk Classic Santoku 18 santoku, side view",
+      "source": {
+        "url": "https://klingenwerk.example/en/classic/santoku-18",
+        "title": "Klingenwerk Classic Santoku 18",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "https://klingenwerk.example/media/klingenwerk-classic-santoku-18-1.png",
+        "kind": "official"
+      }
+    }
+  ],
+  "relations": null
+}

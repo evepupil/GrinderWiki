@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 10 默认不执行依赖的构建脚本。
+# sharp 自带平台二进制；better-sqlite3 13 在包内附带 Windows 预编译文件（prebuilds/win32-x64.node），
+# 不需要本机编译，所以都显式跳过构建脚本。
+ignoredBuiltDependencies:
+  - better-sqlite3
+  - sharp
+  - unrs-resolver

@@ -1,0 +1,305 @@
+{
+  "grammar": {
+    "lowercaseNames": "no"
+  },
+  "noun": {
+    "one": "Produkt",
+    "other": "Produkte",
+    "a": "ein Produkt",
+    "title": "Produkte",
+    "titleOne": "Produkt"
+  },
+  "count": "{count, plural, one {# {nounOne}} other {# {nounOther}}}",
+  "format": {
+    "yes": "Ja",
+    "no": "Nein",
+    "listSeparator": ", "
+  },
+  "units": {
+    "lb": "lb",
+    "oz": "oz",
+    "kg": "kg",
+    "g": "g",
+    "in": "in",
+    "mm": "mm",
+    "rpm": "U/min"
+  },
+  "meta": {
+    "titleTemplate": "%s · {site}",
+    "home": {
+      "title": "{site} · Technische Daten: {nounTitle}",
+      "description": "Technische Daten für {nounOther} vergleichen – mit Links zu offiziellen Quellen."
+    },
+    "product": {
+      "title": "{name}: technische Daten",
+      "description": "{subtitle}: {summary}. Vollständige technische Daten mit offiziellen Quellen."
+    },
+    "brands": {
+      "title": "Marken für {nounTitle}",
+      "description": "Marken für {nounOther} aus unserem Verzeichnis, nach Sitzland gruppiert."
+    },
+    "brand": {
+      "title": "{nounOther} von {brand}",
+      "description": "Übersicht: {count, plural, one {# {nounOne} von {brand}} other {# {nounOther} von {brand}}}{hasCountry, select, yes { aus {country}} other {}} – technische Daten mit Links zu offiziellen Quellen."
+    },
+    "country": {
+      "title": "{nounTitle} aus {country}",
+      "description": "Technische Daten: {count} {nounOther} von Marken mit Sitz in {country} ({brands})."
+    },
+    "compare": {
+      "title": "{nounOther} vergleichen",
+      "description": "Technische Daten für {nounOther} direkt vergleichen – mit Links zu offiziellen Quellen."
+    },
+    "glossary": {
+      "title": "Glossar für {nounTitle}",
+      "description": "Was die technischen Daten für {nounOther} bedeuten und wie sie zu lesen sind."
+    },
+    "term": {
+      "title": "{name}: Bedeutung",
+      "description": "{summary} So lesen Sie die Werte und die typische Spanne für {nounOther} in unserem Verzeichnis."
+    },
+    "rankings": {
+      "title": "Ranglisten für {nounTitle}",
+      "description": "{nounTitle}, geordnet nach ihren wichtigsten technischen Daten."
+    },
+    "ranking": {
+      "description": "„{title}“: {count} Einträge nach Herstellerangaben{hasLeader, select, yes {. Platz 1 belegt {leader}.} other {.}}"
+    },
+    "notFound": {
+      "title": "Seite nicht gefunden"
+    }
+  },
+  "common": {
+    "breadcrumb": "Brotkrümelnavigation",
+    "close": "Schließen"
+  },
+  "nav": {
+    "home": "{site} – Startseite",
+    "primary": "Hauptnavigation",
+    "products": "{nounTitle}",
+    "allProducts": "Alle {nounOther}",
+    "brands": "Marken",
+    "glossary": "Glossar",
+    "rankings": "Ranglisten",
+    "compare": "Vergleichen",
+    "mainMenu": "Hauptmenü",
+    "language": "Sprache"
+  },
+  "footer": {
+    "notice": "© {year} {site} · Produktnamen und Bilder sind Eigentum der jeweiligen Hersteller · <link>Entfernung beantragen</link>"
+  },
+  "search": {
+    "label": "{nounOther} suchen",
+    "submit": "Suchen",
+    "didYouMean": "Meinten Sie",
+    "matching": "Passende {nounOther}"
+  },
+  "scenes": {
+    "all": {
+      "label": "Alle",
+      "results": "{count, plural, one {# {nounOne}} other {# {nounOther}}}"
+    }
+  },
+  "catalog": {
+    "heading": "Technische Daten: {nounTitle}",
+    "categories": "Kategorien",
+    "filters": "Filter",
+    "filtersSelected": "Filter, {count} ausgewählt",
+    "matching": "{results} passend zu „{query}“",
+    "query": "„{query}“",
+    "appliedFilters": "Aktive Filter",
+    "remove": "{label} entfernen",
+    "clearAll": "Alle löschen",
+    "showing": "{shown} von {total} angezeigt",
+    "showMore": "Mehr anzeigen",
+    "columns": "Spalten",
+    "layout": "Ansicht",
+    "cards": "Karten",
+    "table": "Tabelle",
+    "didYouMean": "Meinten Sie",
+    "noMatches": "Keine {nounOther} erfüllen alle Kriterien",
+    "removeOne": "Einen Eintrag entfernen, um mehr zu sehen:",
+    "browseByCountry": "Nach Land stöbern",
+    "popularComparisons": "Beliebte Vergleiche",
+    "rankings": "Ranglisten",
+    "previous": "Zurück: {title}",
+    "next": "Weiter: {title}",
+    "compareColumn": "Vergleichen",
+    "productColumn": "{nounTitle}"
+  },
+  "filterPanel": {
+    "title": "Filter",
+    "description": "{nounOther} nach technischen Daten eingrenzen.",
+    "about": "Über {name}",
+    "any": "Alle",
+    "brand": "Marke",
+    "country": "Herkunftsland der Marke",
+    "features": "Merkmale",
+    "availability": "Verfügbarkeit",
+    "includeUnavailable": "Eingestellte Produkte einschließen",
+    "includingUnavailable": "Eingestellte Produkte eingeschlossen",
+    "minimum": "Minimum",
+    "maximum": "Maximum",
+    "clearAll": "Alle löschen",
+    "noMatches": "Keine Treffer",
+    "show": "{count, plural, one {# {nounOne}} other {# {nounOther}}} anzeigen",
+    "rangeChip": "{title} {range}"
+  },
+  "sortMenu": {
+    "label": "Sortieren:",
+    "sortBy": "Sortieren nach",
+    "newest": "Neueste",
+    "name": "Name",
+    "byNewest": "Neueste zuerst",
+    "byName": "Nach Name sortieren",
+    "byChoice": "Nach {name} sortieren ({choice})",
+    "byColumn": "Nach {name} sortieren",
+    "ascending": "Niedrigster zuerst",
+    "descending": "Höchster zuerst"
+  },
+  "compareBar": {
+    "region": "Vergleich",
+    "removeItem": "{name} aus dem Vergleich entfernen",
+    "addOne": "Weiteres zum Vergleich hinzufügen",
+    "selected": "{count, plural, one {# {nounOne} ausgewählt} other {# {nounOther} ausgewählt}}",
+    "compare": "Vergleichen",
+    "clear": "Vergleich leeren"
+  },
+  "cardActions": {
+    "add": "{name} zum Vergleich hinzufügen",
+    "remove": "{name} aus dem Vergleich entfernen",
+    "addTip": "Zum Vergleich hinzufügen",
+    "removeTip": "Aus dem Vergleich entfernen"
+  },
+  "product": {
+    "compare": "Vergleichen",
+    "compareWithOthers": "Mit anderen vergleichen",
+    "officialPage": "Offizielle Website",
+    "userManual": "Bedienungsanleitung",
+    "keySpecs": "Wichtigste Daten",
+    "viewPhoto": "Foto ansehen",
+    "viewLarger": "Größeres Foto von {name} ansehen",
+    "closePhoto": "Foto schließen",
+    "share": "Teilen",
+    "linkCopied": "Link kopiert",
+    "specifications": "Technische Daten",
+    "quickAnswers": "Kurzantworten",
+    "sources": "Quellen",
+    "madeBy": "Von <link>{brand}</link>",
+    "brandCount": "{count, plural, one {# {nounOne}} other {# {nounOther}}} gelistet",
+    "similar": "Ähnliche {nounOther}",
+    "compareWith": "Mit {name} vergleichen",
+    "popularComparisons": "Beliebte Vergleiche",
+    "discontinued": "Eingestellt",
+    "availabilityUnknown": "Verfügbarkeit nicht bestätigt",
+    "imageAlt": "{name}"
+  },
+  "sources": {
+    "mark": "Quelle {number}: {title}",
+    "heading": "Quelle {number}",
+    "checked": "Geprüft am {date}",
+    "retailer": "Händler",
+    "press": "Presse"
+  },
+  "compare": {
+    "title": "{nounOther} vergleichen",
+    "titleOne": "{name} vergleichen",
+    "separator": " vs. ",
+    "add": "Hinzufügen: {nounA}",
+    "onlyDifferences": "Nur Unterschiede anzeigen",
+    "keyDifferences": "Wichtigste Unterschiede",
+    "similarOne": "Ähnliche {nounOther} vergleichen",
+    "similarMany": "Ähnliche {nounOther} hinzufügen",
+    "replace": "{name} ersetzen",
+    "remove": "{name} entfernen",
+    "empty": "Wählen Sie maximal {max} {nounOther} für den direkten Datenvergleich aus.",
+    "popular": "Beliebte Vergleiche",
+    "slots": "{count} von {max}",
+    "pickerDescription": "Suchen Sie {nounOther} für den Vergleich.",
+    "added": "Hinzugefügt",
+    "noResults": "Keine {nounOther} entsprechen „{query}“.",
+    "optionPair": "{name} {phrase}; {other} {otherPhrase}.",
+    "optionOnly": "Nur {name} {phrase}.",
+    "caption": "{a} vs. {b}"
+  },
+  "brands": {
+    "heading": "Marken",
+    "other": "Weitere",
+    "card": "{count, plural, one {# {nounOne}} other {# {nounOther}}} · {host}",
+    "logoAlt": "Logo von {brand}"
+  },
+  "country": {
+    "heading": "{nounTitle} aus {country}",
+    "card": "{count} {nounOther} · {brands}"
+  },
+  "countries": {
+    "inSentence": {
+      "AE": "den Vereinigten Arabischen Emiraten",
+      "AT": "Österreich",
+      "AU": "Australien",
+      "BE": "Belgien",
+      "BS": "den Bahamas",
+      "CA": "Kanada",
+      "CF": "der Zentralafrikanischen Republik",
+      "CH": "der Schweiz",
+      "CN": "China",
+      "DE": "Deutschland",
+      "DK": "Dänemark",
+      "DO": "der Dominikanischen Republik",
+      "ES": "Spanien",
+      "FO": "den Färöern",
+      "FR": "Frankreich",
+      "GB": "dem Vereinigten Königreich",
+      "GM": "Gambia",
+      "IT": "Italien",
+      "JP": "Japan",
+      "KM": "den Komoren",
+      "KR": "Südkorea",
+      "KY": "den Kaimaninseln",
+      "LI": "Liechtenstein",
+      "MH": "den Marshallinseln",
+      "MV": "den Malediven",
+      "NL": "den Niederlanden",
+      "NZ": "Neuseeland",
+      "PH": "den Philippinen",
+      "SB": "den Salomonen",
+      "SC": "den Seychellen",
+      "SE": "Schweden",
+      "TW": "Taiwan",
+      "US": "den USA",
+      "VA": "dem Vatikan"
+    }
+  },
+  "phrases": {
+    "subtitle": "{nounOne} von {brand}"
+  },
+  "position": {
+    "every": "{phrase} alle anderen {nounOther}",
+    "share": "{phrase} {percent} der {nounOther}",
+    "average": "Etwa durchschnittlich für {nounOther}"
+  },
+  "glossary": {
+    "heading": "Glossar",
+    "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "jump": "Zum Buchstaben springen",
+    "allTerms": "Alle Begriffe",
+    "across": "Über alle von uns aufgeführten {nounOther} hinweg",
+    "related": "Verwandte Begriffe",
+    "moreTerms": "Weitere Begriffe",
+    "numericSummary": "Die meisten liegen zwischen <b>{low}</b> und <b>{high}</b>; der Median liegt bei <b>{median}</b>.",
+    "numericCaption": "{name}: {count, plural, one {# {nounOne}} other {# {nounOther}}} mit dieser Angabe in unserer Liste.",
+    "optionCaption": "Optionen zu {name} in unserer Liste: {count, plural, one {# {nounOne}} other {# {nounOther}}}."
+  },
+  "rankings": {
+    "heading": "Ranglisten",
+    "leader": "#1 {name}",
+    "subtitle": "{count, plural, one {# {nounOne}} other {# {nounOther}}}, nach {name} geordnet",
+    "more": "Weitere Ranglisten"
+  },
+  "notFound": {
+    "code": "Fehler 404",
+    "title": "Diese Seite können wir nicht finden",
+    "links": "Nützliche Links",
+    "headTo": "Oder weiter zu"
+  }
+}
