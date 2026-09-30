@@ -1,0 +1,86 @@
+{
+  "about": "Grinder Wiki 是咖啡磨豆机的参数百科：每个参数标注来源，可以按磨盘、调节方式、容量等筛选，也可以多款并排对比。读者是家用的手冲、意式咖啡爱好者。",
+  "terms": {
+    "grinder": {
+      "de": "Kaffeemühle",
+      "fr": "moulin à café",
+      "es": "molinillo",
+      "ja": "コーヒーグラインダー",
+      "zh": "磨豆机"
+    },
+    "manual / hand grinder": {
+      "de": "Manuell / Handmühle",
+      "fr": "Manuel",
+      "es": "Manual",
+      "ja": "手挽き / 手挽きミル",
+      "zh": "手摇 / 手摇磨豆机"
+    },
+    "electric grinder": { "zh": "电动磨豆机" },
+    "burrs": { "zh": "磨盘" },
+    "flat / conical burrs": {
+      "de": "flache / konische Mahlscheiben",
+      "fr": "meules plates / coniques",
+      "es": "muelas planas / cónicas",
+      "ja": "フラット刃 / コニカル刃",
+      "zh": "平刀 / 锥刀"
+    },
+    "burr size": { "zh": "磨盘尺寸" },
+    "burr material": { "zh": "磨盘材质" },
+    "burr model": { "zh": "磨盘型号" },
+    "burr speed": { "zh": "磨盘转速" },
+    "stepless / stepped": {
+      "de": "Stufenlos / Mit Raststufen",
+      "fr": "Continu / Par crans",
+      "es": "Continuo / Por pasos",
+      "ja": "無段階 / 段階式",
+      "zh": "无级调节 / 分档调节"
+    },
+    "adjustment": { "zh": "调节方式" },
+    "settings": { "zh": "档位数" },
+    "adjustment step": { "zh": "调节幅度" },
+    "grind speed": { "zh": "研磨速度" },
+    "built-in scale": { "zh": "内置电子秤" },
+    "hopper": {
+      "de": "Bohnenbehälter",
+      "fr": "Trémie",
+      "es": "Tolva",
+      "ja": "ホッパー",
+      "zh": "豆仓"
+    },
+    "brew methods": { "zh": "冲煮方式" },
+    "pour-over": {
+      "de": "Handfilter",
+      "fr": "Café filtre",
+      "es": "Vertido manual",
+      "ja": "ハンドドリップ",
+      "zh": "手冲"
+    },
+    "espresso": { "zh": "意式浓缩" },
+    "filter (brew method)": { "zh": "手冲" },
+    "French press": { "zh": "法压壶" },
+    "AeroPress": { "zh": "爱乐压" },
+    "cold brew": { "zh": "冷萃" },
+    "moka pot": { "zh": "摩卡壶" },
+    "Turkish (brew method)": { "zh": "土耳其咖啡" },
+    "release year": { "zh": "发布年份" },
+    "made in": { "zh": "产地" },
+    "body": { "zh": "机身" },
+    "handle": { "zh": "手柄" },
+    "portable": { "zh": "便携" },
+    "retention (grounds left in the grinder)": { "zh": "残粉" },
+    "single dosing": { "zh": "单次定量研磨" },
+    "microns": {
+      "de": "µm",
+      "fr": "microns",
+      "es": "µm",
+      "ja": "µm",
+      "zh": "微米"
+    }
+  },
+  "notes": {
+    "zh": [
+      "品牌名和型号一律保持英文原样，不音译、不另起中文名。",
+      "用词照中文咖啡圈和电商平台上的常用说法，读者一看就懂：磨盘、平刀、锥刀、豆仓、残粉、手冲、意式。"
+    ]
+  }
+}

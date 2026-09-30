@@ -1,0 +1,798 @@
+{
+  "noun": {
+    "one": "磨豆机",
+    "other": "磨豆机",
+    "a": "磨豆机",
+    "title": "磨豆机",
+    "titleOne": "磨豆机"
+  },
+  "meta": {
+    "home": {
+      "title": "{site} · 磨豆机参数",
+      "description": "比较磨豆机的磨盘尺寸、重量、豆仓容量和调节方式，并查看官方来源。"
+    },
+    "brands": {
+      "description": "按品牌所属国家整理本站收录的所有磨豆机品牌。"
+    },
+    "brand": {
+      "description": "共 {count} 款 {brand} {count, plural, other {磨豆机}}{hasCountry, select, yes {（{country}）} other {}}，附官方来源链接。"
+    },
+    "country": {
+      "title": "来自{country}的磨豆机",
+      "description": "总部位于{country}的品牌推出的 {count} 款磨豆机参数：{brands}。"
+    },
+    "compare": {
+      "description": "并排比较磨豆机参数，并查看官方来源链接。"
+    },
+    "glossary": {
+      "title": "磨豆机术语表",
+      "description": "了解磨豆机各项参数的含义和读法，包括磨盘尺寸、刀型、调节方式等。"
+    },
+    "term": {
+      "description": "{summary}了解读法，以及本站收录的磨豆机中该参数的常见范围。"
+    },
+    "rankings": {
+      "description": "按磨盘尺寸、重量、豆仓容量和研磨速度为磨豆机排名。"
+    }
+  },
+  "catalog": {
+    "heading": "磨豆机参数"
+  },
+  "groups": {
+    "basics": "基础信息",
+    "burrs": "磨盘",
+    "grinding": "研磨",
+    "size": "容量与尺寸",
+    "electrical": "电气参数"
+  },
+  "params": {
+    "grinder_type": {
+      "name": "类型",
+      "term": "磨豆机类型",
+      "description": "电动磨豆机由电机驱动；手摇磨豆机通过手动转动研磨。",
+      "options": {
+        "electric": "电动磨豆机",
+        "manual": "手摇磨豆机"
+      },
+      "guide": [
+        "电动磨豆机适合日常使用和较大批量研磨，也是家用意式浓缩的常见选择。",
+        "手摇磨豆机无需电源，运行安静且便于携带，但每次研磨都更费时费力。"
+      ]
+    },
+    "brew_methods": {
+      "name": "冲煮方式",
+      "description": "制造商标注为兼容的冲煮方式。",
+      "options": {
+        "espresso": "意式浓缩",
+        "filter": "手冲",
+        "French press": "法压壶",
+        "AeroPress": "爱乐压",
+        "cold brew": "冷萃",
+        "moka pot": "摩卡壶",
+        "Turkish": "土耳其咖啡"
+      },
+      "guide": [
+        "此处列出制造商标注的冲煮方式。意式浓缩需要精细、准确地调节；手冲等滤泡方式则需要颗粒均匀且偏粗的咖啡粉。"
+      ]
+    },
+    "release_year": {
+      "name": "发布年份",
+      "description": "磨豆机首次开售的年份。",
+      "guide": [
+        "仅当制造商或发布公告明确注明年份时才会显示。近期发布的机型通常会采用更新的磨盘和功能。"
+      ]
+    },
+    "made_in": {
+      "name": "产地",
+      "description": "制造商标注的磨豆机生产地。",
+      "guide": [
+        "仅在制造商明确注明“Made in”或“Manufactured in”时记录，否则留空。",
+        "磨豆机的生产地可能不同于品牌总部所在地，因此两项信息会分开列出。"
+      ]
+    },
+    "body_material": {
+      "name": "机身",
+      "term": "机身材质",
+      "description": "机身的主要材质。",
+      "guide": [
+        "金属机身通常更坚固，也更重；塑料机身则更轻。相比机身，磨盘对研磨效果的影响大得多。"
+      ]
+    },
+    "handle": {
+      "name": "手柄",
+      "description": "手柄的设计或材质。",
+      "guide": [
+        "手摇磨豆机的手柄越长，转动时越省力；可折叠或可拆卸的手柄也更便于收纳。"
+      ]
+    },
+    "burr_shape": {
+      "name": "磨盘刀型",
+      "description": "平刀由两片平行的环形磨盘组成；锥刀则由锥形内刀在环形外刀中转动研磨。",
+      "options": {
+        "flat": "平刀",
+        "conical": "锥刀"
+      },
+      "guide": [
+        "两种刀型都能实现良好研磨。平刀常见于较大型电动磨豆机；锥刀则常见于手摇磨豆机和紧凑型电动机型。"
+      ]
+    },
+    "burr_diameter": {
+      "name": "磨盘尺寸",
+      "description": "磨盘组的标称直径。",
+      "best": "最大",
+      "more": "更大",
+      "less": "更小",
+      "guide": [
+        "磨盘越大，切削面积通常越大，因此研磨速度往往更快，也不容易升温。",
+        "比较磨盘尺寸时要区分刀型：相同尺寸的锥刀磨盘和平刀磨盘并不等同。"
+      ]
+    },
+    "burr_material": {
+      "name": "磨盘材质",
+      "description": "磨盘的材质。",
+      "guide": [
+        "多数磨盘采用淬硬钢，也有陶瓷或带涂层的磨盘。材质主要影响磨盘保持锋利的时间。"
+      ]
+    },
+    "burr_model": {
+      "name": "磨盘型号",
+      "description": "制造商为磨盘组使用的名称。",
+      "guide": [
+        "制造商经常在多个机型中重复使用同一套磨盘。相同的磨盘型号意味着切削几何形状相同。"
+      ]
+    },
+    "adjustment": {
+      "name": "调节方式",
+      "description": "分档调节磨豆机通过卡点切换固定档位；无级调节磨豆机则可连续调节。",
+      "options": {
+        "stepped": "分档调节",
+        "stepless": "无级调节"
+      },
+      "guide": [
+        "分档调节磨豆机通过卡点切换固定档位，方便恢复到之前的设置。",
+        "无级调节磨豆机可以连续调节，能在档位之间精细微调，适合意式浓缩。"
+      ]
+    },
+    "settings": {
+      "name": "档位数",
+      "term": "研磨档位",
+      "description": "制造商标注的研磨档位数量或名称。",
+      "guide": [
+        "档位越多，调节通常越精细，但档位数本身并不能说明每档的幅度。若有标注，请同时查看调节幅度。"
+      ]
+    },
+    "adjustment_resolution": {
+      "name": "调节幅度",
+      "description": "档位之间标注的最小变化量。",
+      "guide": [
+        "调节幅度越小，控制越精细。厂商的标注方式不一，例如每格微米数或宏调、微调档位，应按相同口径比较。"
+      ]
+    },
+    "grind_speed": {
+      "name": "研磨速度",
+      "description": "每秒研磨出的咖啡粉克数。",
+      "best": "最快",
+      "more": "更快",
+      "less": "更慢",
+      "guide": [
+        "表示每秒研磨出的咖啡粉克数。批量研磨时比较重要；单次定量研磨的差异通常只有几秒。"
+      ]
+    },
+    "scale_dosing": {
+      "name": "内置电子秤",
+      "description": "磨豆机是否支持按重量定量研磨。",
+      "guide": [
+        "内置电子秤可让磨豆机在达到目标重量时自动停止，无需另备电子秤。"
+      ]
+    },
+    "capacity": {
+      "name": "豆仓",
+      "term": "豆仓容量",
+      "description": "豆仓最多可容纳的咖啡豆量。",
+      "best": "最大",
+      "more": "更大",
+      "less": "更小",
+      "guide": [
+        "大豆仓适合习惯把咖啡豆存放在磨豆机中的人。单次定量研磨机的豆仓较小，因为每次只称量并研磨一份咖啡豆。"
+      ]
+    },
+    "weight": {
+      "name": "重量",
+      "description": "不含包装的重量。",
+      "best": "最轻",
+      "more": "更重",
+      "less": "更轻",
+      "guide": [
+        "较重的电动磨豆机通常更稳固，不易在台面上移位。手摇磨豆机则越轻越容易握持和携带。"
+      ]
+    },
+    "height": {
+      "name": "高度",
+      "description": "整机高度。",
+      "more": "更高",
+      "less": "更矮",
+      "guide": [
+        "检查安装豆仓后的高度，确认磨豆机能放进橱柜下方的空间。"
+      ]
+    },
+    "width": {
+      "name": "宽度",
+      "description": "整机宽度。",
+      "more": "更宽",
+      "less": "更窄",
+      "guide": [
+        "宽度决定磨豆机需要占用多少台面空间。"
+      ]
+    },
+    "length": {
+      "name": "深度",
+      "description": "整机前后方向的深度。",
+      "more": "更深",
+      "less": "更浅",
+      "guide": [
+        "台面或置物架较浅时，深度尤其重要。"
+      ]
+    },
+    "power": {
+      "name": "功率",
+      "description": "额定电输入功率。",
+      "more": "更大",
+      "less": "更小",
+      "guide": [
+        "电机额定功率（W）可大致反映其处理硬豆的能力，但磨盘尺寸和设计的影响更大。"
+      ]
+    },
+    "rpm": {
+      "name": "磨盘转速",
+      "description": "磨盘的转动速度。",
+      "more": "更快",
+      "less": "更慢",
+      "guide": [
+        "表示磨盘每分钟的转数。较低的转速有助于减少热量和静电。"
+      ]
+    },
+    "manual_url": {
+      "name": "说明书",
+      "description": "制造商产品说明书的链接。"
+    }
+  },
+  "scenes": {
+    "electric": {
+      "label": "电动磨豆机",
+      "title": "电动磨豆机",
+      "results": "{count, plural, other {# 款电动磨豆机}}"
+    },
+    "manual": {
+      "label": "手摇磨豆机",
+      "title": "手摇磨豆机",
+      "results": "{count, plural, other {# 款手摇磨豆机}}"
+    },
+    "flat": {
+      "label": "平刀",
+      "title": "平刀磨豆机",
+      "results": "{count, plural, other {# 款平刀磨豆机}}"
+    },
+    "conical": {
+      "label": "锥刀",
+      "title": "锥刀磨豆机",
+      "results": "{count, plural, other {# 款锥刀磨豆机}}"
+    },
+    "large-burrs": {
+      "label": "大尺寸磨盘",
+      "title": "配备 60 mm 及以上磨盘的磨豆机",
+      "results": "{count, plural, other {# 款配备 60 mm 及以上磨盘的磨豆机}}"
+    },
+    "stepless": {
+      "label": "无级调节",
+      "title": "无级调节磨豆机",
+      "results": "{count, plural, other {# 款无级调节磨豆机}}"
+    },
+    "portable": {
+      "label": "便携",
+      "title": "便携手摇磨豆机",
+      "results": "{count, plural, other {# 款便携手摇磨豆机}}"
+    },
+    "scale": {
+      "label": "内置电子秤",
+      "title": "带内置电子秤的磨豆机",
+      "results": "{count, plural, other {# 款带内置电子秤的磨豆机}}"
+    },
+    "espresso": {
+      "label": "意式浓缩",
+      "title": "意式浓缩磨豆机",
+      "results": "{count, plural, other {# 款意式浓缩磨豆机}}"
+    },
+    "pour-over": {
+      "label": "手冲",
+      "title": "手冲磨豆机",
+      "results": "{count, plural, other {# 款手冲磨豆机}}"
+    }
+  },
+  "filters": {
+    "type": {
+      "title": "磨豆机类型",
+      "help": "电动磨豆机由电机驱动；手摇磨豆机通过手柄转动研磨。",
+      "any": "不限类型"
+    },
+    "burr": {
+      "title": "磨盘尺寸",
+      "help": "磨盘组的标称直径。",
+      "any": "不限尺寸",
+      "chip": "磨盘 {range}",
+      "presets": {
+        "small": "小于 50 mm",
+        "mid": "50–59 mm",
+        "large": "60 mm 及以上"
+      }
+    },
+    "weight": {
+      "title": "重量",
+      "help": "不含包装的产品重量。"
+    },
+    "shape": {
+      "title": "磨盘刀型",
+      "help": "平刀由两片平行的环形磨盘组成；锥刀则由锥形内刀在环形外刀中转动研磨。",
+      "any": "不限刀型",
+      "chips": {
+        "flat": "平刀",
+        "conical": "锥刀"
+      }
+    },
+    "adjustment": {
+      "title": "调节方式",
+      "help": "分档调节磨豆机通过卡点切换固定档位；无级调节磨豆机则可连续调节。"
+    },
+    "scale": {
+      "label": "内置电子秤"
+    }
+  },
+  "sort": {
+    "burr": {
+      "desc": {
+        "short": "最大",
+        "label": "磨盘尺寸最大"
+      },
+      "asc": {
+        "short": "最小",
+        "label": "磨盘尺寸最小"
+      }
+    },
+    "weight": {
+      "asc": {
+        "short": "最轻"
+      },
+      "desc": {
+        "short": "最重"
+      }
+    },
+    "capacity": {
+      "desc": {
+        "short": "最大",
+        "label": "豆仓容量最大"
+      },
+      "asc": {
+        "short": "最小",
+        "label": "豆仓容量最小"
+      }
+    },
+    "speed": {
+      "desc": {
+        "short": "最快",
+        "label": "研磨速度最快"
+      },
+      "asc": {
+        "short": "最慢",
+        "label": "研磨速度最慢"
+      }
+    },
+    "height": {
+      "asc": {
+        "short": "最低"
+      },
+      "desc": {
+        "short": "最高"
+      }
+    },
+    "width": {
+      "asc": {
+        "short": "最窄"
+      },
+      "desc": {
+        "short": "最宽"
+      }
+    },
+    "depth": {
+      "asc": {
+        "short": "最浅"
+      },
+      "desc": {
+        "short": "最深"
+      }
+    },
+    "power": {
+      "desc": {
+        "short": "最高",
+        "label": "功率最高"
+      },
+      "asc": {
+        "short": "最低",
+        "label": "功率最低"
+      }
+    },
+    "rpm": {
+      "desc": {
+        "short": "最快",
+        "label": "磨盘转速最快"
+      },
+      "asc": {
+        "short": "最慢",
+        "label": "磨盘转速最慢"
+      }
+    }
+  },
+  "phrases": {
+    "subtitle": "{grinder_type_option, select, manual {手摇磨豆机} electric {电动磨豆机} other {咖啡磨豆机}}{burr_shape_option, select, flat {（平刀）} conical {（锥刀）} other {}}",
+    "headlineSuffix": "{burr_shape_option, select, flat {平刀} conical {锥刀} other {磨盘}}",
+    "summary": {
+      "burr_diameter": "{burr_diameter} 磨盘"
+    },
+    "card": {
+      "burr_shape": "{burr_shape_option, select, flat {平刀} conical {锥刀} other {}}"
+    },
+    "rankingFacts": {
+      "burr_diameter": "{burr_diameter} {burr_shape_option, select, flat {平刀} conical {锥刀} other {}}磨盘"
+    },
+    "comparison": "{a} 对比 {b} 的磨盘",
+    "overview": "{name} 是一台{grinder_type_option, select, manual {手摇磨豆机} electric {电动磨豆机} other {咖啡磨豆机}}{burr_shape_option, select, flat {，配备{has_burr_diameter, select, yes {{burr_diameter_short} } other {}}平刀磨盘} conical {，配备{has_burr_diameter, select, yes {{burr_diameter_short} } other {}}锥刀磨盘} other {{has_burr_diameter, select, yes {，配备 {burr_diameter_short} 磨盘} other {}}}}。{adjustment_option, select, stepped {研磨粗细采用分档调节。} stepless {研磨粗细采用无级调节。} other {}}{has_weight, select, yes {整机重量为 {weight}。} other {}}{has_capacity, select, yes {豆仓可装 {capacity} 咖啡豆。} other {}}"
+  },
+  "highlights": {
+    "burrs": {
+      "title": "{burr_diameter} {burr_shape_option, select, flat {平刀} conical {锥刀} other {}}磨盘",
+      "text": "{hasPosition, select, yes {{position}。} other {磨盘尺寸由制造商提供。}}"
+    },
+    "adjustment": {
+      "stepless": {
+        "title": "无级调节",
+        "text": "研磨粗细可连续调节，没有固定卡点。"
+      },
+      "stepped": {
+        "title": "分档调节",
+        "text": "{hasDetail, select, yes {{detail}。} other {通过卡点切换固定档位。}}"
+      }
+    },
+    "scale": {
+      "title": "内置电子秤",
+      "text": "按重量定量研磨，无需另备电子秤。"
+    },
+    "portable": {
+      "title": "便于携带",
+      "text": "重量为 {weight}。"
+    }
+  },
+  "superlatives": {
+    "burr_diameter": {
+      "label": "磨盘尺寸最大",
+      "text": "在本站收录的 {count} 款磨豆机中，磨盘尺寸最大。"
+    },
+    "weight": {
+      "label": "最轻",
+      "text": "在本站收录的 {count} 款磨豆机中，重量最轻。"
+    },
+    "capacity": {
+      "label": "豆仓容量最大",
+      "text": "在本站收录的 {count} 款磨豆机中，豆仓容量最大。"
+    },
+    "grind_speed": {
+      "label": "研磨最快",
+      "text": "在本站收录的 {count} 款磨豆机中，标注的研磨速度最快。"
+    }
+  },
+  "questions": {
+    "burrs": {
+      "question": "{name} 使用什么磨盘？",
+      "answer": "{has_burr_diameter, select, yes {{burr_diameter} {burr_shape_option, select, flat {平刀磨盘} conical {锥刀磨盘} other {磨盘}}} other {{burr_shape_option, select, flat {平刀磨盘} conical {锥刀磨盘} other {磨盘}}}}{has_burr_model, select, yes {（{burr_model}）} other {}}。"
+    },
+    "adjustment": {
+      "question": "{name} 是无级调节吗？",
+      "answer": "{adjustment_option, select, stepless {是。研磨粗细可连续调节，没有固定档位。} other {不是。采用分档调节{has_settings, select, yes {，{settings}} other {}}。}}"
+    },
+    "weight": {
+      "question": "{name} 有多重？",
+      "answer": "{weight}。"
+    },
+    "capacity": {
+      "question": "{name} 的豆仓能装多少咖啡豆？",
+      "answer": "豆仓最多可装 {capacity}。"
+    },
+    "scale": {
+      "question": "{name} 有内置电子秤吗？",
+      "answer": "{scale_dosing_option, select, yes {有，可以按重量定量研磨。} other {没有。}}"
+    },
+    "speed": {
+      "question": "{name} 研磨速度有多快？",
+      "answer": "{grind_speed}。"
+    }
+  },
+  "rankings": {
+    "titles": {
+      "burr_diameter": {
+        "all": "磨盘尺寸最大的磨豆机",
+        "electric": "磨盘尺寸最大的电动磨豆机",
+        "manual": "磨盘尺寸最大的手摇磨豆机"
+      },
+      "weight": {
+        "all": "最轻的磨豆机",
+        "electric": "最轻的电动磨豆机",
+        "manual": "最轻的手摇磨豆机"
+      },
+      "capacity": {
+        "all": "豆仓容量最大的磨豆机",
+        "electric": "豆仓容量最大的电动磨豆机",
+        "manual": "豆仓容量最大的手摇磨豆机"
+      },
+      "grind_speed": {
+        "all": "研磨速度最快的磨豆机",
+        "electric": "研磨速度最快的电动磨豆机",
+        "manual": "研磨速度最快的手摇磨豆机"
+      }
+    }
+  },
+  "differences": {
+    "options": {
+      "grinder_type": "{value, select, manual {是手摇磨豆机} electric {是电动磨豆机} other {类型为 {value}}}",
+      "burr_shape": "{value, select, flat {使用平刀} conical {使用锥刀} other {使用 {value} 磨盘}}",
+      "adjustment": "{value, select, stepless {采用无级调节} stepped {采用分档调节} other {调节方式为 {value}}}"
+    },
+    "numbers": {
+      "burr_diameter": {
+        "pair": "{name} 的磨盘尺寸更大：{value}，另一款为 {other}。",
+        "group": "磨盘尺寸最大：{name}（{value}）。"
+      },
+      "weight": {
+        "pair": "{name} 更轻：{value}，另一款为 {other}。",
+        "group": "最轻：{name}（{value}）。"
+      },
+      "capacity": {
+        "pair": "{name} 的豆仓容量更大：{value}，另一款为 {other}。",
+        "group": "豆仓容量最大：{name}（{value}）。"
+      },
+      "grind_speed": {
+        "pair": "{name} 研磨更快：{value}，另一款为 {other}。",
+        "group": "研磨最快：{name}（{value}）。"
+      }
+    },
+    "flags": {
+      "scale_dosing": "只有 {name} 配有内置电子秤。"
+    }
+  },
+  "position": {
+    "every": "比其他所有{peers, select, electric {电动磨豆机} manual {手摇磨豆机} other {磨豆机}}都{phrase}",
+    "share": "比 {percent} 的{peers, select, electric {电动磨豆机} manual {手摇磨豆机} other {磨豆机}}都{phrase}",
+    "average": "在{peers, select, electric {电动磨豆机} manual {手摇磨豆机} other {磨豆机}}中处于平均水平"
+  },
+  "glossaryLinks": {
+    "burrSize": "按磨盘尺寸查看磨豆机",
+    "weight": "按重量查看磨豆机",
+    "capacity": "按豆仓容量查看磨豆机"
+  },
+  "values": {
+    "0.015 mm per click": "每格 0.015 mm",
+    "0.015 mm per grid": "每格 0.015 mm",
+    "0.01mm/setting": "每档 0.01 mm",
+    "0.0233 mm per click": "每格 0.0233 mm",
+    "0.025mm adjustments": "调节幅度 0.025 mm",
+    "0.02mm per step": "每步 0.02 mm",
+    "0.031 mm per click": "每格 0.031 mm",
+    "0.0833 mm per click, 12 clicks per rotation": "每格 0.0833 mm，每圈 12 格",
+    "0.1mm per step": "每步 0.1 mm",
+    "0.1mm per step (macro); 0.01mm/setting (micro)": "大调每步 0.1 mm；微调每档 0.01 mm",
+    "078 Turbo Burrs": "078 Turbo 磨盘",
+    "078S Flat Burrs": "078S 平刀磨盘",
+    "1 × Crank with oak knob, lacquered black*": "1 × 曲柄，橡木旋钮，黑色涂漆*",
+    "10 macro settings × 22 micro steps per rotation": "10 个大调档位 × 每圈 22 个微调档位",
+    "10 macro settings × 26 micro steps per rotation": "10 个大调档位 × 每圈 26 个微调档位",
+    "10 microns": "10 微米",
+    "10 microns each": "每格 10 微米",
+    "10 microns per indicated step": "每个标示档位 10 微米",
+    "10 numbers / 100 clicks per rotation": "每圈 10 个数字，100 格",
+    "10 numbers / 30 clicks per round": "每圈 10 个数字，30 格",
+    "10µm each step": "每步 10 微米",
+    "10µm steps": "每步 10 微米",
+    "11 settings with 31 total steps": "11 个档位，共 31 格",
+    "12 clicks per rotation": "每圈 12 格",
+    "12.5 microns per click": "每格 12.5 微米",
+    "12.5 microns per step": "每步 12.5 微米",
+    "15 microns per click": "每格 15 微米",
+    "15 settings and 29 micro-adjustments": "15 个档位和 29 个微调档位",
+    "15-micron precision per click": "每格精度 15 微米",
+    "150 settings": "150 个档位",
+    "16 Macro": "大调 16 档",
+    "16 macro steps per rotation / 48 total clicks; finest grind setting 3": "每圈 16 个大调档位，共 48 格；最细研磨档位为 3",
+    "198C fast, 199C soft": "198C 快速，199C 柔和",
+    "20 microns per click": "每格 20 微米",
+    "220 grind settings": "220 个研磨档位",
+    "260 grind settings": "260 个研磨档位",
+    "28/16 steps/clicks from 1 – 29/16": "28/16 步（格），范围为 1 至 29/16",
+    "30 clicks": "30 格",
+    "30 clicks / 10 numbers Per Round": "每圈 30 格、10 个数字",
+    "30 clicks per rotation": "每圈 30 格",
+    "30 clicks per rotation (0 to 90 clicks)": "每圈 30 格（0 至 90 格）",
+    "30 stepped settings": "30 个档位",
+    "30-click adjustment per rotation": "每圈 30 格调节",
+    "30-click system per rotation": "每圈 30 格的调节系统",
+    "33-micron step": "每步 33 微米",
+    "36 distinct settings": "36 个独立档位",
+    "40 Notches": "40 个卡位",
+    "40 grind settings": "40 个研磨档位",
+    "40 individual grind settings": "40 个独立研磨档位",
+    "40 settings": "40 个档位",
+    "420 stainless, 5-axis CNC machining, 58 HRC": "420 不锈钢，5 轴 CNC 加工，58 HRC",
+    "420S/S": "420S/S",
+    "48 adjustable settings": "48 个可调档位",
+    "5 microns per step": "每步 5 微米",
+    "60 clicks per rotation": "每圈 60 格",
+    "60 grind settings": "60 个研磨档位",
+    "6063 aluminum alloy": "6063 铝合金",
+    "70 precise settings": "70 个精细档位",
+    "8 microns per click": "每格 8 微米",
+    "88 settings": "88 个档位",
+    "88 steps à 0.02mm": "88 格，每格 0.02 mm",
+    "9 macro settings × 31 micro steps per rotation": "9 个大调档位 × 每圈 31 个微调档位",
+    "9 numbers per rotation, 90 clicks per rotation": "每圈 9 个数字，90 格",
+    "90 clicks per rotation, 22 microns (0.022mm) per click": "每圈 90 格，每格 22 微米（0.022 mm）",
+    "90 steps per rotation": "每圈 90 格",
+    "ABS Plastic": "ABS 塑料",
+    "ADC12 die cast and machined aluminium": "ADC12 压铸并机加工铝材",
+    "ADC12 die-cast aluminium alloy": "ADC12 压铸铝合金",
+    "ADC12 die-cast and machined aluminum": "ADC12 压铸并机加工铝材",
+    "AP-cone": "AP-cone",
+    "About 36 settings": "约 36 个档位",
+    "All-metal": "全金属",
+    "Aluminium": "铝",
+    "Aluminium Diecast, Polyplopylene": "铝压铸件、聚丙烯",
+    "Aluminium body, real oak trim": "铝制机身，实心橡木饰件",
+    "Aluminum": "铝",
+    "Aluminum Alloy + 304 Stainless + Silicone": "铝合金、304 不锈钢和硅胶",
+    "Aluminum alloy": "铝合金",
+    "Aluminum body, plastic load bin and base, stainless steel burrs": "铝制机身，塑料豆仓和底座，不锈钢磨盘",
+    "Aluminum diecast, Polypropylene": "铝压铸件、聚丙烯",
+    "Aluminum, Plastic": "铝、塑料",
+    "Aluminum, plastic": "铝、塑料",
+    "Anodised Aluminum": "阳极氧化铝",
+    "BARACUDA": "BARACUDA",
+    "Black Crank; Big Joe knob made from solid European Oak": "黑色曲柄；Big Joe 实心欧洲橡木旋钮",
+    "Brew": "Brew",
+    "C2": "C2",
+    "Cast zinc + plastic": "压铸锌、塑料",
+    "Ceramic": "陶瓷",
+    "Classic Dial: 0.0833 mm per click, 12 clicks per rotation": "经典旋钮：每格 0.0833 mm，每圈 12 格",
+    "Crank Handle with Wooden Knob": "带木质旋钮的曲柄",
+    "Curved handle with ball knob": "弯曲手柄，球形旋钮",
+    "DLC": "DLC",
+    "Diamond Cut": "Diamond Cut",
+    "Diamond Inside": "Diamond Inside",
+    "Espresso 1-15 clicks; Moka 5-20 clicks; Pourover 50-80 clicks; French Press 80-90 clicks": "意式浓缩 1 至 15 格；摩卡壶 5 至 20 格；手冲 50 至 80 格；法压壶 80 至 90 格",
+    "FILTRO PRO": "FILTRO PRO",
+    "Foldable Handle": "可折叠手柄",
+    "Foldable handle": "可折叠手柄",
+    "Gold Energy": "Gold Energy",
+    "Hand Crank Handle with Magnet Connection": "磁吸连接的手摇曲柄",
+    "Handle / Aluminum": "铝制手柄",
+    "Hardened Steel (62 HRC)": "淬硬钢（62 HRC）",
+    "Hardened stainless steel": "淬硬不锈钢",
+    "Hardened steel": "淬硬钢",
+    "Heptagonal Burr": "七边形磨盘",
+    "High nitrogen 420 Stainless Steel SUS420": "高氮 420 不锈钢 SUS420",
+    "High-Quality-Tool-Steel (ring burr) / Machining Steel (cone burr)": "高品质工具钢（环形磨盘）；机加工钢（锥刀）",
+    "High-nitrogen 420 stainless steel": "高氮 420 不锈钢",
+    "High-nitrogen alloy (NITRO BLADE)": "高氮合金（NITRO BLADE）",
+    "High-quality ABS, PC, nylon, and POM plastics, stainless steel conical burrs, and wood accents (varies by colorway)": "优质 ABS、PC、尼龙和 POM 塑料，不锈钢锥刀及木质饰件（因配色而异）",
+    "Hypernova": "Hypernova",
+    "I200D or I189D": "I200D 或 I189D",
+    "Infinite stepless dial": "无级调节旋钮",
+    "K Series": "K Series",
+    "M2": "M2",
+    "M3": "M3",
+    "M340 stainless steel": "M340 不锈钢",
+    "Machining Steel": "机加工钢",
+    "Magnetic Hand Crank Handle": "磁吸式手摇曲柄",
+    "Magnetic crank": "磁吸式曲柄",
+    "Mazzer": "Mazzer",
+    "Metal": "金属",
+    "Methacrylate Resin": "甲基丙烯酸树脂",
+    "Methacrylate resin": "甲基丙烯酸树脂",
+    "NITRO BLADE®": "NITRO BLADE®",
+    "Natural wood": "天然木材",
+    "New Heptagonal Burr": "新款七边形磨盘",
+    "Nitro Blade": "Nitro Blade",
+    "Not foldable": "不可折叠",
+    "OGX64": "OGX64",
+    "Olive wood": "橄榄木",
+    "One rotation. All filter settings.": "一圈覆盖全部手冲档位",
+    "Over 100 clicks": "超过 100 格",
+    "Over 140 steps": "超过 140 格",
+    "Patented Folding Handle": "专利折叠手柄",
+    "Plastic": "塑料",
+    "Polished stainless steel": "抛光不锈钢",
+    "Polished stainless steel / anthracite powder coated": "抛光不锈钢或炭灰色粉末喷涂",
+    "Polypropylene": "聚丙烯",
+    "Pull-to-Fold Handle": "拉动即可折叠的手柄",
+    "Pure Diamond (patented Eureka)": "纯金刚石（Eureka 专利）",
+    "QTP®": "QTP®",
+    "QTP® material": "QTP® 材质",
+    "RRB (Rotating Ring Burr)": "RRB（旋转环形磨盘）",
+    "Red Titanium coating": "红色钛涂层",
+    "Retractable Handle": "伸缩手柄",
+    "Retractable crank (125mm when extracted)": "伸缩曲柄（拉出后 125 mm）",
+    "Retractable crank (125mm when extracted), Ergonomic handle: 3 fingers only": "伸缩曲柄（拉出后 125 mm），人体工学手柄，仅供 3 指握持",
+    "S2C 660": "S2C 660",
+    "S2C-040-EI": "S2C-040-EI",
+    "S2C-042-EI": "S2C-042-EI",
+    "S2C-042-III": "S2C-042-III",
+    "S2C660": "S2C660",
+    "S2C890": "S2C890",
+    "SSP multipurpose burrs": "SSP 多用途磨盘",
+    "SUS420 Hardened Stainless Steel": "SUS420 淬硬不锈钢",
+    "SUS420 hardened stainless steel, 58 HRC, 6-axis CNC": "SUS420 淬硬不锈钢，58 HRC，6 轴 CNC 加工",
+    "SUS420 stainless steel": "SUS420 不锈钢",
+    "Space-Grade Aluminium Alloy": "航天级铝合金",
+    "Special steel": "特种钢",
+    "Stainless Steel": "不锈钢",
+    "Stainless Steel Supernova Burr": "不锈钢 Supernova 磨盘",
+    "Stainless Steel, Aluminum": "不锈钢、铝",
+    "Stainless steel": "不锈钢",
+    "Stainless steel and anodized aluminium": "不锈钢和阳极氧化铝",
+    "Stainless steel, Polypropylene": "不锈钢、聚丙烯",
+    "Stainless steel, Steel, Polypropylene, Polyacetal, PTFE": "不锈钢、钢、聚丙烯、聚甲醛、PTFE",
+    "Standard Handle: ergonomic solid-metal design": "标准手柄：符合人体工学的实心金属设计",
+    "Steel": "钢",
+    "Supernova": "Supernova",
+    "TIGERSHARK®": "TIGERSHARK®",
+    "TIMEMORE x Grinding Labs Pineapple Burrs": "TIMEMORE x Grinding Labs Pineapple 磨盘",
+    "The handle slots into the band for easy storage.": "手柄可嵌入环带，便于收纳",
+    "The macro adjust includes 16 steps (à 0.1mm)": "大调包含 16 格（每格 0.1 mm）",
+    "TriB-048-I": "TriB-048-I",
+    "Turin Red Titanium": "Turin Red Titanium",
+    "Walnut wood": "胡桃木",
+    "Walnut wood handle": "胡桃木手柄",
+    "Wood": "木材",
+    "XB50": "XB50",
+    "aluminum": "铝",
+    "aluminum alloy": "铝合金",
+    "aluminum alloy 6063": "6063 铝合金",
+    "aluminum die casting": "铝压铸件",
+    "anodized aluminum": "阳极氧化铝",
+    "ceramic (Ditting)": "陶瓷（Ditting）",
+    "crank with oak knob, natural": "橡木旋钮曲柄，原木色",
+    "each step is equal to 47 μm": "每步为 47 微米",
+    "full metal body": "全金属机身",
+    "handles that don’t fold": "不可折叠手柄",
+    "hardened steel": "淬硬钢",
+    "high-alloyed high-nitrogen Nitro Blade ® stainless steel": "高合金高氮 Nitro Blade® 不锈钢",
+    "high-performance stainless steel": "高性能不锈钢",
+    "high-performance stainless steel alloy Nitro Rex®": "高性能不锈钢合金 Nitro Rex®",
+    "high-quality aluminum; stainless steel housing or powder-coated housing in anthracite with stainless steel gear ring": "优质铝材；不锈钢机壳，或炭灰色粉末喷涂机壳搭配不锈钢齿环",
+    "high-quality steel": "优质钢",
+    "k151F": "k151F",
+    "low-carbon/high-nitrogen alloy": "低碳高氮合金",
+    "macro 0.1mm, micro 0.01mm": "大调 0.1 mm，微调 0.01 mm",
+    "magnetized handle": "磁吸手柄",
+    "matte black aluminum housing": "哑光黑色铝制机壳",
+    "metal": "金属",
+    "micro-steps #1-20 for espresso, macro-steps #21-40 for brew": "微调档位 #1 至 20 用于意式浓缩，大调档位 #21 至 40 用于冲煮",
+    "micro/macro": "微调和大调",
+    "pivots in to nest for compact storage": "可向内旋转收拢，便于紧凑收纳",
+    "plastic components, including the housing": "塑料部件，包括机壳",
+    "proprietary NITRO REX® steel": "专有 NITRO REX® 钢材",
+    "single-step increments as small as 6 microns": "最小单步增量为 6 微米",
+    "special steel": "特种钢",
+    "stainless steel": "不锈钢",
+    "stainless steel (plus wooden veneer or powder coating)": "不锈钢（另有木饰面或粉末喷涂款）",
+    "steel": "钢",
+    "steel (Ditting)": "钢（Ditting）",
+    "steel (Etzinger, Liechtenstein)": "钢（Etzinger，列支敦士登）",
+    "titanium coated": "钛涂层",
+    "vertical burr pitch of 41.6μm per click, resulting change to target particle size around 21μm per click": "垂直磨盘螺距为每格 41.6 微米，目标颗粒尺寸约每格变化 21 微米",
+    "wooden body": "木制机身"
+  }
+}
