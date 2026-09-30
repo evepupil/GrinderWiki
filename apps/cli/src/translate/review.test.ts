@@ -159,6 +159,32 @@ describe("dispatchReview", () => {
   });
 });
 
+describe("parallel reviews", () => {
+  it("lets reviews of different lanes run side by side, each with its own brief", () => {
+    const { root, layout, briefContext, site } = setup();
+    writeFileSync(path.join(site.siteLocalesDirectory, "en.json"), "{}");
+    writeFileSync(path.join(site.siteLocalesDirectory, "zh.json"), JSON.stringify({ values: { Wood: "木" } }));
+    const siteReview = planReview(site, layout, briefContext, "zh", ["site"]);
+    const valuesReview = planReview(site, layout, briefContext, "zh", ["values"]);
+    expect(siteReview.briefFile).not.toBe(valuesReview.briefFile);
+    const fleet = fakeFleet();
+    const common = {
+      projectRoot: root,
+      layout,
+      fleet,
+      locale: "zh",
+      pool: undefined,
+      timeoutMinutes: 40,
+      now: () => new Date("2026-10-01T00:00:00Z"),
+    };
+    expect(dispatchReview({ ...common, plan: siteReview })).toEqual({ id: "wa0001" });
+    fleet.rows = [worker("wa0001", "工作中")];
+    expect(dispatchReview({ ...common, plan: valuesReview })).toEqual({ id: "wa0002" });
+    // 同一组路上一个还在跑，才不重派。
+    expect(dispatchReview({ ...common, plan: siteReview })).toEqual({ reason: "上一个复核 wa0001 还在跑" });
+  });
+});
+
 describe("sendFixes", () => {
   const issue = (lane: JudgedIssue["lane"], key: string): JudgedIssue => ({
     locale: "zh",

@@ -112,7 +112,10 @@ export function planReview(
     );
     pairs.push({ lane, source: file, translated: file });
   }
-  const briefFile = layout.briefFile(locale, "review");
+  const briefFile = layout.reviewBriefFile(
+    locale,
+    pairs.map((pair) => pair.lane),
+  );
   mkdirSync(path.dirname(briefFile), { recursive: true });
   writeFileSync(briefFile, reviewBrief(briefContext, pairs));
   return {
@@ -144,8 +147,12 @@ export function dispatchReview(input: ReviewDispatchInput): { id: string } | { r
       .filter((row) => isRunning(row.status))
       .map((row) => row.id),
   );
+  // 复核的路不同（例如站点文字和数据原话各派一个）可以同时跑，同一组路上一个还在跑才不重派。
+  const sameLanes = (record: readonly Lane[]) =>
+    record.length === plan.lanes.length && record.every((lane) => plan.lanes.includes(lane));
   const busy = readLanes(layout).find(
-    (record) => record.kind === "review" && record.locale === locale && running.has(record.id),
+    (record) =>
+      record.kind === "review" && record.locale === locale && sameLanes(record.lanes) && running.has(record.id),
   );
   if (busy !== undefined) return { reason: `上一个复核 ${busy.id} 还在跑` };
   const { id, output } = fleet.dispatch({

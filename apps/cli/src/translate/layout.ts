@@ -17,7 +17,9 @@ export interface TranslateLayout {
   sourceFile(locale: string, lane: Lane): string;
   /** 苦工交回的稿子。 */
   resultFile(locale: string, lane: Lane): string;
-  briefFile(locale: string, name: Lane | "review"): string;
+  briefFile(locale: string, name: Lane): string;
+  /** 复核任务书；复核的路不同，任务书也分开，几路复核可以同时跑。 */
+  reviewBriefFile(locale: string, lanes: readonly Lane[]): string;
   /** 复核苦工对照用的数据原话对照表（原话、译文一对一对）。 */
   reviewValuesFile(locale: string): string;
   /** 发给原来那一路苦工的返工说明。 */
@@ -36,6 +38,7 @@ export function createLayout(projectRoot: string, siteId: string): TranslateLayo
     sourceFile: (locale, lane) => path.join(workDirectory(locale), `${lane}.source.json`),
     resultFile: (locale, lane) => path.join(workDirectory(locale), `${lane}.result.json`),
     briefFile: (locale, name) => path.join(workDirectory(locale), `${name}.brief.md`),
+    reviewBriefFile: (locale, lanes) => path.join(workDirectory(locale), `review-${lanes.join("-")}.brief.md`),
     reviewValuesFile: (locale) => path.join(workDirectory(locale), "review-values.json"),
     fixFile: (locale, lane, stamp) => path.join(workDirectory(locale), `${lane}.fix-${stamp}.md`),
   };
