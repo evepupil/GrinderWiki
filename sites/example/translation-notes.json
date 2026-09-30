@@ -1,0 +1,8 @@
+{
+  "about": "Knife Index 是厨刀的参数百科（样例站）：按刀型、刃长、钢材、硬度筛选和对比。",
+  "terms": {
+    "blade steel": { "zh": "刀身钢材", "de": "Klingenstahl" },
+    "hardness": { "zh": "硬度", "de": "Härte" }
+  },
+  "notes": {}
+}
