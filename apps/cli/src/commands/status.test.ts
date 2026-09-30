@@ -50,6 +50,7 @@ describe("summarizeCatalog", () => {
       ["Alpha", 2, 1],
       ["Beta", 0, 0],
     ]);
+    expect(status.brands[0]?.slugs).toEqual(["a-one", "a-two"]);
     expect(formatStatus(status)).toContain("- a-two：还没有产品图");
   });
 });

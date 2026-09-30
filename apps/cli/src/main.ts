@@ -16,7 +16,7 @@ const USAGE = [
   "  pnpm wiki ingest --site <站点> (--file <资料文件>... | --dir <目录>...)  检查后写进主库",
   "  pnpm wiki backup --site <站点> [--out <新文件>]                          备份主库",
   "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片",
-  "  pnpm wiki status --site <站点>                                          按品牌看主库现状",
+  "  pnpm wiki status --site <站点> [--format json]                          按品牌看主库现状",
   "  pnpm wiki remove --site <站点> --slug <型号标识>...                      从主库删掉产品（删之前自动备份）",
 ].join("\n");
 
@@ -26,11 +26,14 @@ interface Options {
   readonly dirs: readonly string[];
   readonly out: string | undefined;
   readonly slugs: readonly string[];
+  /** 现状的输出格式：不写是 Markdown，json 给工具用。 */
+  readonly format: "json" | undefined;
 }
 
 function parseOptions(args: readonly string[]): Options {
   let site: string | undefined;
   let out: string | undefined;
+  let format: "json" | undefined;
   const files: string[] = [];
   const dirs: string[] = [];
   const slugs: string[] = [];
@@ -55,11 +58,15 @@ function parseOptions(args: readonly string[]): Options {
       case "--slug":
         slugs.push(value);
         break;
+      case "--format":
+        if (value !== "json") throw new Error("--format 只能是 json");
+        format = value;
+        break;
       default:
         throw new Error(`不认识的参数：${String(flag)}`);
     }
   }
-  return { site, files, dirs, out, slugs };
+  return { site, files, dirs, out, slugs, format };
 }
 
 async function main(argv: readonly string[]): Promise<number> {
@@ -112,7 +119,8 @@ async function main(argv: readonly string[]): Promise<number> {
       return result.missing.length > 0 ? 1 : 0;
     }
     case "status": {
-      process.stdout.write(`${formatStatus(runStatus(site))}\n`);
+      const status = runStatus(site);
+      process.stdout.write(`${options.format === "json" ? JSON.stringify(status, null, 2) : formatStatus(status)}\n`);
       return 0;
     }
     default:

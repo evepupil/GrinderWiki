@@ -3,7 +3,7 @@ import { openCatalog, type StoredBrand } from "@wiki-forge/storage";
 import type { SiteContext } from "../site-config.js";
 
 // 按品牌看主库现状：几款、几款能上网站、几款有说法不一的参数、不能上网站的原因。
-// 输出是 Markdown，主会话直接抄进数据进度文档。
+// 平时输出 Markdown，主会话直接抄进数据进度文档；--format json 输出同样的内容给工具用（例如收数据的对账）。
 
 export interface BrandStatus {
   readonly name: string;
@@ -14,6 +14,8 @@ export interface BrandStatus {
   readonly withConflicts: number;
   /** 标志图：logo、图标都有、只有一种或都没有。 */
   readonly marks: string;
+  /** 主库里这个品牌的全部型号标识，给工具对账用。 */
+  readonly slugs: readonly string[];
   readonly blocked: readonly { readonly slug: string; readonly reasons: readonly string[] }[];
 }
 
@@ -51,6 +53,7 @@ export function summarizeCatalog(
       publishable: list.length - blocked.length,
       withConflicts: list.filter((product) => product.unresolvedFacts.length > 0).length,
       marks: [info?.logo ? "logo" : null, info?.icon ? "图标" : null].filter((mark) => mark !== null).join("+") || "—",
+      slugs: list.map((product) => product.slug).sort(),
       blocked,
     };
   });
