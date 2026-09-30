@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/site/json-ld";
 import { CatalogHome } from "@/features/catalog/catalog-home";
 import { countryShelves } from "@/lib/catalog/countries";
-import { loadBrands, loadProducts } from "@/lib/catalog/data";
+import { loadBrands, loadListingProducts } from "@/lib/catalog/data";
 import { websiteGraph } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
@@ -18,7 +18,7 @@ export function HomePage({ locale }: { locale?: string }) {
   return (
     <>
       <JsonLd data={{ "@graph": websiteGraph(i18n) }} />
-      <CatalogHome products={loadProducts()} countries={countryShelves(i18n, loadBrands())} />
+      <CatalogHome products={loadListingProducts()} countries={countryShelves(i18n, loadBrands())} />
     </>
   );
 }
