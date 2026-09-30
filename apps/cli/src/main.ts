@@ -19,7 +19,7 @@ const USAGE = [
   "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片",
   "  pnpm wiki status --site <站点> [--format json]                          按品牌看主库现状",
   "  pnpm wiki remove --site <站点> --slug <型号标识>...                      从主库删掉产品（删之前自动备份）",
-  "  pnpm wiki deploy --site <站点> [--preview]                              发布到 Cloudflare Pages（--preview 发到预览分支）",
+  "  pnpm wiki deploy --site <站点> [--preview] [--dry-run]                  发布到 Cloudflare Pages（--preview 发到预览分支，--dry-run 只体检不上传）",
 ].join("\n");
 
 interface Options {
@@ -32,6 +32,8 @@ interface Options {
   readonly format: "json" | undefined;
   /** 发布到预览分支，不动正式版本。 */
   readonly preview: boolean;
+  /** 发布时只导出、构建、体检，不上传。 */
+  readonly dryRun: boolean;
 }
 
 function parseOptions(args: readonly string[]): Options {
@@ -39,6 +41,7 @@ function parseOptions(args: readonly string[]): Options {
   let out: string | undefined;
   let format: "json" | undefined;
   let preview = false;
+  let dryRun = false;
   const files: string[] = [];
   const dirs: string[] = [];
   const slugs: string[] = [];
@@ -46,6 +49,10 @@ function parseOptions(args: readonly string[]): Options {
     const flag = args[index];
     if (flag === "--preview") {
       preview = true;
+      continue;
+    }
+    if (flag === "--dry-run") {
+      dryRun = true;
       continue;
     }
     const value = args[index + 1];
@@ -75,7 +82,7 @@ function parseOptions(args: readonly string[]): Options {
         throw new Error(`不认识的参数：${String(flag)}`);
     }
   }
-  return { site, files, dirs, out, slugs, format, preview };
+  return { site, files, dirs, out, slugs, format, preview, dryRun };
 }
 
 async function main(argv: readonly string[]): Promise<number> {
@@ -133,12 +140,19 @@ async function main(argv: readonly string[]): Promise<number> {
       return 0;
     }
     case "deploy": {
-      const result = await runDeploy(site, { preview: options.preview }, (line) => process.stdout.write(`${line}\n`));
-      for (const check of result.smoke)
+      const result = await runDeploy(site, { preview: options.preview, dryRun: options.dryRun }, (line) =>
+        process.stdout.write(`${line}\n`),
+      );
+      const checks = [...result.smoke, ...result.originSmoke];
+      for (const check of checks) {
         process.stdout.write(`  ${check.ok ? "通过" : "不通过"}  ${check.url}  ${check.detail}\n`);
-      const failed = result.smoke.filter((check) => !check.ok).length;
-      process.stdout.write(`\n这次上传：${result.deploymentUrl}\n分支网址：${result.branchUrl}\n`);
-      process.stdout.write(failed === 0 ? "线上抽查全部通过\n" : `线上抽查有 ${String(failed)} 项不通过\n`);
+      }
+      for (const note of result.notes) process.stdout.write(`  · ${note}\n`);
+      if (result.indexNow !== null) process.stdout.write(`  · 通知搜索引擎：${result.indexNow.detail}\n`);
+      const failed = checks.filter((check) => !check.ok).length + (result.indexNow?.ok === false ? 1 : 0);
+      if (result.deploymentUrl === null) return 0;
+      process.stdout.write(`\n这次上传：${result.deploymentUrl}\n分支网址：${String(result.branchUrl)}\n`);
+      process.stdout.write(failed === 0 ? "线上抽查全部通过\n" : `有 ${String(failed)} 项不通过\n`);
       return failed === 0 ? 0 : 1;
     }
     default:

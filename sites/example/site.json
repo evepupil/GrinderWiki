@@ -1,7 +1,7 @@
 {
   "id": "example",
   "name": "Knife Index",
-  "origin": null,
+  "origin": "https://example.com",
   "contactEmail": null,
   "accentColor": "#2F6F5E",
   "accentColorDark": "#5FB39C",

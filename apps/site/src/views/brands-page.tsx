@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { BrandCard } from "@/components/catalog/brand-card";
 import { SectionHeading } from "@/components/catalog/section-heading";
-import type { BrandInfo } from "@/lib/catalog/brands";
+import { JsonLd } from "@/components/site/json-ld";
+import { brandHref, type BrandInfo } from "@/lib/catalog/brands";
 import { countriesOf, countryHref } from "@/lib/catalog/countries";
 import { loadBrands, loadCountryPageCodes } from "@/lib/catalog/data";
 import type { I18n } from "@/lib/i18n/translator";
+import { itemList } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "./page-metadata";
@@ -70,6 +72,13 @@ export function BrandsPage({ locale }: { locale?: string }) {
   const unplaced = brands.filter((brand) => brand.country === null);
   return (
     <div className="mx-auto max-w-[1168px] px-5 pt-6 pb-16 md:px-6">
+      <JsonLd
+        data={itemList(
+          i18n,
+          i18n.t("brands.heading"),
+          brands.map((brand) => ({ name: brand.name, path: brandHref(i18n, brand.name) })),
+        )}
+      />
       <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em]">{i18n.t("brands.heading")}</h1>
       <div className="mt-8 grid grid-flow-row-dense grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {countriesOf(i18n, brands).map((country) => (

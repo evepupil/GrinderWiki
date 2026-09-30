@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/json-ld";
 import { glossaryTerms, termHref, type GlossaryTerm } from "@/lib/catalog/glossary";
+import { ldUrl } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "./page-metadata";
@@ -43,6 +45,19 @@ export function GlossaryPage({ locale }: { locale?: string }) {
 
   return (
     <div className="mx-auto max-w-[1168px] px-5 pt-6 pb-16 md:px-6">
+      <JsonLd
+        data={{
+          "@type": "DefinedTermSet",
+          name: i18n.t("meta.glossary.title"),
+          url: ldUrl(i18n, i18n.path("/glossary/")),
+          hasDefinedTerm: terms.map((term) => ({
+            "@type": "DefinedTerm",
+            name: term.name,
+            description: term.summary,
+            url: ldUrl(i18n, termHref(i18n, term)),
+          })),
+        }}
+      />
       <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em]">{i18n.t("glossary.heading")}</h1>
       {alphabet.length > 0 ? (
         <nav aria-label={i18n.t("glossary.jump")} className="mt-5">

@@ -67,6 +67,10 @@
     },
     "notFound": {
       "title": "Seite nicht gefunden"
+    },
+    "about": {
+      "title": "Über {site}",
+      "description": "Woher die technischen Daten für {nounOther} auf {site} stammen, wie sie geprüft werden und wie Sie eine Korrektur melden."
     }
   },
   "common": {
@@ -83,7 +87,8 @@
     "rankings": "Ranglisten",
     "compare": "Vergleichen",
     "mainMenu": "Hauptmenü",
-    "language": "Sprache"
+    "language": "Sprache",
+    "about": "Über uns"
   },
   "footer": {
     "notice": "© {year} {site} · Produktnamen und Bilder sind Eigentum der jeweiligen Hersteller · <link>Entfernung beantragen</link>"
@@ -192,7 +197,8 @@
     "popularComparisons": "Beliebte Vergleiche",
     "discontinued": "Eingestellt",
     "availabilityUnknown": "Verfügbarkeit nicht bestätigt",
-    "imageAlt": "{name}"
+    "imageAlt": "{name}",
+    "checked": "Daten am {date} mit {count, plural, one {# Quelle} other {# Quellen}} abgeglichen."
   },
   "sources": {
     "mark": "Quelle {number}: {title}",
@@ -271,7 +277,8 @@
     }
   },
   "phrases": {
-    "subtitle": "{nounOne} von {brand}"
+    "subtitle": "{nounOne} von {brand}",
+    "overview": "{name} ist {nounA} von {brand}. Wichtigste Daten: {summary}."
   },
   "position": {
     "every": "{phrase} alle anderen {nounOther}",
@@ -295,6 +302,25 @@
     "leader": "#1 {name}",
     "subtitle": "{count, plural, one {# {nounOne}} other {# {nounOther}}}, nach {name} geordnet",
     "more": "Weitere Ranglisten"
+  },
+  "about": {
+    "heading": "Über {site}",
+    "intro": "{site} stellt die technischen Daten von {products, plural, one {# {nounOne}} other {# {nounOther}}} aus {brands, plural, one {# Marke} other {# Marken}} nebeneinander, und jeder Wert verweist auf die Seite, von der er stammt.",
+    "sourcesHeading": "Woher die Daten stammen",
+    "sources": "Die Daten stammen zuerst vom Hersteller selbst: von seinen Produktseiten, seinem Onlineshop und seinen Bedienungsanleitungen. Nur wo der Hersteller nichts angibt, schließt die Produktseite eines großen Händlers oder eine Pressemitteilung des Herstellers die Lücke; solche Werte sind mit „Händler“ oder „Presse“ gekennzeichnet. Testberichte und Foren werden nicht verwendet.",
+    "checkingHeading": "Wie geprüft wird",
+    "checking": "Zu jedem Wert sind die Seite, von der er stammt, das Datum, an dem sie gelesen wurde, und der genaue Wortlaut auf dieser Seite gespeichert – ein Klick auf die kleine Zahl neben einem Wert zeigt sie an. Jeder Eintrag wird vor der Veröffentlichung ein zweites Mal mit seinen Quellen abgeglichen; ein Wert, bei dem sich die Quellen widersprechen, erscheint erst, wenn das geklärt ist.",
+    "notHereHeading": "Was es hier nicht gibt",
+    "notHere": "Keine Preise, keine Affiliate-Links und keine Bewertungen – nur technische Daten.",
+    "contactHeading": "Korrekturen und Entfernung",
+    "contact": "Einen falschen Wert entdeckt, oder soll ein Produktbild entfernt werden? Schreiben Sie an <link>{email}</link>.",
+    "dataHeading": "Daten für Programme und KI",
+    "data": "Der gesamte Katalog steht als reiner Text in <full>llms-full.txt</full> bereit, eine Übersicht in <summary>llms.txt</summary>. Zu jeder Produktseite gibt es dieselben Daten außerdem als JSON- und als Markdown-Datei.",
+    "updated": "Zuletzt aktualisiert am {date}."
+  },
+  "llms": {
+    "pages": "Seiten",
+    "fullCatalog": "Alle {nounOther} mit sämtlichen technischen Daten und Quellen als reiner Text"
   },
   "notFound": {
     "code": "Fehler 404",

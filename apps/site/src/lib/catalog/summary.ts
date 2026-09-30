@@ -2,6 +2,7 @@ import type { I18n } from "@/lib/i18n/translator";
 import { BRAND_FACT, matchesCondition } from "@/lib/site/model";
 import { displaySpec, inlineText } from "./display";
 import { positionSummary } from "./position";
+import { productCheckedAt } from "./sources";
 import { booleanValue, enumValue, productName } from "./specs";
 import type { Product, Spec } from "./types";
 
@@ -81,6 +82,20 @@ export function productSubtitle(i18n: I18n, product: Product): string {
 /** 关键参数一行，例如「83 mm burrs · Stepless · 11 lb (5 kg)」。 */
 export function summaryLine(i18n: I18n, product: Product): string {
   return factLine(i18n, product, i18n.site.display.summaryLine, "summary", "inline");
+}
+
+/**
+ * 产品页开头的事实句（GEO：AI 回答问题时爱直接摘完整的句子）：站点包的 phrases.overview 按品类写成通顺的一两句话，
+ * 模板有一句通用的兜底；句子里能用这款的全部参数变量，另加 summary（关键参数一行）。
+ */
+export function productOverview(i18n: I18n, product: Product): string {
+  return i18n.t("phrases.overview", { ...productVars(i18n, product), summary: summaryLine(i18n, product) });
+}
+
+/** 「这款的数据在哪天、对照几个来源核对过」一句；没有来源时没有这句。 */
+export function checkedSentence(i18n: I18n, product: Product): string | null {
+  const date = productCheckedAt(product);
+  return date === null ? null : i18n.t("product.checked", { date: i18n.date(date), count: product.sources.length });
 }
 
 export interface Highlight {

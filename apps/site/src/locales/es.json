@@ -67,6 +67,10 @@
     },
     "notFound": {
       "title": "Página no encontrada"
+    },
+    "about": {
+      "title": "Acerca de {site}",
+      "description": "De dónde salen las especificaciones de {nounOther} de {site}, cómo se comprueban y cómo pedir una corrección."
     }
   },
   "common": {
@@ -83,7 +87,8 @@
     "rankings": "Clasificaciones",
     "compare": "Comparar",
     "mainMenu": "Menú principal",
-    "language": "Idioma"
+    "language": "Idioma",
+    "about": "Acerca de"
   },
   "footer": {
     "notice": "© {year} {site} · Los nombres y las imágenes de los productos pertenecen a sus fabricantes · <link>Solicitar eliminación</link>"
@@ -192,7 +197,8 @@
     "popularComparisons": "Comparativas populares",
     "discontinued": "Descatalogado",
     "availabilityUnknown": "Disponibilidad sin confirmar",
-    "imageAlt": "{name}"
+    "imageAlt": "{name}",
+    "checked": "Especificaciones comprobadas el {date} con {count, plural, one {# fuente} other {# fuentes}}."
   },
   "sources": {
     "mark": "Fuente {number}: {title}",
@@ -257,7 +263,8 @@
     }
   },
   "phrases": {
-    "subtitle": "{brand} {nounOne}"
+    "subtitle": "{brand} {nounOne}",
+    "overview": "{name} es {nounA} de {brand}. Especificaciones principales: {summary}."
   },
   "position": {
     "every": "{phrase} cualquier otro {nounOne}",
@@ -281,6 +288,25 @@
     "leader": "#1 {name}",
     "subtitle": "Clasificación por {name}: {count, plural, one {# {nounOne}} other {# {nounOther}}}",
     "more": "Más clasificaciones"
+  },
+  "about": {
+    "heading": "Acerca de {site}",
+    "intro": "{site} reúne las especificaciones de {products, plural, one {# {nounOne}} other {# {nounOther}}} de {brands, plural, one {# marca} other {# marcas}} para compararlas, y cada valor enlaza a la página de la que procede.",
+    "sourcesHeading": "De dónde salen los datos",
+    "sources": "Las especificaciones vienen primero del fabricante: sus páginas de producto, su tienda en línea y sus manuales de usuario. Solo cuando el fabricante no lo indica, la ficha de producto de una gran tienda o un comunicado de prensa del fabricante cubre el hueco, y esos valores se marcan como «Tienda» o «Prensa». No se usan reseñas ni foros.",
+    "checkingHeading": "Cómo se comprueban",
+    "checking": "Cada valor guarda la página de la que procede, la fecha en que se consultó y las palabras exactas de esa página: pulsa el pequeño número junto a un valor para verlas. Cada ficha se contrasta una segunda vez con sus fuentes antes de publicarse, y un valor en el que las fuentes no coinciden no aparece hasta que se aclara.",
+    "notHereHeading": "Lo que no encontrarás aquí",
+    "notHere": "Ni precios, ni enlaces de afiliados, ni valoraciones: solo especificaciones.",
+    "contactHeading": "Correcciones y retirada",
+    "contact": "¿Has visto un valor incorrecto o quieres que retiremos una imagen de producto? Escribe a <link>{email}</link>.",
+    "dataHeading": "Datos para programas e IA",
+    "data": "El catálogo completo está disponible como texto plano en <full>llms-full.txt</full>, con un resumen en <summary>llms.txt</summary>. Cada ficha de producto tiene además los mismos datos en un archivo JSON y en un archivo Markdown.",
+    "updated": "Última actualización: {date}."
+  },
+  "llms": {
+    "pages": "Páginas",
+    "fullCatalog": "Todos los {nounOther} con todas sus especificaciones y fuentes, en texto plano"
   },
   "notFound": {
     "code": "Error 404",

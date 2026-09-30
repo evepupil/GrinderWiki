@@ -67,6 +67,9 @@ function genericScenes(bundle) {
     "brands-dark": { context: dark, path: "/brands/" },
     "glossary-desktop": { context: desktop, path: "/glossary/", fullPage: true },
     "rankings-desktop": { context: desktop, path: "/rankings/", fullPage: true },
+    "about-desktop": { context: desktop, path: "/about/", fullPage: true },
+    "about-mobile": { context: mobile, path: "/about/", fullPage: true },
+    "about-dark": { context: dark, path: "/about/" },
     "notfound-desktop": { context: desktop, path: "/no-such-page/" },
   };
   const firstScene = bundle.display.scenes[0]?.id;

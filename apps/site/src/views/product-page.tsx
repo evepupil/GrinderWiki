@@ -4,6 +4,8 @@ import { ProductView } from "@/features/product/product-view";
 import { loadBrands, loadCountryPageCodes, loadProducts } from "@/lib/catalog/data";
 import { productName } from "@/lib/catalog/specs";
 import { productSubtitle, summaryLine } from "@/lib/catalog/summary";
+import { productJsonPath, productMarkdownPath } from "@/lib/publish/product-files";
+import { shareImagePath } from "@/lib/publish/share-images";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
 
@@ -25,6 +27,12 @@ export function productMetadata(locale: string | undefined, slug: string): Metad
       summary: summaryLine(i18n, product),
     }),
     path: `/specs/${product.slug}/`,
+    image: shareImagePath("product", product.slug),
+    imageAlt: productName(product),
+    // 默认语言才有这两份文件；网址只在定了正式域名、生成了文件时写。
+    ...(i18n.isDefaultLocale && i18n.site.config.origin !== null
+      ? { formats: { "application/json": productJsonPath(product), "text/markdown": productMarkdownPath(product) } }
+      : {}),
   });
 }
 

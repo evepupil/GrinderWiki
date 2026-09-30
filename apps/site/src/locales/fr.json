@@ -67,6 +67,10 @@
     },
     "notFound": {
       "title": "Page introuvable"
+    },
+    "about": {
+      "title": "À propos de {site}",
+      "description": "D’où viennent les caractéristiques des {nounOther} sur {site}, comment elles sont vérifiées et comment signaler une erreur."
     }
   },
   "common": {
@@ -83,7 +87,8 @@
     "rankings": "Classements",
     "compare": "Comparer",
     "mainMenu": "Menu principal",
-    "language": "Langue"
+    "language": "Langue",
+    "about": "À propos"
   },
   "footer": {
     "notice": "© {year} {site} · Les noms et images des produits appartiennent à leurs fabricants · <link>Demander le retrait</link>"
@@ -192,7 +197,8 @@
     "popularComparisons": "Comparaisons populaires",
     "discontinued": "Modèle arrêté",
     "availabilityUnknown": "Disponibilité non confirmée",
-    "imageAlt": "{name}"
+    "imageAlt": "{name}",
+    "checked": "Caractéristiques vérifiées le {date} auprès de {count, plural, one {# source} other {# sources}}."
   },
   "sources": {
     "mark": "Source {number} : {title}",
@@ -257,7 +263,8 @@
     }
   },
   "phrases": {
-    "subtitle": "{nounOne} {brand}"
+    "subtitle": "{nounOne} {brand}",
+    "overview": "{name} est {nounA} de la marque {brand}. Caractéristiques principales : {summary}."
   },
   "position": {
     "every": "{phrase} tous les autres {nounOne}",
@@ -281,6 +288,25 @@
     "leader": "N° 1 : {name}",
     "subtitle": "{count, plural, one {# {nounOne}} other {# {nounOther}}}, classés selon {name}",
     "more": "Plus de classements"
+  },
+  "about": {
+    "heading": "À propos de {site}",
+    "intro": "{site} présente côte à côte les caractéristiques de {products, plural, one {# {nounOne}} other {# {nounOther}}} de {brands, plural, one {# marque} other {# marques}}, et chaque valeur renvoie vers la page d’où elle provient.",
+    "sourcesHeading": "D’où viennent les données",
+    "sources": "Les caractéristiques viennent d’abord du fabricant : ses pages produits, sa boutique en ligne et ses modes d’emploi. Ce n’est que lorsque le fabricant ne précise rien que la fiche d’un grand revendeur ou un communiqué de presse du fabricant comble le manque ; ces valeurs sont alors signalées « Revendeur » ou « Presse ». Les tests et les forums ne sont pas utilisés.",
+    "checkingHeading": "Comment elles sont vérifiées",
+    "checking": "Chaque valeur conserve la page dont elle provient, la date à laquelle elle a été relevée et les mots exacts de cette page : cliquez sur le petit numéro à côté d’une valeur pour les voir. Chaque fiche est comparée une seconde fois à ses sources avant d’être publiée, et une valeur sur laquelle les sources ne s’accordent pas reste hors du site tant qu’elle n’est pas tranchée.",
+    "notHereHeading": "Ce que vous ne trouverez pas ici",
+    "notHere": "Pas de prix, pas de liens d’affiliation et pas de notes : uniquement des caractéristiques.",
+    "contactHeading": "Corrections et retrait",
+    "contact": "Une valeur erronée, ou une image de produit à retirer ? Écrivez à <link>{email}</link>.",
+    "dataHeading": "Données pour les programmes et l’IA",
+    "data": "Le catalogue complet est disponible en texte brut dans <full>llms-full.txt</full>, avec une présentation dans <summary>llms.txt</summary>. Chaque fiche produit propose aussi les mêmes données dans un fichier JSON et un fichier Markdown.",
+    "updated": "Dernière mise à jour : {date}."
+  },
+  "llms": {
+    "pages": "Pages",
+    "fullCatalog": "Tous les {nounOther} avec leurs caractéristiques et leurs sources, en texte brut"
   },
   "notFound": {
     "code": "Erreur 404",

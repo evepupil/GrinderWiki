@@ -9,6 +9,8 @@ import { JsonLd } from "@/components/site/json-ld";
 import { CatalogHome } from "@/features/catalog/catalog-home";
 import { countryInSentence } from "@/lib/catalog/countries";
 import { loadBrands, loadCountryPageCodes, loadProducts } from "@/lib/catalog/data";
+import { shareImagePath } from "@/lib/publish/share-images";
+import { breadcrumbList, ldUrl } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
 
@@ -33,6 +35,8 @@ export function brandMetadata(locale: string | undefined, slug: string): Metadat
       country: brand.country === null ? "" : countryInSentence(i18n, brand.country),
     }),
     path: `/brands/${brand.slug}/`,
+    image: shareImagePath("brand", brand.slug),
+    imageAlt: brand.name,
   });
 }
 
@@ -55,15 +59,9 @@ export function BrandPage({ locale, slug }: { locale?: string; slug: string }) {
               "@type": "Brand",
               name: brand.name,
               url: brand.site,
-              ...(brand.logo ? { logo: brand.logo.src } : {}),
+              ...(brand.logo ? { logo: ldUrl(i18n, brand.logo.src) } : {}),
             },
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: brandsLabel, item: i18n.path("/brands/") },
-                { "@type": "ListItem", position: 2, name: brand.name },
-              ],
-            },
+            breadcrumbList(i18n, [{ name: brandsLabel, path: i18n.path("/brands/") }, { name: brand.name }]),
           ],
         }}
       />

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { RankingCard } from "@/components/catalog/ranking-card";
+import { JsonLd } from "@/components/site/json-ld";
 import { loadProducts } from "@/lib/catalog/data";
 import { paramName } from "@/lib/catalog/parameters";
-import { buildRankings } from "@/lib/catalog/rankings";
+import { buildRankings, rankingHref, rankingTitle } from "@/lib/catalog/rankings";
+import { itemList } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
 
@@ -25,6 +27,13 @@ export function RankingsPage({ locale }: { locale?: string }) {
   const keys = [...new Set(rankings.map((ranking) => ranking.key))];
   return (
     <div className="mx-auto max-w-[1168px] px-5 pt-6 pb-16 md:px-6">
+      <JsonLd
+        data={itemList(
+          i18n,
+          i18n.t("rankings.heading"),
+          rankings.map((ranking) => ({ name: rankingTitle(i18n, ranking), path: rankingHref(i18n, ranking) })),
+        )}
+      />
       <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em]">{i18n.t("rankings.heading")}</h1>
       {keys.map((key) => (
         <section key={key} aria-labelledby={`rankings-${key}`} className="mt-10">

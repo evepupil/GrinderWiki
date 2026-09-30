@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { choice, makeProduct, num } from "@/lib/catalog/test-fixtures";
+import type { Product } from "@/lib/catalog/types";
+import { testI18nAt } from "@/lib/site/test-site";
+import { demoteHeadings, llmsFullTxt, llmsTxt } from "./llms";
+import { productJson, productJsonPath, productMarkdown, productMarkdownPath } from "./product-files";
+
+const ORIGIN = "https://example.com";
+const i18n = testI18nAt(ORIGIN);
+
+const product: Product = makeProduct({
+  slug: "acme-one",
+  brand: "Acme",
+  model: "One [Pro]",
+  officialUrl: "https://acme.example/one",
+  specs: { grinder_type: choice("electric"), burr_diameter: num(64), weight: num(4500) },
+  sources: [
+    { url: "https://acme.example/one", title: "Acme One", retrievedAt: "2026-09-28", kind: "official" },
+    { url: "https://shop.example/one", title: "Shop page", retrievedAt: "2026-09-29", kind: "retailer" },
+  ],
+  citations: {
+    burr_diameter: [{ source: 0, quote: "64 mm flat burrs" }],
+    weight: [{ source: 1, quote: "Weight: 4.5 kg" }],
+  },
+});
+
+describe("product data files", () => {
+  it("sit next to the product page", () => {
+    expect(productJsonPath(product)).toBe("/specs/acme-one.json");
+    expect(productMarkdownPath(product)).toBe("/specs/acme-one.md");
+  });
+
+  it("carry the raw values with units, the text shown on the page and the numbered sources", () => {
+    const data = productJson(i18n, product) as {
+      url: string;
+      checkedAt: string;
+      specs: { key: string; value?: number; unit?: string; text: string; sources: number[] }[];
+      sources: { id: number; kind: string }[];
+    };
+    expect(data.url).toBe(`${ORIGIN}/specs/acme-one/`);
+    expect(data.checkedAt).toBe("2026-09-29");
+    expect(data.specs.find((spec) => spec.key === "burr_diameter")).toMatchObject({
+      value: 64,
+      unit: "mm",
+      sources: [1],
+    });
+    expect(data.specs.find((spec) => spec.key === "weight")).toMatchObject({ value: 4500, unit: "g", sources: [2] });
+    expect(data.sources.map((source) => [source.id, source.kind])).toEqual([
+      [1, "official"],
+      [2, "retailer"],
+    ]);
+  });
+
+  it("write a readable Markdown page with specs, source marks and the source list, escaping Markdown symbols", () => {
+    const text = productMarkdown(i18n, product);
+    expect(text.startsWith("# Acme One \\[Pro\\]\n")).toBe(true);
+    expect(text).toContain("## Specifications");
+    expect(text).toMatch(/- [^\n]+: 64 mm \[1\]/);
+    expect(text).toContain(`<${ORIGIN}/specs/acme-one/>`);
+    expect(text).toContain("## Sources");
+    expect(text).toContain("1. [Acme One](https://acme.example/one)");
+  });
+});
+
+describe("llms.txt", () => {
+  it("opens with the site name and summary, then pages, products and the full-text link", () => {
+    const text = llmsTxt(i18n, [product], 1);
+    expect(text.startsWith("# Grinder Index\n\n> ")).toBe(true);
+    expect(text).toContain(`- [Acme One [Pro]](${ORIGIN}/specs/acme-one/)`);
+    expect(text).toContain(`([Markdown](${ORIGIN}/specs/acme-one.md), [JSON](${ORIGIN}/specs/acme-one.json))`);
+    expect(text).toContain(`## Optional\n\n- [llms-full.txt](${ORIGIN}/llms-full.txt)`);
+  });
+
+  it("puts every product's full text after the same opening, one heading level down", () => {
+    const text = llmsFullTxt(i18n, [product, { ...product, slug: "acme-two", model: "Two" }], 1);
+    expect(text).toContain("## Acme One \\[Pro\\]");
+    expect(text).toContain("### Specifications");
+    expect(text).toContain("## Acme Two");
+    expect(text).not.toContain("## Optional");
+    expect(demoteHeadings("# A\n## B\ntext # not a heading")).toBe("## A\n### B\ntext # not a heading");
+  });
+});
