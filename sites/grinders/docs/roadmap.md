@@ -9,13 +9,13 @@
 | 里程碑 | 目标 | 状态 | 依赖 | 模块文档 | 退出标准 |
 |---|---|---|---|---|---|
 | [M2](#m2) 收齐美国主流型号 | 用模板 M1 的 skill 按品牌收齐美国在售的主流型号 | 进行中 | 模板 M1 | [数据进度](数据进度.md) | 品牌清单每家都有结论；主流型号入库并复核；用户确认可以公开 |
-| [M8](#m8) 上线 | 正式域名 grinderwiki.com、发到 Cloudflare Pages、英语站上线并提交收录，收录得差不多再放出其他语言 | 进行中 | 模板 M3；M2 不用等收齐（现有数据先上，正式发布前用户确认数据可以公开） | [发布与收录](../../../docs/模块设计/发布与收录.md) | 英语站在正式域名上能打开、抽查通过，提交了收录；其他语言按功能 13.2 的顺序放出 |
+| [M8](#m8) 上线 | 正式域名 grinderwiki.com、发到 Cloudflare Workers、英语站上线并提交收录，收录得差不多再放出其他语言 | 进行中 | 模板 M3；M2 不用等收齐（现有数据先上，正式发布前用户确认数据可以公开） | [发布与收录](../../../docs/模块设计/发布与收录.md) | 英语站在正式域名上能打开、抽查通过，提交了收录；其他语言按功能 13.2 的顺序放出 |
 
 ## 当前进度
 
 M2 进行中：第一轮收完 22 个品牌，主库从 28 款到 137 款（136 款能上网站），剩下找品牌第二轮和刀式研磨机收不收要用户定。站点包开了英语、德语、法语、西班牙语、日语五种语言，上线先只放英语。
 
-M8 进行中（2026-09-30 开始）：用户定了域名 grinderwiki.com（还没买）、托管用 Cloudflare Pages；站名改成 Grinder Wiki；发布前体检用真数据跑通；第一次上传被 wrangler 的新规定挡住，等用户选新版还是老版 Pages。
+M8 进行中（2026-09-30 开始）：用户定了域名 grinderwiki.com（还没买）、托管用 Cloudflare Workers（先选了 Pages，当天改定）；站名改成 Grinder Wiki；发布前体检用真数据跑通；英语站已发到临时网址 https://grinderwiki.yeton92479.workers.dev（不让搜索引擎收录），等域名。
 
 ## 里程碑详情
 
@@ -36,16 +36,16 @@ M8 进行中（2026-09-30 开始）：用户定了域名 grinderwiki.com（还�
 - 依赖模板 M3 的站点地图、robots、llms.txt、预览图和发布命令（模板 M3 三批都已做）。
 - 用户 2026-09-30 定：
   - 域名 grinderwiki.com（查过没人注册，用户还没买）；站名随之改成 Grinder Wiki，联系邮箱 hello@grinderwiki.com，站标是图形不带字，不用改。
-  - 托管用 Cloudflare Pages，项目名 grinderwiki；后台自带网页分析。
+  - 托管用 Cloudflare Workers（只放静态文件），名字 grinderwiki；先选过 Pages（为了自带网页分析），用户确认 Workers 也能开网页分析后改定。
   - 按功能 13.2 先只上英语：德语、法语、西班牙语、日语在 `site.json` 写 `"published": false`，本机照常能看。
   - 不等 M2 收齐，现有数据先上线；正式发布前再和用户确认一次数据可以公开。
 - 已做（2026-09-30）：
-  - `site.json` 改好（站名、正式域名、联系邮箱、Pages 项目名、语言上线开关）；五种语言加上产品页事实句（`phrases.overview`），翻译体检 0 处要改。
+  - `site.json` 改好（站名、正式域名、联系邮箱、Worker 名字、语言上线开关）；五种语言加上产品页事实句（`phrases.overview`），翻译体检 0 处要改。
   - 用真数据只体检不上传：1,606 个文件、207 个网页、站点地图 203 个网址、分享预览图 170 张，错误 0 处；提醒 1 处——Timemore「X MilLab Wireless Portable Electric Coffee Grinder」型号名太长，标题超过 70 个字符，要在数据里改短（M2）。
-  - 第一次上传没成：wrangler 4.144 由 AI 代理新建 Pages 项目时会改建成 Workers 项目（Cloudflare 说的「新版 Pages」），建老版 Pages 要加强制参数且必须用户同意；已问用户选哪种。
+  - 第一次上传没成：wrangler 4.144 由 AI 代理新建 Pages 项目时会改建成 Workers 项目；用户确认 Workers 也能开网页分析，发布改用 Workers。
 - 接下来：
   - 用户：买域名；在 Cloudflare 后台开网页分析；登录 Google Search Console 验证网站、提交站点地图 https://grinderwiki.com/sitemap.xml；Bing 站长工具从 Google 导入。
-  - 主会话：用户选定后发到临时网址给用户看；域名买好后绑到 Pages 项目，检查并关掉 Cloudflare 对新域名默认的 AI 爬虫拦截和代管的 robots.txt，设 hello@ 邮件转发；在临时网址上跑页面速度体检（Lighthouse）和 Google 富结果测试；正式发布（发布命令会抽查正式域名并通知 Bing 等搜索引擎）。
+  - 主会话：域名买好后重新发布一次（发布命令发现域名在 Cloudflare 上会自动绑上），检查并关掉 Cloudflare 对新域名默认的 AI 爬虫拦截和代管的 robots.txt，设 hello@ 邮件转发；在临时网址上跑页面速度体检（Lighthouse）和 Google 富结果测试；正式发布（发布命令会抽查正式域名并通知 Bing 等搜索引擎）。
   - 英语收录得差不多了，再把其他语言改成上线。
 - 开某个国家的站前，先收「这款在这个国家有没有卖」，现在只记了美国市场。
 
@@ -56,3 +56,4 @@ M8 进行中（2026-09-30 开始）：用户定了域名 grinderwiki.com（还�
 | 2026-09-29 | M2 开始（当时在合并的路线图里） |
 | 2026-09-30 | 拆出模板仓库：M2 搬进磨豆机站自己的路线图，另立 M8 上线 |
 | 2026-09-30 | M8 开始：域名定为 grinderwiki.com、站名改 Grinder Wiki、托管 Cloudflare Pages、先只上英语；M8 不再等 M2 收齐 |
+| 2026-09-30 | 托管改为 Cloudflare Workers；英语站发到临时网址 |

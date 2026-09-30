@@ -7,7 +7,7 @@
   "accentColorDark": "#F0566A",
   "adsEnabled": false,
   "defaultLocale": "en",
-  "pagesProject": "grinderwiki",
+  "workerName": "grinderwiki",
   "locales": [
     {
       "code": "en",

@@ -6,7 +6,7 @@ wiki-forge 仓库里只有 `sites/grinders/` 是磨豆机站自己的，其余�
 - 收集说明：[收集说明.md](收集说明.md)。
 - 主库 `catalog.sqlite`、苦工交来的资料 `inbox/` 只留本机，备份在仓库根目录的 `backups/grinders/`。
 - 开了五种语言：英语（默认）、德语、法语、西班牙语、日语；上线先只放英语，其他四种在 `site.json` 写着 `"published": false`。
-- 正式域名 https://grinderwiki.com，发到 Cloudflare Pages 项目 grinderwiki（见 [路线图 M8](docs/roadmap.md#m8)）。
+- 正式域名 https://grinderwiki.com，发到 Cloudflare Worker grinderwiki，临时网址 https://grinderwiki.yeton92479.workers.dev（见 [路线图 M8](docs/roadmap.md#m8)）。
 
 ## 常用命令
 
