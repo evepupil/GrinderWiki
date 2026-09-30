@@ -14,6 +14,7 @@ export async function runExport(site: SiteContext): Promise<ExportResult> {
       dataFile: site.siteDataFile,
       imageDirectory: site.siteImageDirectory,
       imagePublicPath: "/products",
+      defaultLocale: site.site.defaultLocale,
       brandImageDirectory: site.siteBrandImageDirectory,
       brandImagePublicPath: "/brand-marks",
     });

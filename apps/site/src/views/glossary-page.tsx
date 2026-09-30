@@ -15,7 +15,11 @@ export function glossaryMetadata(locale?: string): Metadata {
 
 /** 术语名按哪个字母归组：去掉重音后的首字母，例如 Ä 归到 A。 */
 function initialOf(name: string, tag: string): string {
-  return name.normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, 1).toLocaleUpperCase(tag);
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .slice(0, 1)
+    .toLocaleUpperCase(tag);
 }
 
 /**

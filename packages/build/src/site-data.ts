@@ -1,3 +1,4 @@
+import { looksAnnotated } from "@wiki-forge/catalog";
 import type { NumericRange, ParameterDefinition, ProductFact, SourceKind, StoredProduct } from "@wiki-forge/catalog";
 
 // 把主库里的一款产品整理成网站数据文件里的样子（apps/site/src/lib/catalog/types.ts 会再检查一遍）。
@@ -47,11 +48,14 @@ export interface SiteProduct {
 }
 
 /**
- * 旧版采集时在摘录里混进了中文批注和全角标点，英文站不能露出：
+ * 引用照来源原话，只把换行和多余空格并成一个空格。日文、中文页面的原话一个字都不改。
+ * 英文原话里夹着中文批注和全角标点的（旧版收集留下的，检查命令会提醒），作为保险在导出时清掉：
  * 含中文的全角括号整段删掉，其余全角标点换成半角，残留的中文字符删掉。
  */
 export function cleanQuote(text: string): string {
-  return text
+  const collapsed = text.replace(/\s+/g, " ").trim();
+  if (!looksAnnotated(collapsed)) return collapsed;
+  return collapsed
     .replace(/（[^）]*[㐀-鿿][^）]*）/g, " ")
     .replace(/（/g, "(")
     .replace(/）/g, ") ")

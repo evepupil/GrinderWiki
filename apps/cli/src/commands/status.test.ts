@@ -42,6 +42,7 @@ describe("summarizeCatalog", () => {
         },
       ],
       testCategory,
+      "en",
     );
     expect(status.total).toBe(2);
     expect(status.publishable).toBe(1);

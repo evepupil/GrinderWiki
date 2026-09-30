@@ -27,6 +27,7 @@ export function summarizeCatalog(
   products: readonly StoredProduct[],
   brands: readonly StoredBrand[],
   category: CategoryDefinition,
+  defaultLocale: string,
 ): CatalogStatus {
   const byBrand = new Map<string, StoredProduct[]>();
   for (const product of products) byBrand.set(product.brand, [...(byBrand.get(product.brand) ?? []), product]);
@@ -38,7 +39,7 @@ export function summarizeCatalog(
   const statuses = names.map((name): BrandStatus => {
     const list = byBrand.get(name) ?? [];
     const blocked = list.flatMap((product) => {
-      const reasons = publicationIssues(product, category);
+      const reasons = publicationIssues(product, category, defaultLocale);
       return reasons.length === 0 ? [] : [{ slug: product.slug, reasons }];
     });
     const info = brandInfo.get(name);
@@ -82,7 +83,7 @@ export function formatStatus(status: CatalogStatus): string {
 export function runStatus(site: SiteContext): CatalogStatus {
   const store = openCatalog(site.databasePath, site.siteId);
   try {
-    return summarizeCatalog(store.readProducts(), store.readBrands(), site.category);
+    return summarizeCatalog(store.readProducts(), store.readBrands(), site.category, site.site.defaultLocale);
   } finally {
     store.close();
   }

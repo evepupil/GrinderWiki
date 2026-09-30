@@ -2,10 +2,12 @@ import path from "node:path";
 import {
   formatIssue,
   InputError,
+  looksAnnotated,
   parseInputFile,
   publicationIssues,
   type BrandImageInput,
   type InputFile,
+  type ProductInput,
   type StoredProduct,
 } from "@wiki-forge/catalog";
 import { inspectLogoShape, readAndInspectBrandImage, readAndInspectImages } from "@wiki-forge/storage";
@@ -91,13 +93,28 @@ async function checkBrandImages(
   return { problems, reminders };
 }
 
+/** 引用只抄来源网页的原话；英文原话里夹着中文或全角括号，多半是收集时加的批注。 */
+function annotationReminders(product: ProductInput): string[] {
+  return Object.entries(product.facts).flatMap(([key, fact]) =>
+    fact.sources
+      .filter((source) => looksAnnotated(source.excerpt))
+      .map((source) => `${key}：引用「${source.excerpt}」像是夹了批注，引用只抄来源网页的原话`),
+  );
+}
+
 async function checkParsed(site: SiteContext, parsed: InputFile, baseDirectory: string) {
   switch (parsed.kind) {
     case "product": {
       try {
         const images = await readAndInspectImages(parsed.product.images, baseDirectory);
         const stored: StoredProduct = { ...parsed.product, images };
-        return { problems: [], reminders: publicationIssues(stored, site.category) };
+        return {
+          problems: [],
+          reminders: [
+            ...publicationIssues(stored, site.category, site.site.defaultLocale),
+            ...annotationReminders(parsed.product),
+          ],
+        };
       } catch (error) {
         return { problems: [`images：${errorMessage(error)}`], reminders: [] };
       }

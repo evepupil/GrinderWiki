@@ -20,6 +20,8 @@ export interface ExportTarget {
   readonly imageDirectory: string;
   /** 图片在网站上的路径前缀，例如 /products。 */
   readonly imagePublicPath: string;
+  /** 网站默认语言：参数值和图片说明要用这种语言的文字，否则这款不导出。 */
+  readonly defaultLocale: string;
   /** 品牌标志图目录和网站上的路径前缀，例如 apps/site/public/brand-marks 和 /brand-marks。 */
   readonly brandImageDirectory: string;
   readonly brandImagePublicPath: string;
@@ -73,7 +75,7 @@ export async function exportSiteData(
   mkdirSync(target.imageDirectory, { recursive: true });
 
   for (const product of [...products].sort(byBrandAndModel)) {
-    const reasons = publicationIssues(product, category);
+    const reasons = publicationIssues(product, category, target.defaultLocale);
     if (reasons.length > 0) {
       skipped.push({ slug: product.slug, reasons });
       continue;

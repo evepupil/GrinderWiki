@@ -6,6 +6,7 @@ import { publicationIssues } from "./publication.js";
 import { parseCategory } from "./schema/category.js";
 import { parseBrandList, parseModelList } from "./schema/lists.js";
 import { parseProduct } from "./schema/product.js";
+import { looksAnnotated } from "./language.js";
 import { productFile, source, testCategory } from "./test-fixtures.js";
 import type { StoredProduct } from "./types.js";
 
@@ -81,7 +82,7 @@ describe("publicationIssues", () => {
   }
 
   it("passes a product with enough sourced facts, the required type and an image", () => {
-    expect(publicationIssues(stored(), testCategory)).toEqual([]);
+    expect(publicationIssues(stored(), testCategory, "en")).toEqual([]);
   });
 
   it("explains what is missing before a product can go on the site", () => {
@@ -89,19 +90,43 @@ describe("publicationIssues", () => {
     const rest = Object.fromEntries(
       Object.entries(product.facts).filter(([key]) => key !== "grinder_type" && key !== "burr_diameter"),
     );
-    expect(publicationIssues(stored({ facts: rest, images: [] }), testCategory)).toEqual([
+    expect(publicationIssues(stored({ facts: rest, images: [] }), testCategory, "en")).toEqual([
       "grinder_type：必填参数还没有确定的值",
       "有来源的参数只有 2 个，至少要 3 个",
       "还没有产品图",
     ]);
   });
 
+  it("asks for text values and image descriptions in the site's default language", () => {
+    const product = stored();
+    const burrs = { value: "セラミック", unit: null, sources: [source({ excerpt: "刃：セラミック" })] };
+    const japanese = stored({
+      facts: { ...product.facts, burr_material: burrs },
+      images: product.images.map((image) => ({ ...image, alt: "正面主图" })),
+    });
+    expect(publicationIssues(japanese, testCategory, "en")).toEqual([
+      "burr_material：参数值「セラミック」要用网站默认语言写，原文放在引用里",
+      "第 1 张图的说明「正面主图」要用网站默认语言写",
+    ]);
+    expect(publicationIssues(japanese, testCategory, "ja")).toEqual([]);
+  });
+
   it("does not count conflicting values as confirmed", () => {
     const product = stored();
     const unresolvedFacts = [{ key: "grinder_type", candidates: [] }];
-    expect(publicationIssues({ ...product, unresolvedFacts }, testCategory)).toContain(
+    expect(publicationIssues({ ...product, unresolvedFacts }, testCategory, "en")).toContain(
       "grinder_type：必填参数还没有确定的值",
     );
+  });
+});
+
+describe("looksAnnotated", () => {
+  it("spots notes added to an English quote but keeps Japanese and Chinese pages' own words", () => {
+    expect(looksAnnotated("Weight 5 kg（官网规格表）")).toBe(true);
+    expect(looksAnnotated("（PDF p.2）RPM: 450")).toBe(true);
+    expect(looksAnnotated("Weight 5 kg")).toBe(false);
+    expect(looksAnnotated("コーヒー 24ｇ /2人用")).toBe(false);
+    expect(looksAnnotated("研磨豆量：30-35g 容量會因為豆種與烘焙略有不同")).toBe(false);
   });
 });
 

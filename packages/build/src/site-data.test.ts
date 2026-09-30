@@ -32,8 +32,14 @@ describe("groupSources", () => {
 });
 
 describe("cleanQuote", () => {
-  it("removes Chinese notes left in old excerpts", () => {
+  it("removes Chinese notes left in old English excerpts", () => {
     expect(cleanQuote("Weight: 640g（官网规格表）；Capacity：35g")).toBe("Weight: 640g; Capacity: 35g");
+  });
+
+  it("keeps Japanese and Chinese pages' own words, only joining lines", () => {
+    expect(cleanQuote("取扱説明書")).toBe("取扱説明書");
+    expect(cleanQuote("ホッパーに入るコーヒー:\n15ｇ")).toBe("ホッパーに入るコーヒー: 15ｇ");
+    expect(cleanQuote("研磨豆量：30-35g")).toBe("研磨豆量：30-35g");
   });
 });
 

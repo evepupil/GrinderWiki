@@ -6,6 +6,7 @@ export { parseProduct, storedFactIssues } from "./schema/product.js";
 export { parseSite } from "./schema/site.js";
 export { parseInputFile, type InputFile } from "./input.js";
 export { formatIssue, InputError, type InputIssue } from "./issues.js";
+export { allowsEastAsianText, hasEastAsianText, looksAnnotated } from "./language.js";
 export { isPublishable, publicationIssues } from "./publication.js";
 export { acceptedUnits, convertValue } from "./units.js";
 export type * from "./types.js";
