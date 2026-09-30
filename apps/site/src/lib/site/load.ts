@@ -4,6 +4,7 @@ import { z } from "zod";
 import { SITE_ICON_NAMES } from "@/components/site/site-icon";
 import { clientMessages, lookupText, mergeMessages } from "@/lib/i18n/messages";
 import { defaultLocaleOf, localeByCode } from "@/lib/i18n/paths";
+import { checkTranslation } from "@/lib/i18n/translation-check";
 import { createI18n, type I18n } from "@/lib/i18n/translator";
 import { createSiteModel, type SiteModel, type SiteSpec } from "./model";
 import { missingMessages } from "./required-messages";
@@ -69,6 +70,29 @@ function iconProblems(bundle: SiteBundle): string[] {
     .map((name) => `图标「${name}」不在模板的图标表里`);
 }
 
+/** 其他语言的译文逐句对照原文：句式写坏、变量或标签被翻掉、原文没有的键，都让构建失败。 */
+function translationProblems(bundle: SiteBundle): string[] {
+  const config = bundle.site;
+  const templateSource = readTemplateMessages(TEMPLATE_SOURCE_LOCALE);
+  const siteSource = bundle.messages[config.defaultLocale] ?? {};
+  return config.locales.flatMap((locale) => {
+    const template =
+      locale.code === TEMPLATE_SOURCE_LOCALE
+        ? []
+        : checkTranslation(templateSource, readTemplateMessages(locale.code), locale.tag).problems.map(
+            (problem) => `模板文字（${locale.code}）${problem}`,
+          );
+    const translated = bundle.messages[locale.code];
+    const site =
+      locale.code === config.defaultLocale || translated === undefined
+        ? []
+        : checkTranslation(siteSource, translated, locale.tag).problems.map(
+            (problem) => `站点文字（${locale.code}）${problem}`,
+          );
+    return [...template, ...site];
+  });
+}
+
 function load(): LoadedSite {
   if (loaded) return loaded;
   const parsed = siteBundleSchema.safeParse(readDataJson("site.json"));
@@ -108,6 +132,7 @@ function load(): LoadedSite {
 
   const problems = [
     ...iconProblems(bundle),
+    ...translationProblems(bundle),
     ...missingMessages(model, (key) => lookupText(base, key) !== undefined).map(
       (key) => `默认语言（${defaultCode}）缺少文字「${key}」`,
     ),

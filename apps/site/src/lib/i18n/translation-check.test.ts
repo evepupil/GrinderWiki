@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { checkTranslation } from "./translation-check";
+
+const source = {
+  nav: { brands: "Brands", home: "{site} home" },
+  filterPanel: { show: "Show {count, plural, one {# {nounOne}} other {# {nounOther}}}" },
+  product: { madeBy: "Made by <link>{brand}</link>" },
+  phrases: { suffix: "{shape, select, flat {flat burrs} conical {conical burrs} other {burrs}}" },
+  params: { weight: { name: "Weight", guide: ["One.", "Two."] } },
+  values: { Aluminum: "Aluminum" },
+};
+
+describe("checkTranslation", () => {
+  it("passes a faithful translation and lists what is still missing", () => {
+    const report = checkTranslation(
+      {
+        ...source,
+      },
+      {
+        nav: { brands: "Marken" },
+        filterPanel: { show: "{count, plural, one {# {nounOne} anzeigen} other {# {nounOther} anzeigen}}" },
+        phrases: { suffix: "{shape, select, flat {Flachmahlscheiben} other {Mahlscheiben}}" },
+        params: { weight: { name: "Gewicht", guide: ["Eins."] } },
+        values: { Aluminum: "Aluminium", "anything goes": "…" },
+      },
+      "de-DE",
+    );
+    expect(report.problems).toEqual([]);
+    expect(report.missing).toEqual(["nav.home", "product.madeBy"]);
+  });
+
+  it("catches translated variable, tag and option names, missing other, broken syntax and stray keys", () => {
+    const report = checkTranslation(
+      source,
+      {
+        nav: { brands: "{marke}", home: "Accueil {site" },
+        filterPanel: { show: "{count, plural, one {# produit}}" },
+        product: { madeBy: "Fabriqué par <lien>{brand}</lien>" },
+        phrases: { suffix: "{shape, select, plat {plates} other {meules}}" },
+        params: { weight: { name: ["Poids"] as unknown as string, guide: "Un." as unknown as string[] } },
+        extra: { key: "?" },
+      },
+      "fr-FR",
+    );
+    expect(report.problems).toEqual([
+      "nav.brands：原文没有变量 {marke}，变量名不要翻译",
+      expect.stringContaining("nav.home：句式写坏了"),
+      "filterPanel.show：句式写坏了（选择句、单复数句要有 other 一项）",
+      "product.madeBy：原文没有标签 <lien>，标签名不要翻译",
+      "phrases.suffix：{shape} 的选项「plat」原文没有，选项值不要翻译",
+      "params.weight.name：原文是一句话，这里要写成一句话",
+      "params.weight.guide：原文是几段话，这里要写成几段话的列表",
+      "extra：原文没有这个键（拼错了，或者原文已经删掉）",
+    ]);
+  });
+});
