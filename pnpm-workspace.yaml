@@ -4,8 +4,11 @@ packages:
 
 # pnpm 10 默认不执行依赖的构建脚本。
 # sharp 自带平台二进制；better-sqlite3 13 在包内附带 Windows 预编译文件（prebuilds/win32-x64.node），
-# 不需要本机编译，所以都显式跳过构建脚本。
+# 不需要本机编译，所以都显式跳过构建脚本。esbuild 的平台二进制随可选依赖装好；
+# workerd 是 wrangler 本机模拟线上运行用的，发布静态网站（wrangler pages deploy）用不到。
 ignoredBuiltDependencies:
   - better-sqlite3
+  - esbuild
   - sharp
   - unrs-resolver
+  - workerd

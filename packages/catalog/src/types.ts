@@ -87,6 +87,8 @@ export interface SiteLocale {
   readonly label: string;
   /** us：美国习惯单位、括号带公制；metric：只显示公制。 */
   readonly units: "us" | "metric";
+  /** 发布到线上时带不带这种语言（功能 13.2）；不写算带。本机预览总是全部语言都有。 */
+  readonly published?: boolean;
 }
 
 export interface SiteConfig {
@@ -99,6 +101,8 @@ export interface SiteConfig {
   readonly adsEnabled: boolean;
   readonly defaultLocale: string;
   readonly locales: readonly SiteLocale[];
+  /** 发布到 Cloudflare Pages 的项目名，也是临时网址 <项目名>.pages.dev 的前缀；不发布的站不写。 */
+  readonly pagesProject?: string;
 }
 
 export interface ImageInput {

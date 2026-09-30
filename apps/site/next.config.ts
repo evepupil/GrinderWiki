@@ -3,15 +3,18 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
- * 站点开了几种语言（站点包 src/data/site.json 的 locales）。其他语言的页面文件叫 page.localized.tsx，
- * 只开一种语言时不认这种文件名，/de/… 这套页面整个不生成（静态导出不允许一套页面一个都不生成）。
+ * 站点开了几种语言（站点包 src/data/site.json 的 locales；发布构建 WIKI_RELEASE=1 只数已上线的，
+ * 和 src/lib/site/release.ts 一致）。其他语言的页面文件叫 page.localized.tsx，只有一种语言时不认这种文件名，
+ * /de/… 这套页面整个不生成（静态导出不允许一套页面一个都不生成）。
  */
 function siteLocaleCount(): number {
   try {
     const bundle = JSON.parse(readFileSync(path.join(process.cwd(), "src", "data", "site.json"), "utf8")) as {
-      site?: { locales?: unknown[] };
+      site?: { locales?: { published?: boolean }[] };
     };
-    return bundle.site?.locales?.length ?? 1;
+    const locales = bundle.site?.locales ?? [];
+    const counted = process.env["WIKI_RELEASE"] === "1" ? locales.filter((l) => l.published !== false) : locales;
+    return Math.max(counted.length, 1);
   } catch {
     return 1;
   }

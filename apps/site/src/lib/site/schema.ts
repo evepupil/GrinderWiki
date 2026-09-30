@@ -14,11 +14,14 @@ export const localeSchema = z.object({
   tag: z.string().min(2),
   label: z.string().min(1),
   units: z.enum(["us", "metric"]),
+  /** false：发布构建里先不带这种语言（功能 13.2）。 */
+  published: z.boolean().optional(),
 });
 
 const siteConfigSchema = z.object({
   id: idSchema,
   name: z.string().min(1),
+  /** 正式域名，不带结尾斜杠，例如 https://example.com；还没定时为空，网址都写成相对的。 */
   origin: z.string().nullable(),
   contactEmail: z.string().nullable(),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
@@ -26,6 +29,7 @@ const siteConfigSchema = z.object({
   adsEnabled: z.boolean(),
   defaultLocale: z.string().min(2),
   locales: z.array(localeSchema).min(1),
+  pagesProject: z.string().optional(),
 });
 
 /** 品类定义里的参数：类型、存储单位、可选值、格式要求（来自 category.json）。 */
