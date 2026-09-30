@@ -1,0 +1,181 @@
+{
+  "kind": "product",
+  "slug": "northfield-pro-chef-8",
+  "brand": "Northfield Cutlery",
+  "model": "Pro Chef 8\"",
+  "aliases": [],
+  "officialUrl": "https://northfield-cutlery.example/products/pro-chef-8",
+  "marketEvidence": {
+    "url": "https://kitchen-store.example/northfield-pro-chef-8",
+    "title": "Northfield Cutlery Pro Chef 8\" | Kitchen Store",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Northfield Cutlery Pro Chef 8\" — in stock",
+    "kind": "retailer"
+  },
+  "availability": "available",
+  "availabilitySource": {
+    "url": "https://northfield-cutlery.example/products/pro-chef-8",
+    "title": "Northfield Cutlery Pro Chef 8\"",
+    "retrievedAt": "2026-09-30",
+    "excerpt": "Northfield Cutlery Pro Chef 8\" chef's knife.",
+    "kind": "official"
+  },
+  "facts": {
+    "knife_type": {
+      "value": "chef",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Northfield Cutlery Pro Chef 8\" chef's knife.",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_length": {
+      "value": 8,
+      "unit": "in",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Blade length: 8 in",
+          "kind": "official"
+        }
+      ]
+    },
+    "blade_steel": {
+      "value": "X50CrMoV15 stainless steel",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Steel: X50CrMoV15 stainless steel",
+          "kind": "official"
+        }
+      ]
+    },
+    "hardness": {
+      "value": 57,
+      "unit": "count",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Hardness: 57 HRC",
+          "kind": "official"
+        }
+      ]
+    },
+    "edge_bevel": {
+      "value": "double",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Double-bevel edge, 15° per side",
+          "kind": "official"
+        }
+      ]
+    },
+    "weight": {
+      "value": 7.8,
+      "unit": "oz",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Weight: 7.8 oz",
+          "kind": "official"
+        }
+      ]
+    },
+    "handle_material": {
+      "value": "POM composite",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Handle: POM composite",
+          "kind": "official"
+        }
+      ]
+    },
+    "dishwasher_safe": {
+      "value": false,
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Hand wash only.",
+          "kind": "official"
+        }
+      ]
+    },
+    "made_in": {
+      "value": "US",
+      "unit": null,
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Made in USA",
+          "kind": "official"
+        }
+      ]
+    },
+    "release_year": {
+      "value": 2019,
+      "unit": "year",
+      "sources": [
+        {
+          "url": "https://northfield-cutlery.example/products/pro-chef-8",
+          "title": "Northfield Cutlery Pro Chef 8\"",
+          "retrievedAt": "2026-09-30",
+          "excerpt": "Introduced in 2019.",
+          "kind": "official"
+        }
+      ]
+    }
+  },
+  "unresolvedFacts": [],
+  "images": [
+    {
+      "path": "images/1.png",
+      "alt": "Northfield Cutlery Pro Chef 8\" chef's knife, side view",
+      "source": {
+        "url": "https://northfield-cutlery.example/products/pro-chef-8",
+        "title": "Northfield Cutlery Pro Chef 8\"",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "https://northfield-cutlery.example/media/northfield-pro-chef-8-1.png",
+        "kind": "official"
+      }
+    },
+    {
+      "path": "images/2.png",
+      "alt": "Northfield Cutlery Pro Chef 8\" chef's knife, close-up of the blade",
+      "source": {
+        "url": "https://northfield-cutlery.example/products/pro-chef-8",
+        "title": "Northfield Cutlery Pro Chef 8\"",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "https://northfield-cutlery.example/media/northfield-pro-chef-8-2.png",
+        "kind": "official"
+      }
+    }
+  ],
+  "relations": null
+}

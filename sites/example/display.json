@@ -1,0 +1,204 @@
+{
+  "specGroups": [
+    {
+      "id": "basics",
+      "parameters": ["knife_type", "release_year", "made_in"]
+    },
+    {
+      "id": "blade",
+      "parameters": ["blade_length", "blade_steel", "hardness", "edge_bevel"]
+    },
+    {
+      "id": "handling",
+      "parameters": ["weight", "handle_material", "dishwasher_safe"]
+    }
+  ],
+  "parameters": {
+    "blade_length": {
+      "better": "higher",
+      "position": true
+    },
+    "hardness": {
+      "better": "higher",
+      "position": true
+    },
+    "weight": {
+      "better": "lower",
+      "position": true
+    }
+  },
+  "scenes": [
+    {
+      "id": "chef",
+      "icon": "utensils",
+      "when": { "knife_type": "chef" }
+    },
+    {
+      "id": "hard-steel",
+      "icon": "shield",
+      "when": { "hardness": { "atLeast": 60 } }
+    },
+    {
+      "id": "light",
+      "icon": "feather",
+      "when": { "weight": { "atMost": 150 } }
+    },
+    {
+      "id": "single-bevel",
+      "icon": "target",
+      "when": { "edge_bevel": "single" }
+    },
+    {
+      "id": "dishwasher",
+      "icon": "droplets",
+      "when": { "dishwasher_safe": true }
+    }
+  ],
+  "filters": [
+    { "id": "type", "param": "knife_type", "control": "choice" },
+    { "id": "length", "param": "blade_length", "control": "range", "step": 5 },
+    { "id": "hardness", "param": "hardness", "control": "range", "step": 1 },
+    { "id": "weight", "param": "weight", "control": "range", "step": 10 },
+    { "id": "bevel", "param": "edge_bevel", "control": "choice" },
+    { "builtin": "brands" },
+    { "builtin": "countries" },
+    { "id": "dishwasher", "param": "dishwasher_safe", "control": "feature", "icon": "droplets" },
+    { "builtin": "availability" }
+  ],
+  "search": {
+    "segments": [
+      { "filter": "type" },
+      {
+        "filter": "length",
+        "presets": [
+          { "id": "short", "min": 0, "max": 149 },
+          { "id": "mid", "min": 150, "max": 199 },
+          { "id": "long", "min": 200, "max": 400 }
+        ]
+      }
+    ]
+  },
+  "sort": {
+    "newest": "release_year",
+    "fields": [
+      { "id": "length", "param": "blade_length", "first": "desc" },
+      { "id": "hardness", "param": "hardness", "first": "desc" },
+      { "id": "weight", "param": "weight", "first": "asc" }
+    ]
+  },
+  "table": {
+    "columns": [
+      "knife_type",
+      "blade_length",
+      "blade_steel",
+      "hardness",
+      "edge_bevel",
+      "weight",
+      "handle_material",
+      "dishwasher_safe"
+    ],
+    "defaults": ["knife_type", "blade_length", "hardness", "weight"]
+  },
+  "home": {
+    "sections": [
+      { "scene": "chef", "sort": "length-desc" },
+      { "scene": "hard-steel", "sort": "hardness-desc" },
+      { "scene": "light", "sort": "weight-asc" }
+    ]
+  },
+  "card": {
+    "headline": "blade_length",
+    "lines": [
+      ["@brand", "knife_type"],
+      ["hardness", "edge_bevel"]
+    ],
+    "emphasis": "weight"
+  },
+  "picker": ["@brand", "knife_type", "blade_length"],
+  "keyFacts": {
+    "headline": "blade_length",
+    "fallback": "weight",
+    "cells": ["knife_type", "hardness", "edge_bevel", "weight"],
+    "secondary": "weight"
+  },
+  "summaryLine": ["blade_length", "hardness", "weight"],
+  "highlights": [
+    {
+      "id": "blade",
+      "kind": "value",
+      "param": "blade_length",
+      "position": true,
+      "icon": "ruler"
+    },
+    {
+      "id": "bevel",
+      "kind": "option",
+      "param": "edge_bevel",
+      "icons": { "single": "target", "double": "layers" }
+    },
+    {
+      "id": "dishwasher",
+      "kind": "flag",
+      "param": "dishwasher_safe",
+      "icon": "droplets"
+    },
+    {
+      "id": "hard",
+      "kind": "scene",
+      "scene": "hard-steel",
+      "param": "hardness",
+      "icon": "shield"
+    }
+  ],
+  "questions": [
+    { "id": "length", "params": ["blade_length"] },
+    {
+      "id": "steel",
+      "params": ["blade_steel", "hardness"],
+      "requireAny": ["blade_steel", "hardness"]
+    },
+    { "id": "weight", "params": ["weight"] },
+    { "id": "dishwasher", "params": ["dishwasher_safe"] }
+  ],
+  "superlatives": ["blade_length", "hardness", "weight"],
+  "rankings": {
+    "size": 20,
+    "scopes": [{ "id": "all", "suffix": "" }],
+    "metrics": [
+      { "param": "blade_length", "slug": "longest" },
+      { "param": "hardness", "slug": "hardest" },
+      { "param": "weight", "slug": "lightest" }
+    ],
+    "facts": ["@brand", "knife_type", "blade_length", "weight"]
+  },
+  "differences": {
+    "options": ["knife_type", "edge_bevel"],
+    "numbers": ["blade_length", "hardness", "weight"],
+    "flags": ["dishwasher_safe"]
+  },
+  "similarity": {
+    "options": [
+      { "param": "knife_type", "weight": 100 },
+      { "param": "edge_bevel", "weight": 2 }
+    ],
+    "numbers": [
+      { "param": "blade_length", "scale": "linear", "weight": 0.05, "missing": 1.5 },
+      { "param": "weight", "scale": "log", "weight": 3, "missing": 1.5 }
+    ],
+    "minFacts": 4
+  },
+  "position": {
+    "peers": "knife_type",
+    "minPeers": 2
+  },
+  "glossary": {
+    "links": {
+      "blade_length": [{ "sort": "length-desc", "label": "bladeLength" }],
+      "hardness": [{ "sort": "hardness-desc", "label": "hardness" }],
+      "weight": [{ "sort": "weight-asc", "label": "weight" }],
+      "knife_type": [{ "scene": "chef" }],
+      "edge_bevel": [{ "scene": "single-bevel" }],
+      "dishwasher_safe": [{ "scene": "dishwasher" }]
+    }
+  }
+}

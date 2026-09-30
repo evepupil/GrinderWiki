@@ -9,6 +9,11 @@ const GRAMS_PER_POUND = 453.59237;
 const GRAMS_PER_OUNCE = 28.349523125;
 const MM_PER_INCH = 25.4;
 
+/** 数值后面写的单位；年份、个数（例如硬度 HRC、档位数）这类数值不写单位。 */
+function shownUnit(def: ParamDef): string | null {
+  return def.unit === "year" || def.unit === "count" ? null : def.unit;
+}
+
 /** 一个值在界面上的写法：主写法，以及美国单位时括号里的公制写法。 */
 export interface DisplayValue {
   text: string;
@@ -65,13 +70,12 @@ export function formatNumeric(i18n: I18n, def: ParamDef, range: NumericRange): D
       return { text: withUnit(i18n, range, whole(i18n), "mm") };
     case "year":
       return { text: spanText(range, (value) => i18n.number(value, { useGrouping: false, maximumFractionDigits: 0 })) };
-    default:
+    default: {
+      const unit = shownUnit(def);
       return {
-        text:
-          def.unit === null || def.unit === "year"
-            ? spanText(range, oneDecimal(i18n))
-            : withUnit(i18n, range, oneDecimal(i18n), def.unit),
+        text: unit === null ? spanText(range, oneDecimal(i18n)) : withUnit(i18n, range, oneDecimal(i18n), unit),
       };
+    }
   }
 }
 
@@ -117,12 +121,14 @@ export function rangeScale(i18n: I18n, def: ParamDef, step: number): RangeScale 
         : { unit: unitLabel(i18n, "mm"), toDisplay: identity, fromDisplay: identity, decimals: 0 };
     case "millimeters":
       return { unit: unitLabel(i18n, "mm"), toDisplay: identity, fromDisplay: identity, decimals: 0 };
-    default:
+    default: {
+      const unit = shownUnit(def);
       return {
-        unit: def.unit === null || def.unit === "year" ? "" : unitLabel(i18n, def.unit),
+        unit: unit === null ? "" : unitLabel(i18n, unit),
         toDisplay: identity,
         fromDisplay: identity,
         decimals: step < 1 ? 1 : 0,
       };
+    }
   }
 }

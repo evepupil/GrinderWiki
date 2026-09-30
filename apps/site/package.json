@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node ../../scripts/fix-export-segments.mjs out",
+    "dev": "node ../../scripts/ensure-site-data.mjs && next dev",
+    "build": "node ../../scripts/ensure-site-data.mjs && next build && node ../../scripts/fix-export-segments.mjs out",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"

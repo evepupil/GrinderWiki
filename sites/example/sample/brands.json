@@ -1,0 +1,59 @@
+{
+  "kind": "brands",
+  "brands": [
+    {
+      "name": "Northfield Cutlery",
+      "website": "https://northfield-cutlery.example",
+      "country": "US",
+      "source": {
+        "url": "https://northfield-cutlery.example/about",
+        "title": "About Northfield Cutlery",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "Northfield Cutlery has made kitchen knives in Vermont since 1978.",
+        "kind": "official"
+      },
+      "catalogUrl": "https://northfield-cutlery.example/knives",
+      "segments": [
+        "western"
+      ],
+      "usMarket": "yes",
+      "notes": "Fictional brand for the example site."
+    },
+    {
+      "name": "Kiyomi Hamono",
+      "website": "https://kiyomi-hamono.example",
+      "country": "JP",
+      "source": {
+        "url": "https://kiyomi-hamono.example/about",
+        "title": "About Kiyomi Hamono",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "Kiyomi Hamono is a family knife maker in Seki, Japan.",
+        "kind": "official"
+      },
+      "catalogUrl": "https://kiyomi-hamono.example/knives",
+      "segments": [
+        "japanese"
+      ],
+      "usMarket": "yes",
+      "notes": "Fictional brand for the example site."
+    },
+    {
+      "name": "Klingenwerk",
+      "website": "https://klingenwerk.example",
+      "country": "DE",
+      "source": {
+        "url": "https://klingenwerk.example/about",
+        "title": "About Klingenwerk",
+        "retrievedAt": "2026-09-30",
+        "excerpt": "Klingenwerk forges kitchen knives in Solingen, Germany.",
+        "kind": "official"
+      },
+      "catalogUrl": "https://klingenwerk.example/knives",
+      "segments": [
+        "western"
+      ],
+      "usMarket": "yes",
+      "notes": "Fictional brand for the example site."
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "example",
+  "schemaVersion": 1,
+  "name": "Kitchen knives (example)",
+  "productName": "knife",
+  "productNamePlural": "knives",
+  "groups": [
+    {
+      "key": "basics",
+      "label": "Basics"
+    },
+    {
+      "key": "blade",
+      "label": "Blade"
+    },
+    {
+      "key": "handling",
+      "label": "Handling"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "knife_type",
+      "label": "Knife type",
+      "description": "What the knife is shaped for.",
+      "group": "basics",
+      "type": "enum",
+      "unit": null,
+      "options": [
+        "chef",
+        "santoku",
+        "nakiri",
+        "paring",
+        "bread"
+      ],
+      "sortable": false
+    },
+    {
+      "key": "blade_length",
+      "label": "Blade length",
+      "description": "Length of the cutting edge, heel to tip.",
+      "group": "blade",
+      "type": "number",
+      "unit": "mm",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "blade_steel",
+      "label": "Blade steel",
+      "description": "Steel the blade is made of, as the maker names it.",
+      "group": "blade",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "hardness",
+      "label": "Hardness (HRC)",
+      "description": "Rockwell hardness of the blade.",
+      "group": "blade",
+      "type": "number",
+      "unit": "count",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "edge_bevel",
+      "label": "Edge bevel",
+      "description": "Whether the edge is ground on one side or both.",
+      "group": "blade",
+      "type": "enum",
+      "unit": null,
+      "options": [
+        "double",
+        "single"
+      ],
+      "sortable": false
+    },
+    {
+      "key": "weight",
+      "label": "Weight",
+      "description": "Weight of the knife.",
+      "group": "handling",
+      "type": "number",
+      "unit": "g",
+      "options": [],
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "handle_material",
+      "label": "Handle",
+      "description": "Handle material.",
+      "group": "handling",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "dishwasher_safe",
+      "label": "Dishwasher safe",
+      "description": "Whether the maker allows the dishwasher.",
+      "group": "handling",
+      "type": "boolean",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "made_in",
+      "label": "Made in",
+      "description": "Country where the knife is made.",
+      "group": "basics",
+      "type": "text",
+      "unit": null,
+      "options": [],
+      "sortable": false,
+      "format": "country"
+    },
+    {
+      "key": "release_year",
+      "label": "Release year",
+      "description": "Year the knife went on sale.",
+      "group": "basics",
+      "type": "number",
+      "unit": "year",
+      "options": [],
+      "sortable": true
+    }
+  ],
+  "listFields": [
+    "blade_length",
+    "weight",
+    "blade_steel"
+  ],
+  "requiredFields": [
+    "knife_type"
+  ],
+  "minimumFacts": 4,
+  "brandSegments": [
+    "western",
+    "japanese"
+  ]
+}

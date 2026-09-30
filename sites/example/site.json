@@ -1,0 +1,18 @@
+{
+  "id": "example",
+  "name": "Knife Index",
+  "origin": null,
+  "contactEmail": null,
+  "accentColor": "#2F6F5E",
+  "accentColorDark": "#5FB39C",
+  "adsEnabled": false,
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "tag": "en-US",
+      "label": "English (US)",
+      "units": "us"
+    }
+  ]
+}

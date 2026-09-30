@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { ParamDef } from "@/lib/site/model";
 import { testI18n, testSite as site } from "@/lib/site/test-site";
 import { clientMessages, lookupText, mergeMessages } from "./messages";
 import { languageAlternates, localizePath, splitLocalePath } from "./paths";
+import { formatNumeric } from "./units";
 
 describe("mergeMessages", () => {
   it("lets later layers win, deep inside nested groups", () => {
@@ -59,6 +61,21 @@ describe("translator", () => {
     expect(en.number(1450.25, { maximumFractionDigits: 1 })).toBe("1,450.3");
     expect(testI18n("de").number(1450.25, { maximumFractionDigits: 1 })).toBe("1.450,3");
     expect(en.date("2026-09-26")).toBe("Sep 26, 2026");
+  });
+
+  it("writes counts and years as bare numbers and keeps other units", () => {
+    const count: ParamDef = {
+      key: "hardness",
+      type: "number",
+      unit: "count",
+      options: [],
+      display: "number",
+      better: undefined,
+      position: false,
+    };
+    expect(formatNumeric(en, count, { min: 61, max: 61 }).text).toBe("61");
+    expect(formatNumeric(en, count, { min: 58, max: 60 }).text).toBe("58–60");
+    expect(formatNumeric(en, { ...count, key: "power", unit: "W" }, { min: 1200, max: 1200 }).text).toBe("1,200 W");
   });
 
   it("splits sentences with tags so pages can turn them into links", () => {
