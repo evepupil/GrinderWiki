@@ -15,6 +15,7 @@ import {
   termHref,
 } from "@/lib/catalog/glossary";
 import { buildRankings } from "@/lib/catalog/rankings";
+import { breadcrumbList, ldUrl } from "@/lib/publish/structured-data";
 import { isNumeric } from "@/lib/site/model";
 import { getI18n } from "@/lib/site/load";
 import { cn } from "@/lib/utils";
@@ -51,14 +52,20 @@ export function TermPage({ locale, slug }: { locale?: string; slug: string }) {
     <div className="mx-auto grid max-w-[1168px] gap-x-16 px-5 pt-6 pb-16 md:px-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <JsonLd
         data={{
-          "@type": "DefinedTerm",
-          name: term.name,
-          description: term.summary,
-          inDefinedTermSet: {
-            "@type": "DefinedTermSet",
-            name: i18n.t("meta.glossary.title"),
-            url: i18n.path("/glossary/"),
-          },
+          "@graph": [
+            {
+              "@type": "DefinedTerm",
+              name: term.name,
+              description: term.summary,
+              url: ldUrl(i18n, termHref(i18n, term)),
+              inDefinedTermSet: {
+                "@type": "DefinedTermSet",
+                name: i18n.t("meta.glossary.title"),
+                url: ldUrl(i18n, i18n.path("/glossary/")),
+              },
+            },
+            breadcrumbList(i18n, [{ name: glossaryLabel, path: i18n.path("/glossary/") }, { name: term.name }]),
+          ],
         }}
       />
       <aside aria-label={i18n.t("glossary.allTerms")} className="hidden lg:block">

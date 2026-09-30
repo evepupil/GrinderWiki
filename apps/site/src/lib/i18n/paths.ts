@@ -20,6 +20,11 @@ export function localizePath(config: SiteConfig, code: string, path: string): st
   return code === config.defaultLocale ? path : `/${code}${path}`;
 }
 
+/** 带正式域名的完整网址（结构化数据、分享卡片要用）；还没定域名时只能写路径。 */
+export function absoluteUrl(config: Pick<SiteConfig, "origin">, path: string): string {
+  return config.origin === null ? path : `${config.origin}${path}`;
+}
+
 /** 网址属于哪种语言，以及去掉语言前缀后的部分；语言切换时换前缀用。 */
 export function splitLocalePath(config: SiteConfig, pathname: string): { code: string; path: string } {
   for (const locale of config.locales) {

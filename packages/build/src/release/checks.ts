@@ -2,7 +2,8 @@ import { htmlLang, jsonLdBlocks, linkHref, metaContent, pageTitle, referencedUrl
 import type { OutputFile, OutputPage } from "./output-files.js";
 
 // 发布前体检：构建产物能不能发到线上。错误（error）拦住发布；提醒（warning）只列出来，不拦。
-// 查三类：托管的限额和不该带上的本机文件；每个网页给搜索引擎的基本信息；站内链接都指向真实存在的文件。
+// 查四类：托管的限额和不该带上的本机文件；每个网页给搜索引擎和社交平台的基本信息；站内链接和分享预览图
+// 都指向真实存在的文件；站点地图和网页对得上（地图里的网址都打得开，该收录的网页都在地图里）。
 
 export type Severity = "error" | "warning";
 
@@ -22,10 +23,10 @@ export interface HostingLimits {
 export const PAGES_FREE_LIMITS: HostingLimits = { maxFiles: 20_000, maxFileBytes: 25 * 1024 * 1024 };
 
 export interface ReleaseCheckOptions {
-  /** 正式域名，例如 https://example.com；定了之后正式网址必须是带域名的完整网址。 */
+  /** 正式域名，例如 https://example.com；定了之后正式网址、分享预览图必须是带域名的完整网址，还要有站点地图。 */
   readonly origin: string | null;
   readonly limits: HostingLimits;
-  /** 必须有的文件，例如 index.html、404.html、_headers。 */
+  /** 必须有的文件，例如 index.html、404.html、_headers、robots.txt。 */
   readonly requiredFiles: readonly string[];
 }
 
@@ -131,6 +132,12 @@ function checkPageTags(page: OutputPage, origin: string | null): ReleaseProblem[
     error(`正式网址是 ${canonical}，应该是 ${expected}`);
   }
 
+  if (origin !== null) {
+    const image = metaContent(html, "og:image");
+    if (image === undefined) error("没有分享预览图（og:image）");
+    else if (!image.startsWith(`${origin}/`)) error(`分享预览图 ${image} 不是本站带域名的完整网址`);
+  }
+
   for (const block of jsonLdBlocks(html)) {
     try {
       const data = JSON.parse(block) as Record<string, unknown>;
@@ -160,6 +167,17 @@ function duplicateTitles(pages: readonly OutputPage[]): ReleaseProblem[] {
     }));
 }
 
+/** 网页头里写了不收录（noindex）的页面，例如对比页。 */
+export function isNoindexPage(html: string): boolean {
+  return (metaContent(html, "robots") ?? "").toLowerCase().includes("noindex");
+}
+
+/** 分享预览图（og:image）也算站内地址，和链接一起查。 */
+function pageUrls(html: string): string[] {
+  const image = metaContent(html, "og:image");
+  return image === undefined ? referencedUrls(html) : [...referencedUrls(html), image];
+}
+
 /** 站内链接指向的文件都要在；同一个坏链接在很多页面出现时只报一次，写上出现的页数。 */
 function brokenLinks(
   pages: readonly OutputPage[],
@@ -169,7 +187,7 @@ function brokenLinks(
   const broken = new Map<string, { first: string; count: number }>();
   for (const page of pages) {
     const seen = new Set<string>();
-    for (const url of referencedUrls(page.html)) {
+    for (const url of pageUrls(page.html)) {
       const path = internalPath(url, origin);
       if (path === undefined || seen.has(path) || resolvesToFile(path, files)) continue;
       seen.add(path);
@@ -199,10 +217,54 @@ export function checkOutputPages(
   ];
 }
 
+/** 站点地图里的网址。 */
+export function sitemapLocations(xml: string): string[] {
+  return [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => (match[1] ?? "").replace(/&amp;/g, "&"));
+}
+
+/**
+ * 站点地图和网页对得上：定了正式域名就必须有站点地图；地图里的网址都是本站网址、都打得开；
+ * 该收录的网页（404 和写了不收录的除外）都在地图里。
+ */
+export function checkSitemap(
+  sitemap: string | undefined,
+  pages: readonly OutputPage[],
+  files: readonly OutputFile[],
+  origin: string | null,
+): ReleaseProblem[] {
+  if (origin === null) return [];
+  if (sitemap === undefined) return [{ severity: "error", path: "sitemap.xml", message: "缺少站点地图" }];
+  const problems: ReleaseProblem[] = [];
+  const fileSet = new Set(files.map((file) => file.path));
+  const listed = new Set<string>();
+  for (const location of sitemapLocations(sitemap)) {
+    const path = internalPath(location, origin);
+    if (path === undefined || !location.startsWith(`${origin}/`)) {
+      problems.push({ severity: "error", path: "sitemap.xml", message: `${location} 不是本站的网址` });
+    } else if (!resolvesToFile(path, fileSet)) {
+      problems.push({ severity: "error", path: "sitemap.xml", message: `${location} 打不开：没有对应的网页` });
+    } else {
+      listed.add(path);
+    }
+  }
+  const missing = pages.filter(
+    (page) => !isNotFoundPage(page.path) && !isNoindexPage(page.html) && !listed.has(urlPathOf(page.path)),
+  );
+  for (const page of missing) {
+    problems.push({ severity: "error", path: page.path, message: "这一页不在站点地图里" });
+  }
+  return problems;
+}
+
 export function checkRelease(
   files: readonly OutputFile[],
   pages: readonly OutputPage[],
   options: ReleaseCheckOptions,
+  sitemap: string | undefined,
 ): ReleaseProblem[] {
-  return [...checkOutputFiles(files, options), ...checkOutputPages(pages, files, options)];
+  return [
+    ...checkOutputFiles(files, options),
+    ...checkOutputPages(pages, files, options),
+    ...checkSitemap(sitemap, pages, files, options.origin),
+  ];
 }

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 // 读构建产物目录（apps/site/out）：每个文件的网站路径和大小，网页再带上正文，交给发布前的体检。
@@ -33,4 +33,10 @@ export function readOutputPages(outDirectory: string, files: readonly OutputFile
   return files
     .filter((file) => file.path.endsWith(".html"))
     .map((file) => ({ path: file.path, html: readFileSync(path.join(outDirectory, file.path), "utf8") }));
+}
+
+/** 产物里的一个文本文件（例如 sitemap.xml）；没有时为 undefined。 */
+export function readOutputText(outDirectory: string, file: string): string | undefined {
+  const full = path.join(outDirectory, ...file.split("/"));
+  return existsSync(full) ? readFileSync(full, "utf8") : undefined;
 }

@@ -8,6 +8,7 @@ import { brandHref } from "@/lib/catalog/brands";
 import { countriesWithPages, countryInSentence } from "@/lib/catalog/countries";
 import { loadBrands, loadProducts } from "@/lib/catalog/data";
 import type { I18n } from "@/lib/i18n/translator";
+import { breadcrumbList, itemList } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
 
@@ -48,10 +49,13 @@ export function CountryPage({ locale, slug }: { locale?: string; slug: string })
     <>
       <JsonLd
         data={{
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: brandsLabel, item: i18n.path("/brands/") },
-            { "@type": "ListItem", position: 2, name: country.name },
+          "@graph": [
+            breadcrumbList(i18n, [{ name: brandsLabel, path: i18n.path("/brands/") }, { name: country.name }]),
+            itemList(
+              i18n,
+              country.name,
+              country.brands.map((brand) => ({ name: brand.name, path: brandHref(i18n, brand.name) })),
+            ),
           ],
         }}
       />

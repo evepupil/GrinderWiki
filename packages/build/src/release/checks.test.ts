@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   checkOutputFiles,
   checkOutputPages,
+  checkSitemap,
   internalPath,
   resolvesToFile,
+  sitemapLocations,
   urlPathOf,
   type ReleaseCheckOptions,
 } from "./checks.js";
@@ -18,12 +20,19 @@ const options: ReleaseCheckOptions = {
 
 function page(
   path: string,
-  { title = `Title of ${path}`, canonical, body = "" }: Partial<Record<"title" | "canonical" | "body", string>> = {},
+  {
+    title = `Title of ${path}`,
+    canonical,
+    body = "",
+    image = `${ORIGIN}/share/site.png`,
+    head = "",
+  }: Partial<Record<"title" | "canonical" | "body" | "image" | "head", string>> = {},
 ): OutputPage {
   const href = canonical ?? `${ORIGIN}${urlPathOf(path)}`;
+  const share = image === "" ? "" : `<meta property="og:image" content="${image}"/>`;
   return {
     path,
-    html: `<!DOCTYPE html><html lang="en"><head><title>${title}</title><meta name="description" content="About ${path}"/><link rel="canonical" href="${href}"/></head><body>${body}</body></html>`,
+    html: `<!DOCTYPE html><html lang="en"><head><title>${title}</title><meta name="description" content="About ${path}"/><link rel="canonical" href="${href}"/>${share}${head}</head><body>${body}</body></html>`,
   };
 }
 
@@ -88,7 +97,13 @@ describe("site paths", () => {
 });
 
 describe("output pages", () => {
-  const files = [file("index.html"), file("brands/index.html"), file("404.html"), file("icon.svg")];
+  const files = [
+    file("index.html"),
+    file("brands/index.html"),
+    file("404.html"),
+    file("icon.svg"),
+    file("share/site.png"),
+  ];
 
   it("pass pages with a language, title, summary, full canonical address and working links", () => {
     const pages = [
@@ -138,5 +153,43 @@ describe("output pages", () => {
     expect(checkOutputPages([page("index.html", { body })], files, options).map((p) => p.message)).toEqual([
       "结构化数据不是合法的 JSON",
     ]);
+  });
+
+  it("need a share image on the site's own domain, and the image has to exist", () => {
+    const missing = checkOutputPages([page("index.html", { image: "" })], files, options);
+    const elsewhere = checkOutputPages([page("index.html", { image: "https://cdn.other.com/x.png" })], files, options);
+    const broken = checkOutputPages([page("index.html", { image: `${ORIGIN}/share/nope.png` })], files, options);
+    expect(missing.map((p) => p.message)).toEqual(["没有分享预览图（og:image）"]);
+    expect(elsewhere).toHaveLength(1);
+    expect(broken.map((p) => p.message).join()).toContain("/share/nope.png");
+  });
+});
+
+describe("sitemap", () => {
+  const files = [file("index.html"), file("brands/index.html"), file("compare/index.html"), file("404.html")];
+  const noindex = '<meta name="robots" content="noindex, follow"/>';
+  const pages = [page("index.html"), page("brands/index.html"), page("compare/index.html", { head: noindex })];
+  const xml = (...paths: string[]) => paths.map((path) => `<url><loc>${ORIGIN}${path}</loc></url>`).join("");
+
+  it("reads the addresses in a sitemap", () => {
+    expect(sitemapLocations(`<urlset>${xml("/", "/brands/")}</urlset>`)).toEqual([`${ORIGIN}/`, `${ORIGIN}/brands/`]);
+  });
+
+  it("passes when every indexable page is listed and every listed address opens", () => {
+    expect(checkSitemap(xml("/", "/brands/"), pages, files, ORIGIN)).toEqual([]);
+  });
+
+  it("catches a missing sitemap, listed addresses that do not open, and pages left out", () => {
+    expect(checkSitemap(undefined, pages, files, ORIGIN).map((p) => p.message)).toEqual(["缺少站点地图"]);
+    const problems = checkSitemap(xml("/", "/rankings/"), pages, files, ORIGIN);
+    expect(problems.map((p) => p.message)).toEqual([
+      `${ORIGIN}/rankings/ 打不开：没有对应的网页`,
+      "这一页不在站点地图里",
+    ]);
+    expect(problems[1]?.path).toBe("brands/index.html");
+  });
+
+  it("needs no sitemap before the site has an official origin", () => {
+    expect(checkSitemap(undefined, pages, files, null)).toEqual([]);
   });
 });

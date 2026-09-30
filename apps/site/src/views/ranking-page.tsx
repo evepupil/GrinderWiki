@@ -8,6 +8,8 @@ import { loadProducts } from "@/lib/catalog/data";
 import { paramName } from "@/lib/catalog/parameters";
 import { buildRankings, rankingTitle, relatedRankings } from "@/lib/catalog/rankings";
 import { productHref, productName } from "@/lib/catalog/specs";
+import { shareImagePath } from "@/lib/publish/share-images";
+import { breadcrumbList, itemList } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
 
@@ -37,6 +39,8 @@ export function rankingMetadata(locale: string | undefined, slug: string): Metad
       leader: leader ? productName(leader.product) : "",
     }),
     path: `/rankings/${ranking.slug}/`,
+    image: shareImagePath("ranking", ranking.slug),
+    imageAlt: title,
   });
 }
 
@@ -52,15 +56,21 @@ export function RankingPage({ locale, slug }: { locale?: string; slug: string })
     <div className="mx-auto max-w-[1168px] px-5 pt-6 pb-24 md:px-6">
       <JsonLd
         data={{
-          "@type": "ItemList",
-          name: title,
-          itemListOrder: "https://schema.org/ItemListOrderAscending",
-          itemListElement: ranking.entries.map((entry, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            name: productName(entry.product),
-            url: productHref(i18n, entry.product),
-          })),
+          "@graph": [
+            itemList(
+              i18n,
+              title,
+              ranking.entries.map((entry) => ({
+                name: productName(entry.product),
+                path: productHref(i18n, entry.product),
+              })),
+              "ascending",
+            ),
+            breadcrumbList(i18n, [
+              { name: i18n.t("rankings.heading"), path: i18n.path("/rankings/") },
+              { name: title },
+            ]),
+          ],
         }}
       />
       <nav aria-label={i18n.t("common.breadcrumb")} className="text-sm text-muted-foreground">

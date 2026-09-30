@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node ../../scripts/ensure-site-data.mjs && next dev",
-    "build": "node ../../scripts/ensure-site-data.mjs && next build && node ../../scripts/fix-export-segments.mjs out",
+    "build": "node ../../scripts/ensure-site-data.mjs && next build && node ../../scripts/fix-export-segments.mjs out && tsx scripts/publish-files.tsx out",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"
@@ -23,12 +23,14 @@
     "zod": "4.6.5"
   },
   "devDependencies": {
+    "@fontsource/figtree": "5.3.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "24.19.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
+    "sharp": "0.35.4",
     "tailwindcss": "^4",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
