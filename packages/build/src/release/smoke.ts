@@ -17,7 +17,7 @@ export interface SmokeOptions {
   readonly files: readonly string[];
   /** 临时网址要带「不要收录」的响应头；正式域名不能带。 */
   readonly expectNoindex: boolean;
-  /** 刚发布时偶尔还没生效：网络出错或 5xx 时重试几次。 */
+  /** 刚发布时各地节点几秒内才换上新版本：网络出错、5xx，或者该在的网址回了 404，都重试几次。 */
   readonly attempts?: number;
   readonly wait?: (ms: number) => Promise<void>;
 }
@@ -31,14 +31,20 @@ export interface SmokeCheck {
 /** 一个肯定不存在的网址，用来确认找不到的页面回 404 而不是首页。 */
 export const MISSING_PATH = "/__wiki-forge-missing-page__/";
 
-async function fetchWithRetry(fetcher: Fetcher, url: string, options: SmokeOptions): Promise<FetchedResponse | Error> {
+async function fetchWithRetry(
+  fetcher: Fetcher,
+  url: string,
+  options: SmokeOptions,
+  expectFound: boolean,
+): Promise<FetchedResponse | Error> {
   const attempts = options.attempts ?? 4;
   const wait = options.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   let last: FetchedResponse | Error = new Error("没有发出请求");
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
       last = await fetcher(url);
-      if (last.status < 500) return last;
+      const notYet = last.status >= 500 || (expectFound && last.status === 404);
+      if (!notYet) return last;
     } catch (error) {
       last = error instanceof Error ? error : new Error(String(error));
     }
@@ -56,9 +62,9 @@ function robotsNote(response: FetchedResponse, expectNoindex: boolean): string |
 
 export async function smokeTest(options: SmokeOptions, fetcher: Fetcher): Promise<SmokeCheck[]> {
   const checks: SmokeCheck[] = [];
-  const check = async (path: string, verify: (response: FetchedResponse) => string | undefined) => {
+  const check = async (path: string, verify: (response: FetchedResponse) => string | undefined, expectFound = true) => {
     const url = `${options.baseUrl}${path}`;
-    const response = await fetchWithRetry(fetcher, url, options);
+    const response = await fetchWithRetry(fetcher, url, options, expectFound);
     if (response instanceof Error) {
       checks.push({ url, ok: false, detail: `打不开：${response.message}` });
       return;
@@ -74,8 +80,10 @@ export async function smokeTest(options: SmokeOptions, fetcher: Fetcher): Promis
       return robotsNote(response, options.expectNoindex);
     });
   }
-  await check(MISSING_PATH, (response) =>
-    response.status === 404 ? undefined : `找不到的网址应该回 404，实际 ${String(response.status)}`,
+  await check(
+    MISSING_PATH,
+    (response) => (response.status === 404 ? undefined : `找不到的网址应该回 404，实际 ${String(response.status)}`),
+    false,
   );
   for (const path of options.files) {
     await check(path, (response) =>
