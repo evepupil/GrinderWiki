@@ -50,10 +50,25 @@ describe("IndexNow", () => {
   });
 
   it("reports a refusal or a network error instead of pretending it worked", async () => {
-    const refused = await submitIndexNow(ORIGIN, [`${ORIGIN}/a/`], () => Promise.resolve({ status: 403 }));
-    const offline = await submitIndexNow(ORIGIN, [`${ORIGIN}/a/`], () => Promise.reject(new Error("offline")));
+    const noWait = { wait: () => Promise.resolve() };
+    const refused = await submitIndexNow(ORIGIN, [`${ORIGIN}/a/`], () => Promise.resolve({ status: 403 }), noWait);
+    const offline = await submitIndexNow(ORIGIN, [`${ORIGIN}/a/`], () => Promise.reject(new Error("offline")), noWait);
     expect(refused).toMatchObject({ ok: false, submitted: 0 });
     expect(offline.detail).toContain("offline");
     expect(await submitIndexNow(ORIGIN, [], () => Promise.reject(new Error("unused")))).toMatchObject({ ok: true });
+  });
+
+  it("waits and tries again while the key file is not visible to IndexNow yet", async () => {
+    let calls = 0;
+    const waits: number[] = [];
+    const post: IndexNowPoster = () => Promise.resolve({ status: ++calls < 3 ? 403 : 200 });
+    const result = await submitIndexNow(ORIGIN, [`${ORIGIN}/a/`], post, {
+      wait: (ms) => {
+        waits.push(ms);
+        return Promise.resolve();
+      },
+    });
+    expect(result).toMatchObject({ ok: true, submitted: 1 });
+    expect(waits).toEqual([10_000, 20_000]);
   });
 });
