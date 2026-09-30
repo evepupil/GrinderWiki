@@ -1,9 +1,18 @@
 {
   "id": "grinders",
   "name": "Grinder Index",
-  "locale": "en-US",
   "origin": null,
   "contactEmail": "hello@grinderindex.com",
   "accentColor": "#D62F45",
-  "adsEnabled": false
+  "accentColorDark": "#F0566A",
+  "adsEnabled": false,
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "tag": "en-US",
+      "label": "English (US)",
+      "units": "us"
+    }
+  ]
 }

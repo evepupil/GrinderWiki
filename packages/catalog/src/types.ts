@@ -75,14 +75,28 @@ export interface CategoryDefinition {
   readonly scenarios?: readonly CatalogScenario[];
 }
 
+/** 网站开的一种语言（功能 13.1、13.7）。 */
+export interface SiteLocale {
+  /** 网址前缀，例如 de；默认语言不加前缀。 */
+  readonly code: string;
+  /** 标准语言标签，例如 de-DE。 */
+  readonly tag: string;
+  /** 语言切换里显示的名字，例如 Deutsch。 */
+  readonly label: string;
+  /** us：美国习惯单位、括号带公制；metric：只显示公制。 */
+  readonly units: "us" | "metric";
+}
+
 export interface SiteConfig {
   readonly id: string;
   readonly name: string;
-  readonly locale: "en-US";
   readonly origin: string | null;
   readonly contactEmail: string | null;
   readonly accentColor: string;
+  readonly accentColorDark: string;
   readonly adsEnabled: boolean;
+  readonly defaultLocale: string;
+  readonly locales: readonly SiteLocale[];
 }
 
 export interface ImageInput {

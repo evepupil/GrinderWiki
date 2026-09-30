@@ -1,0 +1,610 @@
+{
+  "specGroups": [
+    {
+      "id": "basics",
+      "parameters": [
+        "grinder_type",
+        "brew_methods",
+        "release_year",
+        "made_in",
+        "body_material",
+        "handle"
+      ]
+    },
+    {
+      "id": "burrs",
+      "parameters": [
+        "burr_shape",
+        "burr_diameter",
+        "burr_material",
+        "burr_model"
+      ]
+    },
+    {
+      "id": "grinding",
+      "parameters": [
+        "adjustment",
+        "settings",
+        "adjustment_resolution",
+        "grind_speed",
+        "scale_dosing"
+      ]
+    },
+    {
+      "id": "size",
+      "parameters": [
+        "capacity",
+        "weight",
+        "height",
+        "width",
+        "length"
+      ]
+    },
+    {
+      "id": "electrical",
+      "parameters": [
+        "power",
+        "rpm"
+      ],
+      "hideWhen": {
+        "grinder_type": "manual"
+      }
+    }
+  ],
+  "parameters": {
+    "burr_diameter": {
+      "display": "millimeters",
+      "better": "higher",
+      "position": true
+    },
+    "grind_speed": {
+      "better": "higher",
+      "position": true
+    },
+    "capacity": {
+      "display": "capacity",
+      "better": "higher",
+      "position": true
+    },
+    "weight": {
+      "better": "lower",
+      "position": true
+    },
+    "height": {
+      "position": true
+    },
+    "width": {
+      "position": true
+    },
+    "length": {
+      "position": true
+    },
+    "power": {
+      "position": true
+    },
+    "rpm": {
+      "position": true
+    }
+  },
+  "scenes": [
+    {
+      "id": "electric",
+      "icon": "zap",
+      "when": {
+        "grinder_type": "electric"
+      }
+    },
+    {
+      "id": "manual",
+      "icon": "hand",
+      "when": {
+        "grinder_type": "manual"
+      }
+    },
+    {
+      "id": "flat",
+      "icon": "disc-3",
+      "when": {
+        "burr_shape": "flat"
+      }
+    },
+    {
+      "id": "conical",
+      "icon": "cone",
+      "when": {
+        "burr_shape": "conical"
+      }
+    },
+    {
+      "id": "large-burrs",
+      "icon": "target",
+      "when": {
+        "burr_diameter": {
+          "atLeast": 60
+        }
+      }
+    },
+    {
+      "id": "stepless",
+      "icon": "infinity",
+      "when": {
+        "adjustment": "stepless"
+      }
+    },
+    {
+      "id": "portable",
+      "icon": "backpack",
+      "when": {
+        "grinder_type": "manual",
+        "weight": {
+          "atMost": 800
+        }
+      }
+    },
+    {
+      "id": "scale",
+      "icon": "scale",
+      "when": {
+        "scale_dosing": true
+      }
+    },
+    {
+      "id": "espresso",
+      "icon": "coffee",
+      "when": {
+        "brew_methods": "espresso"
+      }
+    },
+    {
+      "id": "pour-over",
+      "icon": "droplet",
+      "when": {
+        "brew_methods": "filter"
+      }
+    }
+  ],
+  "filters": [
+    {
+      "id": "type",
+      "param": "grinder_type",
+      "control": "choice"
+    },
+    {
+      "id": "burr",
+      "param": "burr_diameter",
+      "control": "range",
+      "step": 1
+    },
+    {
+      "id": "weight",
+      "param": "weight",
+      "control": "range",
+      "step": 20
+    },
+    {
+      "id": "shape",
+      "param": "burr_shape",
+      "control": "choice"
+    },
+    {
+      "id": "adjustment",
+      "param": "adjustment",
+      "control": "choice"
+    },
+    {
+      "builtin": "brands"
+    },
+    {
+      "builtin": "countries"
+    },
+    {
+      "id": "scale",
+      "param": "scale_dosing",
+      "control": "feature",
+      "icon": "scale"
+    },
+    {
+      "builtin": "availability"
+    }
+  ],
+  "search": {
+    "segments": [
+      {
+        "filter": "type"
+      },
+      {
+        "filter": "burr",
+        "presets": [
+          {
+            "id": "small",
+            "min": 0,
+            "max": 49
+          },
+          {
+            "id": "mid",
+            "min": 50,
+            "max": 59
+          },
+          {
+            "id": "large",
+            "min": 60,
+            "max": 200
+          }
+        ]
+      }
+    ]
+  },
+  "sort": {
+    "newest": "release_year",
+    "fields": [
+      {
+        "id": "burr",
+        "param": "burr_diameter",
+        "first": "desc"
+      },
+      {
+        "id": "weight",
+        "param": "weight",
+        "first": "asc"
+      },
+      {
+        "id": "capacity",
+        "param": "capacity",
+        "first": "desc"
+      },
+      {
+        "id": "speed",
+        "param": "grind_speed",
+        "first": "desc"
+      },
+      {
+        "id": "height",
+        "param": "height",
+        "first": "asc"
+      },
+      {
+        "id": "width",
+        "param": "width",
+        "first": "asc"
+      },
+      {
+        "id": "depth",
+        "param": "length",
+        "first": "asc"
+      },
+      {
+        "id": "power",
+        "param": "power",
+        "first": "desc"
+      },
+      {
+        "id": "rpm",
+        "param": "rpm",
+        "first": "desc"
+      }
+    ]
+  },
+  "table": {
+    "columns": [
+      "grinder_type",
+      "burr_shape",
+      "burr_diameter",
+      "burr_material",
+      "adjustment",
+      "settings",
+      "grind_speed",
+      "scale_dosing",
+      "capacity",
+      "weight",
+      "height",
+      "width",
+      "length",
+      "power",
+      "rpm"
+    ],
+    "defaults": [
+      "burr_diameter",
+      "burr_shape",
+      "adjustment",
+      "weight",
+      "capacity"
+    ]
+  },
+  "home": {
+    "sections": [
+      {
+        "scene": "electric",
+        "sort": "burr-desc"
+      },
+      {
+        "scene": "manual",
+        "sort": "weight-asc"
+      },
+      {
+        "scene": "scale",
+        "sort": "burr-desc"
+      }
+    ]
+  },
+  "card": {
+    "headline": "burr_diameter",
+    "lines": [
+      [
+        "@brand",
+        "grinder_type"
+      ],
+      [
+        "burr_shape",
+        "adjustment"
+      ]
+    ],
+    "emphasis": "weight"
+  },
+  "picker": [
+    "@brand",
+    "grinder_type",
+    "burr_diameter"
+  ],
+  "keyFacts": {
+    "headline": "burr_diameter",
+    "fallback": "weight",
+    "cells": [
+      "grinder_type",
+      "adjustment",
+      "weight",
+      "capacity"
+    ],
+    "secondary": "weight",
+    "manual": "manual_url"
+  },
+  "summaryLine": [
+    "burr_diameter",
+    "adjustment",
+    "weight"
+  ],
+  "highlights": [
+    {
+      "id": "burrs",
+      "kind": "value",
+      "param": "burr_diameter",
+      "position": true,
+      "icon": "circle-dot",
+      "iconBy": {
+        "param": "burr_shape",
+        "icons": {
+          "flat": "disc-3",
+          "conical": "cone"
+        }
+      }
+    },
+    {
+      "id": "adjustment",
+      "kind": "option",
+      "param": "adjustment",
+      "detail": {
+        "param": "settings",
+        "for": [
+          "stepped"
+        ]
+      },
+      "icons": {
+        "stepless": "infinity",
+        "stepped": "list-ordered"
+      }
+    },
+    {
+      "id": "scale",
+      "kind": "flag",
+      "param": "scale_dosing",
+      "icon": "scale"
+    },
+    {
+      "id": "portable",
+      "kind": "scene",
+      "scene": "portable",
+      "param": "weight",
+      "icon": "backpack"
+    }
+  ],
+  "questions": [
+    {
+      "id": "burrs",
+      "params": [
+        "burr_diameter",
+        "burr_shape",
+        "burr_model"
+      ],
+      "requireAny": [
+        "burr_diameter",
+        "burr_shape"
+      ]
+    },
+    {
+      "id": "adjustment",
+      "params": [
+        "adjustment",
+        "settings"
+      ],
+      "requireAny": [
+        "adjustment"
+      ],
+      "citeOnly": {
+        "settings": {
+          "adjustment": "stepped"
+        }
+      }
+    },
+    {
+      "id": "weight",
+      "params": [
+        "weight"
+      ]
+    },
+    {
+      "id": "capacity",
+      "params": [
+        "capacity"
+      ]
+    },
+    {
+      "id": "scale",
+      "params": [
+        "scale_dosing"
+      ]
+    },
+    {
+      "id": "speed",
+      "params": [
+        "grind_speed"
+      ]
+    }
+  ],
+  "superlatives": [
+    "burr_diameter",
+    "weight",
+    "capacity",
+    "grind_speed"
+  ],
+  "rankings": {
+    "size": 20,
+    "scopes": [
+      {
+        "id": "all",
+        "suffix": ""
+      },
+      {
+        "id": "electric",
+        "scene": "electric",
+        "suffix": "-electric"
+      },
+      {
+        "id": "manual",
+        "scene": "manual",
+        "suffix": "-hand"
+      }
+    ],
+    "metrics": [
+      {
+        "param": "burr_diameter",
+        "slug": "largest-burrs"
+      },
+      {
+        "param": "weight",
+        "slug": "lightest"
+      },
+      {
+        "param": "capacity",
+        "slug": "biggest-hopper"
+      },
+      {
+        "param": "grind_speed",
+        "slug": "fastest"
+      }
+    ],
+    "facts": [
+      "@brand",
+      "grinder_type",
+      "burr_diameter",
+      "weight"
+    ]
+  },
+  "differences": {
+    "options": [
+      "grinder_type",
+      "burr_shape",
+      "adjustment"
+    ],
+    "numbers": [
+      "burr_diameter",
+      "weight",
+      "capacity",
+      "grind_speed"
+    ],
+    "flags": [
+      "scale_dosing"
+    ]
+  },
+  "similarity": {
+    "options": [
+      {
+        "param": "grinder_type",
+        "weight": 100
+      },
+      {
+        "param": "burr_shape",
+        "weight": 2
+      },
+      {
+        "param": "adjustment",
+        "weight": 0.5
+      }
+    ],
+    "numbers": [
+      {
+        "param": "burr_diameter",
+        "scale": "linear",
+        "weight": 0.125,
+        "missing": 1.5
+      },
+      {
+        "param": "weight",
+        "scale": "log",
+        "weight": 3,
+        "missing": 1.5
+      }
+    ],
+    "minFacts": 8
+  },
+  "position": {
+    "peers": "grinder_type",
+    "minPeers": 5
+  },
+  "glossary": {
+    "links": {
+      "burr_diameter": [
+        {
+          "sort": "burr-desc",
+          "label": "burrSize"
+        }
+      ],
+      "weight": [
+        {
+          "sort": "weight-asc",
+          "label": "weight"
+        }
+      ],
+      "capacity": [
+        {
+          "sort": "capacity-desc",
+          "label": "capacity"
+        }
+      ],
+      "burr_shape": [
+        {
+          "scene": "flat"
+        },
+        {
+          "scene": "conical"
+        }
+      ],
+      "adjustment": [
+        {
+          "scene": "stepless"
+        }
+      ],
+      "grinder_type": [
+        {
+          "scene": "electric"
+        },
+        {
+          "scene": "manual"
+        }
+      ],
+      "scale_dosing": [
+        {
+          "scene": "scale"
+        }
+      ]
+    }
+  }
+}

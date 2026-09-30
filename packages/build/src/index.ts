@@ -14,7 +14,7 @@ import { toSiteProduct, type SiteProduct } from "./site-data.js";
 // 有产品上网站的品牌一并导出官网、国家和标志图。
 
 export interface ExportTarget {
-  /** 网站读取的数据文件，例如 apps/site/src/data/grinders.json。 */
+  /** 网站读取的产品数据文件，例如 apps/site/src/data/catalog.json。 */
   readonly dataFile: string;
   /** 网页图片目录，例如 apps/site/public/products。 */
   readonly imageDirectory: string;
@@ -113,3 +113,5 @@ export async function exportSiteData(
 export { cleanQuote, groupSources, toSiteProduct, toSiteSpec } from "./site-data.js";
 export type { SiteProduct, SiteSource, SiteSpec } from "./site-data.js";
 export { markTone, type SiteBrandMark } from "./brand-marks.js";
+export { buildSiteBundle, writeSiteBundle, SITE_BUNDLE_FORMAT } from "./site-bundle.js";
+export type { SiteBundleFile, SiteBundleInput, SiteBundleParameter, SiteBundleTarget } from "./site-bundle.js";

@@ -3,7 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseCategory, parseSite, type CategoryDefinition, type SiteConfig } from "@wiki-forge/catalog";
 
-// 一个站在本机的全部位置：配置、品类定义、主库、备份、收件箱和网站数据的去处。
+// 一个站在本机的全部位置：站点包（配置、品类定义、展示配置、各语言文字、站标）、主库、备份、收件箱，
+// 以及导出给网站的数据放在哪。
 
 /** 站点标识会拿来当目录名，不能带路径分隔符。 */
 const SITE_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -18,8 +19,14 @@ export interface SiteContext {
   readonly backupsDirectory: string;
   /** 苦工交资料的地方：sites/<站点>/inbox。 */
   readonly inboxDirectory: string;
-  /** 网站读取的数据文件和网页图片目录。 */
+  /** 网站怎么展示（display.json）、各语言文字（locales/）、站标（brand/）。 */
+  readonly displayFile: string;
+  readonly localesDirectory: string;
+  readonly brandDirectory: string;
+  /** 网站读取的产品数据、站点包和网页图片目录。 */
   readonly siteDataFile: string;
+  readonly siteBundleFile: string;
+  readonly siteIconFile: string;
   readonly siteImageDirectory: string;
   /** 网站上的品牌标志图目录。 */
   readonly siteBrandImageDirectory: string;
@@ -71,7 +78,12 @@ export function loadSiteContext(siteId: string, projectRoot = findProjectRoot())
     databasePath: path.join(siteDirectory, "catalog.sqlite"),
     backupsDirectory: path.join(projectRoot, "backups", siteId),
     inboxDirectory: path.join(siteDirectory, "inbox"),
-    siteDataFile: path.join(projectRoot, "apps", "site", "src", "data", `${siteId}.json`),
+    displayFile: path.join(siteDirectory, "display.json"),
+    localesDirectory: path.join(siteDirectory, "locales"),
+    brandDirectory: path.join(siteDirectory, "brand"),
+    siteDataFile: path.join(projectRoot, "apps", "site", "src", "data", "catalog.json"),
+    siteBundleFile: path.join(projectRoot, "apps", "site", "src", "data", "site.json"),
+    siteIconFile: path.join(projectRoot, "apps", "site", "public", "icon.svg"),
     siteImageDirectory: path.join(projectRoot, "apps", "site", "public", "products"),
     siteBrandImageDirectory: path.join(projectRoot, "apps", "site", "public", "brand-marks"),
   };

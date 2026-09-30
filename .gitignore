@@ -52,3 +52,4 @@ sites/*/inbox/
 apps/site/src/data/
 apps/site/public/products/
 apps/site/public/brand-marks/
+apps/site/public/icon.svg
