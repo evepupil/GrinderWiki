@@ -87,8 +87,10 @@ function isTree(value: unknown): value is MessageTree {
 export interface TranslationReport {
   /** 必须改的问题。 */
   problems: string[];
-  /** 还没翻的句子（键）。 */
+  /** 还没翻的句子（键），用点连起来，给人看。 */
   missing: string[];
+  /** 同一批句子的路径，一段一段分开：键本身带点（例如选项值 0.5-2）时，工具按它取原文才不会错。 */
+  missingPaths: string[][];
 }
 
 /**
@@ -102,7 +104,7 @@ export function checkTranslation(
   tag: string,
   known: MessageTree = source,
 ): TranslationReport {
-  const report: TranslationReport = { problems: [], missing: [] };
+  const report: TranslationReport = { problems: [], missing: [], missingPaths: [] };
   checkKeys(known, translated, [], tag, report);
   findMissing(source, translated, [], report);
   return report;
@@ -152,8 +154,12 @@ function findMissing(source: MessageTree, translated: MessageTree, path: string[
 }
 
 function collectMissing(value: MessageTree[string], path: string[], report: TranslationReport) {
-  if (isTree(value)) Object.entries(value).forEach(([key, child]) => collectMissing(child, [...path, key], report));
-  else report.missing.push(path.join("."));
+  if (isTree(value)) {
+    Object.entries(value).forEach(([key, child]) => collectMissing(child, [...path, key], report));
+    return;
+  }
+  report.missing.push(path.join("."));
+  report.missingPaths.push(path);
 }
 
 function compare(name: string, original: string, translated: string, tag: string, report: TranslationReport) {
