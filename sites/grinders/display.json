@@ -5,10 +5,12 @@
       "parameters": [
         "grinder_type",
         "brew_methods",
+        "colors",
         "release_year",
         "made_in",
         "body_material",
-        "handle"
+        "handle",
+        "msrp"
       ]
     },
     {
@@ -27,7 +29,9 @@
         "settings",
         "adjustment_resolution",
         "grind_speed",
-        "scale_dosing"
+        "scale_dosing",
+        "timed_dosing",
+        "antistatic"
       ]
     },
     {
@@ -43,6 +47,7 @@
     {
       "id": "electrical",
       "parameters": [
+        "voltage",
         "power",
         "rpm"
       ],
@@ -101,6 +106,20 @@
     "handle": {
       "hideWhen": {
         "grinder_type": "electric"
+      }
+    },
+    "msrp": {
+      "display": "currency",
+      "better": "lower"
+    },
+    "timed_dosing": {
+      "hideWhen": {
+        "grinder_type": "manual"
+      }
+    },
+    "antistatic": {
+      "hideWhen": {
+        "grinder_type": "manual"
       }
     }
   },
@@ -299,6 +318,11 @@
         "id": "rpm",
         "param": "rpm",
         "first": "desc"
+      },
+      {
+        "id": "price",
+        "param": "msrp",
+        "first": "asc"
       }
     ]
   },
@@ -318,7 +342,12 @@
       "width",
       "length",
       "power",
-      "rpm"
+      "rpm",
+      "msrp",
+      "colors",
+      "timed_dosing",
+      "antistatic",
+      "voltage"
     ],
     "defaults": [
       "burr_diameter",

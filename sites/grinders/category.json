@@ -168,6 +168,16 @@
       "sortable": true
     },
     {
+      "key": "voltage",
+      "label": "Voltage",
+      "description": "Rated mains voltage. Where several regional versions exist, the US version is shown.",
+      "group": "electrical",
+      "type": "number",
+      "unit": "V",
+      "options": [],
+      "sortable": false
+    },
+    {
       "key": "power",
       "label": "Power",
       "description": "Rated electrical input power.",
@@ -208,6 +218,26 @@
       "sortable": false
     },
     {
+      "key": "timed_dosing",
+      "label": "Timed dosing",
+      "description": "Whether the grinder can grind for a set time or to saved dose presets.",
+      "group": "grinding",
+      "type": "boolean",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
+      "key": "antistatic",
+      "label": "Anti-static",
+      "description": "Whether the manufacturer states an anti-static feature, such as an ionizer, a coating or a special design.",
+      "group": "grinding",
+      "type": "boolean",
+      "unit": null,
+      "options": [],
+      "sortable": false
+    },
+    {
       "key": "brew_methods",
       "label": "Brew methods",
       "description": "Brewing methods stated as compatible.",
@@ -226,12 +256,49 @@
       "sortable": false
     },
     {
+      "key": "colors",
+      "label": "Colors",
+      "description": "Color families the manufacturer offers; the names on the source page may be more specific.",
+      "group": "basic-information",
+      "type": "multiselect",
+      "unit": null,
+      "options": [
+        "black",
+        "white",
+        "gray",
+        "silver",
+        "beige",
+        "brown",
+        "wood",
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "blue",
+        "purple",
+        "pink",
+        "gold",
+        "clear"
+      ],
+      "sortable": false
+    },
+    {
       "key": "release_year",
       "label": "Release year",
       "description": "Year the grinder was first released.",
       "group": "basic-information",
       "type": "number",
       "unit": "year",
+      "options": [],
+      "sortable": true
+    },
+    {
+      "key": "msrp",
+      "label": "List price",
+      "description": "Manufacturer's list price in US dollars at its official store on the source date. Retailer prices are not shown.",
+      "group": "basic-information",
+      "type": "number",
+      "unit": "USD",
       "options": [],
       "sortable": true
     },

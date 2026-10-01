@@ -254,6 +254,60 @@
     "manual_url": {
       "name": "Manual",
       "description": "Link to the manufacturer's product manual."
+    },
+    "colors": {
+      "name": "Colors",
+      "description": "Color families the manufacturer offers.",
+      "options": {
+        "black": "Black",
+        "white": "White",
+        "gray": "Gray",
+        "silver": "Silver",
+        "beige": "Beige",
+        "brown": "Brown",
+        "wood": "Wood",
+        "red": "Red",
+        "orange": "Orange",
+        "yellow": "Yellow",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple",
+        "pink": "Pink",
+        "gold": "Gold",
+        "clear": "Clear"
+      },
+      "guide": [
+        "Colors are grouped into families so grinders are easy to compare. The source page has the exact shade names and which ones are in stock."
+      ]
+    },
+    "msrp": {
+      "name": "List price",
+      "description": "The manufacturer's own price in US dollars.",
+      "guide": [
+        "This is the manufacturer's list price on the date we checked. Retailer prices and sales change often, so they are not shown."
+      ],
+      "best": "Cheapest"
+    },
+    "timed_dosing": {
+      "name": "Timed dosing",
+      "description": "Grinds for a set time or a saved dose.",
+      "guide": [
+        "Timed or programmable dosing lets the grinder run for a set time or a saved dose, so each shot comes out the same."
+      ]
+    },
+    "antistatic": {
+      "name": "Anti-static",
+      "description": "Has a feature that cuts static.",
+      "guide": [
+        "Ground coffee can pick up static and cling or scatter. Some makers add ionizers, coatings or special parts to reduce it."
+      ]
+    },
+    "voltage": {
+      "name": "Voltage",
+      "description": "Rated mains voltage.",
+      "guide": [
+        "Check that the grinder matches your mains supply. Where a brand sells regional versions, we show the US one."
+      ]
     }
   },
   "scenes": {
@@ -428,6 +482,16 @@
         "short": "Slowest",
         "label": "Slowest burrs"
       }
+    },
+    "price": {
+      "asc": {
+        "short": "Cheapest",
+        "label": "Lowest price"
+      },
+      "desc": {
+        "short": "Priciest",
+        "label": "Highest price"
+      }
     }
   },
   "phrases": {
@@ -574,5 +638,8 @@
     "burrSize": "Grinders by burr size",
     "weight": "Grinders by weight",
     "capacity": "Grinders by hopper capacity"
+  },
+  "about": {
+    "notHere": "No affiliate links and no ratings. The only price is the manufacturer's own list price in US dollars, with the date we read it."
   }
 }
