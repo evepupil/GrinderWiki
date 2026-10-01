@@ -38,10 +38,10 @@ interface Options {
   readonly preview: boolean;
   /** 发布时只导出、构建、体检，不上传。 */
   readonly dryRun: boolean;
-  /** 已上线的语言还有译文欠账也照发（默认会拦住）。 */
-  readonly allowUntranslated: boolean;
   /** 补参数时覆盖已有的参数。 */
   readonly replace: boolean;
+  /** 已上线的语言还有译文欠账也照发（默认会拦住）。 */
+  readonly allowUntranslated: boolean;
 }
 
 function parseOptions(args: readonly string[]): Options {
@@ -50,8 +50,8 @@ function parseOptions(args: readonly string[]): Options {
   let format: "json" | undefined;
   let preview = false;
   let dryRun = false;
-  let allowUntranslated = false;
   let replace = false;
+  let allowUntranslated = false;
   const files: string[] = [];
   const dirs: string[] = [];
   const slugs: string[] = [];
@@ -65,12 +65,12 @@ function parseOptions(args: readonly string[]): Options {
       dryRun = true;
       continue;
     }
-    if (flag === "--allow-untranslated") {
-      allowUntranslated = true;
-      continue;
-    }
     if (flag === "--replace") {
       replace = true;
+      continue;
+    }
+    if (flag === "--allow-untranslated") {
+      allowUntranslated = true;
       continue;
     }
     const value = args[index + 1];
@@ -100,7 +100,7 @@ function parseOptions(args: readonly string[]): Options {
         throw new Error(`不认识的参数：${String(flag)}`);
     }
   }
-  return { site, files, dirs, out, slugs, format, preview, dryRun, allowUntranslated, replace };
+  return { site, files, dirs, out, slugs, format, preview, dryRun, replace, allowUntranslated };
 }
 
 async function main(argv: readonly string[]): Promise<number> {
@@ -142,14 +142,9 @@ async function main(argv: readonly string[]): Promise<number> {
         replace: options.replace,
         dryRun: options.dryRun,
       });
-      for (const line of lines)
-        process.stdout.write(`${line.message}
-`);
+      for (const line of lines) process.stdout.write(`${line.message}\n`);
       const failed = lines.filter((line) => line.status === "failed").length;
-      if (failed > 0)
-        process.stdout.write(`
-有 ${String(failed)} 个文件没补成功
-`);
+      if (failed > 0) process.stdout.write(`\n有 ${String(failed)} 个文件没补成功\n`);
       return failed > 0 ? 1 : 0;
     }
     case "backup": {
