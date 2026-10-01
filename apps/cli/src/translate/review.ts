@@ -100,17 +100,29 @@ export function planReview(
       skipped.push({ lane, reason: "数据原话还没有译文" });
       continue;
     }
+    // 上一轮翻译苦工交回的稿子里有哪些原话，就是这次新译的；只是补译一部分时，复核只挑这些。
+    const resultFile = layout.resultFile(locale, "values");
+    const fresh = existsSync(resultFile) ? new Set(Object.keys(readTree(resultFile))) : undefined;
+    const freshCount = fresh === undefined ? 0 : entries.filter(([original]) => fresh.has(original)).length;
+    const freshOnly = fresh !== undefined && freshCount > 0 && freshCount < entries.length;
     const file = layout.reviewValuesFile(locale);
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(
       file,
       `${JSON.stringify(
-        entries.map(([original, translation]) => ({ original, translation })),
+        entries.map(([original, translation]) =>
+          freshOnly ? { original, translation, new: fresh.has(original) } : { original, translation },
+        ),
         null,
         2,
       )}\n`,
     );
-    pairs.push({ lane, source: file, translated: file });
+    pairs.push({
+      lane,
+      source: file,
+      translated: file,
+      ...(freshOnly ? { fresh: { count: freshCount, total: entries.length } } : {}),
+    });
   }
   const briefFile = layout.reviewBriefFile(
     locale,

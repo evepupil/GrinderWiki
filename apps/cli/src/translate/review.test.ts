@@ -134,6 +134,45 @@ describe("planReview", () => {
   });
 });
 
+describe("planReview for a top-up", () => {
+  function withTable(resultKeys: Record<string, string> | undefined) {
+    const { layout, briefContext, site } = setup();
+    writeFileSync(path.join(site.siteLocalesDirectory, "en.json"), "{}");
+    writeFileSync(
+      path.join(site.siteLocalesDirectory, "zh.json"),
+      JSON.stringify({ values: { Wood: "木", Ceramic: "陶瓷", Plastic: "塑料" } }),
+    );
+    if (resultKeys !== undefined) {
+      mkdirSync(layout.workDirectory("zh"), { recursive: true });
+      writeFileSync(layout.resultFile("zh", "values"), JSON.stringify(resultKeys));
+    }
+    const plan = planReview(site, layout, briefContext, "zh", ["values"]);
+    const table: unknown = JSON.parse(readFileSync(layout.reviewValuesFile("zh"), "utf8"));
+    return { table, brief: readFileSync(plan.briefFile, "utf8") };
+  }
+
+  it("marks which data phrases are new when only some were translated this round, and tells the reviewer to pick on those", () => {
+    const { table, brief } = withTable({ Plastic: "塑料" });
+    expect(table).toEqual([
+      { original: "Wood", translation: "木", new: false },
+      { original: "Ceramic", translation: "陶瓷", new: false },
+      { original: "Plastic", translation: "塑料", new: true },
+    ]);
+    expect(brief).toContain("只挑 new 为 true 的 1 项；其余 2 项以前复核过");
+  });
+
+  it("reviews everything when all of it was translated this round or there is no record of a round", () => {
+    const all = withTable({ Wood: "木", Ceramic: "陶瓷", Plastic: "塑料" });
+    expect(all.table).toEqual([
+      { original: "Wood", translation: "木" },
+      { original: "Ceramic", translation: "陶瓷" },
+      { original: "Plastic", translation: "塑料" },
+    ]);
+    expect(all.brief).not.toContain("只挑 new");
+    expect(withTable(undefined).brief).not.toContain("只挑 new");
+  });
+});
+
 describe("dispatchReview", () => {
   it("dispatches a reviewer and records it, but not twice while one is running", () => {
     const { root, layout, briefContext, site } = setup();

@@ -1,3 +1,5 @@
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findProjectRoot } from "../site-config.js";
 import {
@@ -13,6 +15,7 @@ import {
 import type { SiteNotes } from "./notes.js";
 import { loadProfile } from "./profile.js";
 import { fillTemplate, toPosix } from "./template.js";
+import { temporaryDirectory } from "./test-support.js";
 
 const projectRoot = findProjectRoot();
 
@@ -55,6 +58,24 @@ describe("language profile", () => {
 
   it("explains how to add a language that has no profile yet", () => {
     expect(() => loadProfile(projectRoot, "xx")).toThrow("zh.json");
+  });
+
+  it("knows the country names a language writes differently from the system, and that most write none", () => {
+    expect(loadProfile(projectRoot, "zh").countryNames).toEqual({ TW: "中国台湾" });
+    expect(loadProfile(projectRoot, "de").countryNames).toEqual({});
+  });
+
+  it("refuses country names that are not a map of code to spelling", () => {
+    const root = temporaryDirectory();
+    const directory = path.join(root, ".claude", "skills", "wiki-translate", "languages");
+    mkdirSync(directory, { recursive: true });
+    const real = path.join(projectRoot, ".claude", "skills", "wiki-translate", "languages", "zh.json");
+    cpSync(real, path.join(directory, "zh.json"));
+    const profile = JSON.parse(readFileSync(real, "utf8")) as Record<string, unknown>;
+    writeFileSync(path.join(directory, "zh.json"), JSON.stringify({ ...profile, countryNames: ["TW"] }));
+    expect(() => loadProfile(root, "zh")).toThrow("countryNames");
+    writeFileSync(path.join(directory, "zh.json"), JSON.stringify({ ...profile, countryNames: { TW: 1 } }));
+    expect(() => loadProfile(root, "zh")).toThrow("countryNames");
   });
 });
 
@@ -191,5 +212,11 @@ describe("specialItems", () => {
     ]);
     expect(items[1]?.text).toContain('"、"');
     expect(items[4]?.text).toContain("アメリカ");
+  });
+
+  it("asks for country spellings only in a language that writes some differently", () => {
+    const zh = specialItems(loadProfile(projectRoot, "zh"), []);
+    expect(zh.find((item) => item.path === "countryNames")?.text).toContain("TW 写「中国台湾」");
+    expect(specialItems(loadProfile(projectRoot, "de"), []).some((item) => item.path === "countryNames")).toBe(false);
   });
 });

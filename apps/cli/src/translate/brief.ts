@@ -103,6 +103,18 @@ export function specialItems(profile: LanguageProfile, countryCodes: readonly st
           ? "`countries.inSentence`：这门语言不用写，省略这一组（网站直接用系统自带的国家名）；"
           : `\`countries.inSentence\`：原文只列了英语里要加 the 的国家；这门语言的版本列出下面这 ${String(countryCodes.length)} 个国家代码，每个写「国家名放进句子里」的写法：${countryCodes.join(" ")}。${profile.countries}；`,
     },
+    ...(Object.keys(profile.countryNames).length === 0
+      ? []
+      : [
+          {
+            path: "countryNames",
+            text: `\`countryNames\`：只写要和系统自带国家名不同的国家，每项写成「国家代码: 写法」：${Object.entries(
+              profile.countryNames,
+            )
+              .map(([code, name]) => `${code} 写「${name}」`)
+              .join("、")}；其余国家用系统自带的名字，不用写；`,
+          },
+        ]),
     {
       path: "noun",
       text: "`noun`：模板默认的产品统称，翻成这门语言里「产品」的说法（one 单数、other 复数、a 带不定冠词的单数、title 放在导航和标题里的复数、titleOne 放在表头里的单数；没有单复数区别的语言几项可以写一样）。",
@@ -160,6 +172,8 @@ export interface ReviewPair {
   readonly source: string;
   /** 译文。 */
   readonly translated: string;
+  /** 数据原话只有一部分是这次新译的时：新译几项、一共几项，复核只挑新译的。 */
+  readonly fresh?: { readonly count: number; readonly total: number };
 }
 
 export function reviewBrief(context: BriefContext, pairs: readonly ReviewPair[]): string {
@@ -167,9 +181,14 @@ export function reviewBrief(context: BriefContext, pairs: readonly ReviewPair[])
     .map((pair, index) => {
       const head = `${String(index + 1)}. ${LANE_LABELS[pair.lane]}（路：${pair.lane}）`;
       // 数据原话的原文和译文在同一份对照表里。
-      return pair.source === pair.translated
-        ? `${head}：对照表 \`${toPosix(pair.source)}\`，每项 { "original": 原话, "translation": 译文 }。`
-        : `${head}：原文 \`${toPosix(pair.source)}\`，译文 \`${toPosix(pair.translated)}\`。`;
+      if (pair.source !== pair.translated) {
+        return `${head}：原文 \`${toPosix(pair.source)}\`，译文 \`${toPosix(pair.translated)}\`。`;
+      }
+      if (pair.fresh === undefined) {
+        return `${head}：对照表 \`${toPosix(pair.source)}\`，每项 { "original": 原话, "translation": 译文 }。`;
+      }
+      const { count, total } = pair.fresh;
+      return `${head}：对照表 \`${toPosix(pair.source)}\`，每项 { "original": 原话, "translation": 译文, "new": 是不是这次新译的 }。只挑 new 为 true 的 ${String(count)} 项；其余 ${String(total - count)} 项以前复核过，只用来对照用词，不用再挑。`;
     })
     .join("\n");
   return fillTemplate(readTemplate(context.projectRoot, "任务书-复核.md"), {

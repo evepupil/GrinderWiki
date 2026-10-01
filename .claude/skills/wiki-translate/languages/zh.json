@@ -10,6 +10,7 @@
   "plural": "中文没有单复数，只写 other 一项，例如 {count, plural, other {# 款}}",
   "address": "用自然的书面中文，不用「您」；能不称呼访客就不称呼，需要时用「你」；按钮、标签、标题用简短的名词或动词短语",
   "countries": null,
+  "countryNames": { "TW": "中国台湾" },
   "notes": [
     "标点用中文全角标点（，。；：？！、），引号用弯引号“ ”。ICU 语法里的花括号 { }、尖括号标签 <link> 一律用半角，不要写成全角，花括号里也不要加空格。",
     "中文和英文字母、数字之间留一个半角空格（例如「共 137 款」「Grinder Wiki 首页」「5 kg」），和全角标点之间不留空格。变量按它填进去的值来定：值是英文或数字的（{site}、{brand}、{brands}、{leader}、{email}、{count}、{total}、{shown}、{max}、{year}、{percent}、{range}、型号名 {name}），和汉字之间留一个空格；值是中文的（{nounOne}、{nounOther}、{nounA}、{nounTitle}、{nounTitleOne}、{country}、{title}、{phrase}、{otherPhrase}、{choice}，以及排序、筛选说明、术语页里代表参数名的 {name}）和汉字之间不留空格，例如「搜索{nounOther}」「{country}的{nounTitle}」「按{name}排序」。{brand} 后面紧跟中文词时要留空格（「{brand} {nounOther}」）。",
