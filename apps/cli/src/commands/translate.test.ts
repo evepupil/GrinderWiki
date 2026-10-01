@@ -1,15 +1,15 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findProjectRoot } from "../site-config.js";
 import { createLayout } from "../translate/layout.js";
 import { readLanes, readOutcomes, recordLane } from "../translate/ledger.js";
 import {
   argAfter,
+  exampleProject,
   fakeFleet,
   fakeRunner,
-  temporaryDirectory,
   worker,
+  type ExtraLocale,
   type FakeFleet,
   type RecordedCall,
 } from "../translate/test-support.js";
@@ -54,8 +54,21 @@ const GAP = {
           ["nav", "brands"],
           ["nav", "home"],
         ],
+        stale: [],
+        stalePaths: [],
+        unrecorded: 0,
       },
-      site: { label: "站点文字", file: "x", exists: false, problems: [], missing: [], missingPaths: [] },
+      site: {
+        label: "站点文字",
+        file: "x",
+        exists: false,
+        problems: [],
+        missing: [],
+        missingPaths: [],
+        stale: [],
+        stalePaths: [],
+        unrecorded: 0,
+      },
       values: null,
       countries: null,
       dataNote: "测试里没有导出数据",
@@ -68,37 +81,19 @@ const APPLY_OK =
 const applyFailed = (problem: string) =>
   `{"ok":false,"problems":["${problem}"],"warnings":[],"changed":0,"stillMissing":0,"written":null}`;
 
-function project() {
-  const real = findProjectRoot();
-  const root = temporaryDirectory();
-  // 一个最小的项目：样例站的站点配置和品类定义、翻译 skill 自带的模板和语言档案、一份模板英语文字。
-  for (const name of ["site.json", "category.json"]) {
-    mkdirSync(path.join(root, "sites", "example"), { recursive: true });
-    cpSync(path.join(real, "sites", "example", name), path.join(root, "sites", "example", name));
-  }
-  cpSync(
-    path.join(real, ".claude", "skills", "wiki-translate"),
-    path.join(root, ".claude", "skills", "wiki-translate"),
-    {
-      recursive: true,
-    },
-  );
-  mkdirSync(path.join(root, "apps", "site", "src", "locales"), { recursive: true });
-  writeFileSync(
-    path.join(root, "apps", "site", "src", "locales", "en.json"),
-    JSON.stringify({ nav: { brands: "Brands", home: "{site} home" } }),
-  );
-  return root;
-}
-
-function harness(applyResponses: string[]) {
-  const root = project();
+/** extraLocales：站点配置里多开的语言（样例站只开了英语）；体检对每种多开的语言都报和中文一样的缺口。 */
+function harness(applyResponses: string[], extraLocales: readonly ExtraLocale[] = []) {
+  const root = exampleProject(extraLocales);
   const lines: string[] = [];
   const fleet: FakeFleet = fakeFleet();
   const { run, calls } = fakeRunner((call: RecordedCall) => {
     const json = argAfter(call.args, "--json");
     if (call.args.includes("apps/site/scripts/check-translations.ts") && json !== undefined) {
-      writeFileSync(json, JSON.stringify(GAP));
+      const [first] = GAP.locales;
+      const others = extraLocales
+        .filter((item) => item.code !== first?.locale)
+        .map((item) => ({ ...first, locale: item.code, tag: item.tag }));
+      writeFileSync(json, JSON.stringify({ ...GAP, locales: [...GAP.locales, ...others] }));
       return { ok: true, output: "" };
     }
     if (call.args.includes("apps/site/scripts/apply-translation.ts")) {
@@ -250,6 +245,53 @@ describe("translate commands", () => {
     fleet.sendResult = { ok: false, output: "还在排队\n详情" };
     expect(translate("wrapup", "--site", "example", "--id", "wrev02")).toBe(1);
     expect(lines.at(-1)).toBe("催 wrev02 失败：还在排队");
+  });
+
+  const LISTED: ExtraLocale[] = [
+    { code: "zh", tag: "zh-CN", label: "中文" },
+    { code: "de", tag: "de-DE", label: "Deutsch", published: false },
+  ];
+
+  it("dispatches every language the site lists except the default one with --locale all", () => {
+    const { lines, fleet, translate } = harness([], LISTED);
+    expect(translate("dispatch", "--site", "example", "--locale", "all", "--lane", "ui")).toBe(0);
+    expect(lines).toEqual(["== zh", "  wa0001  模板界面文字", "== de", "  wa0002  模板界面文字"]);
+    expect(fleet.dispatched.map((request) => request.title)).toEqual([
+      "翻译：模板界面文字（简体中文，example）",
+      "翻译：模板界面文字（德语，example）",
+    ]);
+  });
+
+  it("plans every listed language with --locale all and says so when the site has only the default language", () => {
+    const listed = harness([], LISTED);
+    expect(listed.translate("plan", "--site", "example", "--locale", "all", "--lane", "ui")).toBe(0);
+    expect(listed.lines.filter((line) => line.startsWith("=="))).toEqual(["== zh", "== de"]);
+    const alone = harness([]);
+    expect(alone.translate("dispatch", "--site", "example", "--locale", "all")).toBe(0);
+    expect(alone.lines).toEqual(["这个站只开了默认语言，没有要翻的"]);
+    expect(alone.fleet.dispatched).toEqual([]);
+  });
+
+  it("records where translations came from by running the baseline for each language and lane", () => {
+    const { calls, translate } = harness([], LISTED);
+    expect(translate("baseline", "--site", "example", "--locale", "all", "--only", "nav.home")).toBe(0);
+    const runs = calls.filter((call) => call.args.includes("apps/site/scripts/baseline-translations.ts"));
+    expect(
+      runs.map((call) => [
+        argAfter(call.args, "--locale"),
+        argAfter(call.args, "--lane"),
+        argAfter(call.args, "--only"),
+      ]),
+    ).toEqual([
+      ["zh", "ui", "nav.home"],
+      ["zh", "site", "nav.home"],
+      ["de", "ui", "nav.home"],
+      ["de", "site", "nav.home"],
+    ]);
+    // 数据原话的键就是原话本身，没有来源可记。
+    expect(() => translate("baseline", "--site", "example", "--locale", "zh", "--lane", "values")).toThrow(
+      "数据原话不记来源",
+    );
   });
 
   it("passes the gap check through and exits non-zero when it does", () => {

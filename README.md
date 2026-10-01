@@ -36,11 +36,13 @@ pnpm wiki export --site <站点>      # 从 sites/<站点>/catalog.sqlite 导出
 3. 翻译：模板界面文字在 `apps/site/src/locales/`（德语、法语、西班牙语、日语、简体中文已译好，各站共用），站点文字放 `sites/<站点>/locales/`。翻译、补译、复核按 `.claude/skills/wiki-translate/` 里的 skill 走：
 
    ```powershell
-   pnpm wiki translate gaps     --site <站点> --locale all        # 各语言还缺哪些译文（句子、数据原话、国家写法）
-   pnpm wiki translate dispatch --site <站点> --locale zh         # 缺的部分拆成三路，派苦工翻
+   pnpm wiki translate gaps     --site <站点> --locale all        # 各语言还缺哪些译文（句子、过期的句子、数据原话、国家写法）
+   pnpm wiki translate dispatch --site <站点> --locale all        # 缺的和过期的拆成三路，派苦工翻（all：站点开了的每种外语各派一遍）
    pnpm wiki translate watch    --site <站点>                     # 等交稿，检查通过才并进译文文件
    pnpm wiki translate review   --site <站点> --locale zh         # 换一家模型复核，意见再发回原来的苦工改
    ```
+
+   外语还没上线时译文不跟着数据批次补，放出某种外语前一次补齐；`pnpm wiki export` 最后会列出各语言的译文欠账，已上线的语言有欠账时 `pnpm wiki deploy` 会停下。
 
 ## 站点仓库怎么跟模板同步
 

@@ -3,6 +3,7 @@
 //   pnpm tsx apps/site/scripts/apply-translation.ts --site <站点> --locale zh --lane ui|site|values --result <稿子.json>
 //   加 --dry-run 只检查，不写文件（苦工交稿前自己验）；加 --json 按机器能读的格式输出（翻译工具用）
 // 三路稿子：ui 是模板界面文字，site 是站点文字，values 是数据原话对照表（键是原话，值是译文）。
+// 并入 ui、site 时，也把这几句「照哪句原文翻的」记进译文文件旁边的 translated-from/<语言>.json（来源记录，用来查过期）。
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { mergeMessages } from "../src/lib/i18n/messages";
@@ -18,7 +19,9 @@ import {
   readTreeIfExists,
   repoRoot,
   siteFile,
+  siteLedgerFile,
   templateFile,
+  templateLedgerFile,
 } from "./translation-files";
 
 const LANES: readonly TranslationLane[] = ["ui", "site", "values"];
@@ -41,6 +44,7 @@ if (lane !== "ui" && locale === config.defaultLocale) throw new Error("站点默
 const templateSource = readTreeIfExists(templateFile("en"));
 const siteSource = readTreeIfExists(siteFile(siteId, config.defaultLocale));
 const target = lane === "ui" ? templateFile(locale) : siteFile(siteId, locale);
+const ledgerFile = lane === "ui" ? templateLedgerFile(locale) : siteLedgerFile(siteId, locale);
 
 let phrases: readonly ValuePhrase[] = [];
 if (lane === "values") {
@@ -55,6 +59,7 @@ const outcome = applyTranslation({
   source: lane === "ui" ? templateSource : siteSource,
   known: lane === "ui" ? templateSource : mergeMessages(templateSource, siteSource),
   current: readTreeIfExists(target),
+  ledger: readTreeIfExists(ledgerFile),
   result: readJson(path.resolve(option("result"))),
   phrases,
 });
@@ -63,6 +68,11 @@ const dryRun = hasFlag("dry-run");
 if (outcome.ok && !dryRun) {
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, `${JSON.stringify(outcome.merged, null, 2)}\n`);
+  // 数据原话这一路不记来源；界面文字和站点文字并入时，顺手记下这几句是照哪句原文翻的。
+  if (lane !== "values") {
+    mkdirSync(path.dirname(ledgerFile), { recursive: true });
+    writeFileSync(ledgerFile, `${JSON.stringify(outcome.sources, null, 2)}\n`);
+  }
 }
 
 if (hasFlag("json")) {

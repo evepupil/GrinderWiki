@@ -1,6 +1,7 @@
-import { mkdtempSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { findProjectRoot } from "../site-config.js";
 import type { CommandResult, CommandRunner } from "./runner.js";
 import type { DispatchRequest, Fleet, WorkerRow } from "./fleet.js";
 
@@ -8,6 +9,40 @@ import type { DispatchRequest, Fleet, WorkerRow } from "./fleet.js";
 
 export function temporaryDirectory(): string {
   return mkdtempSync(path.join(tmpdir(), "wiki-translate-"));
+}
+
+export interface ExtraLocale {
+  readonly code: string;
+  readonly tag: string;
+  readonly label: string;
+  /** false：站点配置里写「暂不上线」。 */
+  readonly published?: boolean;
+}
+
+/**
+ * 一个最小的项目：样例站的站点配置（可以多开几种语言）和品类定义、翻译 skill 自带的模板和语言档案、一份模板英语文字。
+ */
+export function exampleProject(extraLocales: readonly ExtraLocale[] = []): string {
+  const real = findProjectRoot();
+  const root = temporaryDirectory();
+  mkdirSync(path.join(root, "sites", "example"), { recursive: true });
+  cpSync(path.join(real, "sites", "example", "category.json"), path.join(root, "sites", "example", "category.json"));
+  const site = JSON.parse(readFileSync(path.join(real, "sites", "example", "site.json"), "utf8")) as {
+    locales: Record<string, unknown>[];
+  };
+  for (const locale of extraLocales) site.locales.push({ ...locale, units: "metric" });
+  writeFileSync(path.join(root, "sites", "example", "site.json"), JSON.stringify(site));
+  cpSync(
+    path.join(real, ".claude", "skills", "wiki-translate"),
+    path.join(root, ".claude", "skills", "wiki-translate"),
+    { recursive: true },
+  );
+  mkdirSync(path.join(root, "apps", "site", "src", "locales"), { recursive: true });
+  writeFileSync(
+    path.join(root, "apps", "site", "src", "locales", "en.json"),
+    JSON.stringify({ nav: { brands: "Brands", home: "{site} home" } }),
+  );
+  return root;
 }
 
 export interface FakeFleet extends Fleet {

@@ -1,5 +1,6 @@
 // 翻译体检（给翻译的人交稿前自己跑，翻译工具验收和查漏时也跑）：对照一种语言的模板界面文字和站点文字，
-// 列出必须改的问题和还没翻的句子；再对照导出的产品数据，列出还没有译文的数据原话和国家写法。
+// 列出必须改的问题、还没翻的句子、原文改过而译文还是旧的句子（过期，靠 translated-from 里的来源记录）；
+// 再对照导出的产品数据，列出还没有译文的数据原话和国家写法。
 // 用法（仓库根目录）：
 //   pnpm tsx apps/site/scripts/check-translations.ts --site <站点> --locale de
 //   pnpm tsx apps/site/scripts/check-translations.ts --site <站点> --locale all     默认语言以外的全部语言
@@ -9,6 +10,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { mergeMessages, lookupEntry } from "../src/lib/i18n/messages";
 import { checkTranslation } from "../src/lib/i18n/translation-check";
+import { checkSources } from "../src/lib/i18n/translation-sources";
 import { missingCountryCodes, missingValuePhrases, type ValuePhrase } from "../src/lib/i18n/value-phrases";
 import type { MessageTree } from "../src/lib/site/schema";
 import {
@@ -20,7 +22,9 @@ import {
   readTreeIfExists,
   repoRoot,
   siteFile,
+  siteLedgerFile,
   templateFile,
+  templateLedgerFile,
 } from "./translation-files";
 
 interface FileReport {
@@ -30,6 +34,11 @@ interface FileReport {
   problems: string[];
   missing: string[];
   missingPaths: string[][];
+  /** 原文改过、译文还是旧的句子（键，用点连起来）。 */
+  stale: string[];
+  stalePaths: string[][];
+  /** 有译文、但没记过是照哪句原文翻的句数（手写或手改的），查不了过期。 */
+  unrecorded: number;
 }
 
 interface LocaleReport {
@@ -57,9 +66,17 @@ const templateSource = readTreeIfExists(templateFile("en"));
 const siteSource = readTreeIfExists(siteFile(siteId, config.defaultLocale));
 const data = loadExportedData(siteId);
 
-function fileReport(label: string, source: MessageTree, file: string, tag: string, known: MessageTree): FileReport {
+function fileReport(
+  label: string,
+  source: MessageTree,
+  file: string,
+  ledgerFile: string,
+  tag: string,
+  known: MessageTree,
+): FileReport {
   const target = readTreeIfExists(file);
   const report = checkTranslation(source, target, tag, known);
+  const sources = checkSources(source, target, readTreeIfExists(ledgerFile));
   return {
     label,
     file: path.relative(repoRoot, file),
@@ -67,6 +84,9 @@ function fileReport(label: string, source: MessageTree, file: string, tag: strin
     problems: report.problems,
     missing: report.missing,
     missingPaths: report.missingPaths,
+    stale: sources.stale.map((at) => at.join(".")),
+    stalePaths: sources.stale,
+    unrecorded: sources.unrecorded.length,
   };
 }
 
@@ -77,8 +97,15 @@ function checkLocale({ code, tag }: { code: string; tag: string }): LocaleReport
     locale: code,
     tag,
     // 站点的译文也可以改写模板里的句子（例如某种语言的语法需要），所以站点文字的「已知句子」是模板加站点两份原文。
-    ui: fileReport("模板界面文字", templateSource, templateFile(code), tag, templateSource),
-    site: fileReport("站点文字", siteSource, siteFile(siteId, code), tag, mergeMessages(templateSource, siteSource)),
+    ui: fileReport("模板界面文字", templateSource, templateFile(code), templateLedgerFile(code), tag, templateSource),
+    site: fileReport(
+      "站点文字",
+      siteSource,
+      siteFile(siteId, code),
+      siteLedgerFile(siteId, code),
+      tag,
+      mergeMessages(templateSource, siteSource),
+    ),
   };
   if ("reason" in data) return { ...base, values: null, countries: null, dataNote: data.reason };
   const inSentence = lookupEntry(mergeMessages(templateTree, siteTree), ["countries", "inSentence"]);
@@ -98,11 +125,18 @@ function print(report: LocaleReport): void {
   for (const part of [report.ui, report.site]) {
     const note = part.exists ? "" : "，文件还没有";
     out(
-      `${part.label}（${part.file}）：必须改 ${String(part.problems.length)} 处，还没翻 ${String(part.missing.length)} 句${note}`,
+      `${part.label}（${part.file}）：必须改 ${String(part.problems.length)} 处，还没翻 ${String(part.missing.length)} 句，过期 ${String(part.stale.length)} 句${note}`,
     );
     part.problems.forEach((problem) => out(`  ✗ ${problem}`));
     part.missing.slice(0, SHOWN).forEach((key) => out(`  · 没翻：${key}`));
     if (part.missing.length > SHOWN) out(`  · ……还有 ${String(part.missing.length - SHOWN)} 句`);
+    part.stale.slice(0, SHOWN).forEach((key) => out(`  · 过期：${key}（原文改过，译文还是旧的）`));
+    if (part.stale.length > SHOWN) out(`  · ……还有 ${String(part.stale.length - SHOWN)} 句过期`);
+    if (part.unrecorded > 0) {
+      out(
+        `  · 有 ${String(part.unrecorded)} 句译文没记过是照哪句原文翻的（手写或手改的），查不了过期；确认都对得上现在的原文后运行 pnpm wiki translate baseline`,
+      );
+    }
   }
   if (report.values === null || report.countries === null) {
     out(`数据原话和国家写法：没查（${report.dataNote ?? ""}）`);

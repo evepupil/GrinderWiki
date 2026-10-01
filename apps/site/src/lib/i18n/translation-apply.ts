@@ -1,11 +1,13 @@
 import type { MessageTree } from "@/lib/site/schema";
 import { lookupEntry, mergeMessages } from "./messages";
 import { checkTranslation } from "./translation-check";
+import { recordSources } from "./translation-sources";
 import { missingValuePhrases, type ValuePhrase } from "./value-phrases";
 
 // 把苦工交来的译文并进这种语言的译文文件：先合并、再逐句对照原文检查，没有问题才算数。
 // 苦工只写自己那一份稿子，不碰正式的译文文件；并入的时候在这里一次查清，坏稿子进不了文件。
 // 三路稿子：模板界面文字（ui）、站点文字（site）、数据原话对照表（values）。
+// 并入界面文字、站点文字时，同时记下这几句是照哪句原文翻的（来源记录，见 translation-sources.ts），原文以后被改了能查出过期。
 
 export type TranslationLane = "ui" | "site" | "values";
 
@@ -19,6 +21,8 @@ export interface ApplyInput {
   known: MessageTree;
   /** 这种语言现在的译文文件内容；还没有文件时是空的。 */
   current: MessageTree;
+  /** 这种语言现在的来源记录（translated-from 里的文件内容）；还没有时是空的。 */
+  ledger: MessageTree;
   /** 苦工交来的稿子，还没检查过。 */
   result: unknown;
   /** 数据里的原话清单，数据原话这一路用。 */
@@ -33,6 +37,8 @@ export interface ApplyOutcome {
   warnings: string[];
   /** 并入后的整份译文，键按原文的顺序排好；不成功时是空的。 */
   merged: MessageTree;
+  /** 并入后的来源记录：这次交来的每一句都记上了是照哪句原文翻的；数据原话这一路和不成功时，没有变化。 */
+  sources: MessageTree;
   /** 这次新写或改动的句数（数据原话是条数）。 */
   changed: number;
   /** 并入后还没翻的句数（数据原话是条数）。 */
@@ -45,8 +51,8 @@ function isTree(value: unknown): value is MessageTree {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function failure(problems: string[]): ApplyOutcome {
-  return { ok: false, problems, warnings: [], merged: {}, changed: 0, stillMissing: 0 };
+function failure(problems: string[], ledger: MessageTree): ApplyOutcome {
+  return { ok: false, problems, warnings: [], merged: {}, sources: ledger, changed: 0, stillMissing: 0 };
 }
 
 /** 按字符编码排序，不受语言和系统设置影响。 */
@@ -55,7 +61,7 @@ function compareText(a: string, b: string): number {
 }
 
 export function applyTranslation(input: ApplyInput): ApplyOutcome {
-  if (!isTree(input.result)) return failure(["交来的不是一个 JSON 对象（最外层要写成 { … }）"]);
+  if (!isTree(input.result)) return failure(["交来的不是一个 JSON 对象（最外层要写成 { … }）"], input.ledger);
   return input.lane === "values" ? applyValues(input, input.result) : applyMessages(input, input.result);
 }
 
@@ -90,14 +96,15 @@ export function orderLike(reference: MessageTree, tree: MessageTree): MessageTre
 const COPIED_MIN_LENGTH = 12;
 
 function applyMessages(input: ApplyInput, result: MessageTree): ApplyOutcome {
-  if ("values" in result) return failure(["values 组不在这一路写：数据原话有专门的一路"]);
+  if ("values" in result) return failure(["values 组不在这一路写：数据原话有专门的一路"], input.ledger);
   const merged = mergeMessages(input.current, result);
   const report = checkTranslation(input.source, merged, input.tag, input.known);
-  if (report.problems.length > 0) return failure(report.problems);
+  if (report.problems.length > 0) return failure(report.problems, input.ledger);
 
   const warnings: string[] = [];
   let changed = 0;
-  for (const { path, value } of leaves(result)) {
+  const delivered = leaves(result);
+  for (const { path, value } of delivered) {
     if (!sameEntry(lookupEntry(input.current, path), value)) changed += 1;
     const original = lookupEntry(input.known, path);
     const free = path[0] === "units" || (path[0] === "countries" && path[1] === "inSentence");
@@ -111,6 +118,11 @@ function applyMessages(input: ApplyInput, result: MessageTree): ApplyOutcome {
     problems: [],
     warnings,
     merged: orderLike(input.source, merged),
+    sources: recordSources(
+      input.source,
+      input.ledger,
+      delivered.map((leaf) => leaf.path),
+    ),
     changed,
     stillMissing: report.missing.length,
   };
@@ -147,7 +159,7 @@ function applyValues(input: ApplyInput, result: MessageTree): ApplyOutcome {
       if (lost.length > 0) warnings.push(`「${original}」里的数字 ${lost.join("、")} 在译文里不见了，确认是不是有意的`);
     }
   }
-  if (problems.length > 0) return failure(problems);
+  if (problems.length > 0) return failure(problems, input.ledger);
 
   const existing = input.current["values"];
   const before = isTree(existing) ? existing : {};
@@ -159,6 +171,7 @@ function applyValues(input: ApplyInput, result: MessageTree): ApplyOutcome {
     problems: [],
     warnings,
     merged: { ...input.current, values },
+    sources: input.ledger,
     changed,
     stillMissing: missingValuePhrases(input.phrases, values).length,
   };

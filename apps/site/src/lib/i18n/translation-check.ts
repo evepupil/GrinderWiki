@@ -13,6 +13,11 @@ const GLOBAL_VARIABLES = new Set(["site", "nounOne", "nounOther", "nounA", "noun
  */
 const FREE_FORM = new Set(["values", "countries.inSentence", "countryNames", "units"]);
 
+/** 这条路径是不是各语言自己定的那几组：不逐句对照原文，也不记来源（见 translation-sources.ts）。 */
+export function isFreeForm(path: readonly string[]): boolean {
+  return FREE_FORM.has(path.join("."));
+}
+
 // ICU 句式解析出来的元素种类（@formatjs/icu-messageformat-parser 的 TYPE）。
 const ARGUMENT = 1;
 const NUMBER = 2;
