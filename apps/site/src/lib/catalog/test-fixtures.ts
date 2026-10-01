@@ -13,6 +13,7 @@ export function makeProduct(fields: Partial<Product> & { slug: string }): Produc
     specs: {},
     sources: [],
     citations: {},
+    disputed: [],
     brandCountry: null,
     ...fields,
   };

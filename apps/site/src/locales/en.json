@@ -13,7 +13,12 @@
   "format": {
     "yes": "Yes",
     "no": "No",
-    "listSeparator": ", "
+    "listSeparator": ", ",
+    "notPublished": "Not published",
+    "notPublishedHint": "The manufacturer's official materials we checked don't state this.",
+    "disputed": "Sources disagree",
+    "disputedHint": "Official sources give different values, so none is shown until it is settled.",
+    "notApplicable": "Not applicable"
   },
   "units": {
     "lb": "lb",
@@ -197,7 +202,9 @@
     "discontinued": "Discontinued",
     "availabilityUnknown": "Availability unconfirmed",
     "imageAlt": "{name}, product photo",
-    "checked": "Specs checked {date} against {count, plural, one {# source} other {# sources}}."
+    "checked": "Specs checked {date} against {count, plural, one {# source} other {# sources}}.",
+    "notPublishedList": "Not published by the manufacturer",
+    "disputedList": "Sources disagree, not shown"
   },
   "sources": {
     "mark": "Source {number}: {title}",

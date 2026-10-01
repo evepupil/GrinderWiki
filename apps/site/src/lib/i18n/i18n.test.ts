@@ -77,6 +77,7 @@ describe("translator", () => {
       display: "number",
       better: undefined,
       position: false,
+      inapplicableWhen: [],
     };
     expect(formatNumeric(en, count, { min: 61, max: 61 }).text).toBe("61");
     expect(formatNumeric(en, count, { min: 58, max: 60 }).text).toBe("58–60");

@@ -2,6 +2,7 @@
 
 import { ArrowLeftRight, ChevronDown, Plus, X } from "lucide-react";
 import { Fragment, useMemo, useRef, useState, type ReactNode } from "react";
+import { MissingValue } from "@/components/catalog/missing-value";
 import { ProductTile } from "@/components/catalog/product-tile";
 import { SourceMarks } from "@/components/catalog/source-marks";
 import { SpecLabel } from "@/components/catalog/spec-label";
@@ -11,6 +12,7 @@ import { displayOrder, paramBestLabel, paramDescription, paramName, specGroups }
 import { numberSources, type SourceNumbering } from "@/lib/catalog/sources";
 import { productHref, productName } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
+import { missingState, valueState } from "@/lib/catalog/value-status";
 import { useI18n } from "@/lib/i18n/provider";
 import type { ParamDef } from "@/lib/site/model";
 import { cn } from "@/lib/utils";
@@ -82,8 +84,11 @@ export function CompareTable({ items, onlyDifferences, onAdd, onRemove, onReplac
       >
         <div className="grid" style={template}>
           {groups.map((group) => {
+            // 每款都用不上的参数不占一行；只要有一款用得上就显示，用不上的那几款写「不适用」。
             const rows = group.params.filter(
-              (def) => !onlyDifferences || items.length < 2 || !isSameAcross(items, def.key),
+              (def) =>
+                items.some((product) => valueState(i18n.site, product, def.key) !== "notApplicable") &&
+                (!onlyDifferences || items.length < 2 || !isSameAcross(items, def.key)),
             );
             if (rows.length === 0) return null;
             const isCollapsed = collapsed.has(group.id);
@@ -163,7 +168,7 @@ function Row({
                 ) : null}
               </>
             ) : (
-              <span className="text-muted-foreground">—</span>
+              <MissingValue i18n={i18n} state={missingState(valueState(i18n.site, product, def.key))} />
             )}
           </div>
         );

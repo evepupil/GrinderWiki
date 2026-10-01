@@ -62,6 +62,8 @@ export const productSchema = z
     specs: z.record(z.string(), specSchema),
     sources: z.array(sourceSchema),
     citations: z.record(z.string(), z.array(citationSchema)),
+    /** 几个来源说法不一、暂时不显示的参数键；页面上这些参数写「来源说法不一」，其余没有值的才写「未公开」。 */
+    disputed: z.array(z.string()).default([]),
   })
   .refine(
     (p) => Object.values(p.citations).every((list) => list.every((c) => c.source < p.sources.length)),

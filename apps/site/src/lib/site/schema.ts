@@ -61,16 +61,6 @@ export const displayKindSchema = z.enum([
   "millimeters",
 ]);
 
-const parameterDisplaySchema = z
-  .object({
-    display: displayKindSchema.optional(),
-    /** 数值越大还是越小算更好：对比页标更优值、排行、同类之最按它排。 */
-    better: z.enum(["higher", "lower"]).optional(),
-    /** 参数表里是否画同类位置刻度（功能 10.1）。 */
-    position: z.boolean().optional(),
-  })
-  .strict();
-
 /**
  * 一个条件：参数 → 值。选项参数写选项值，多选参数写其中一项（包含就算），是非参数写 true/false，
  * 数值参数写 { atLeast } 或 { atMost }，比较的是数值的上限（厂家给范围时取大的一端）。
@@ -84,6 +74,18 @@ const conditionValueSchema = z.union([
     .refine((range) => range.atLeast !== undefined || range.atMost !== undefined, "至少写 atLeast 或 atMost"),
 ]);
 export const conditionSchema = z.record(paramKeySchema, conditionValueSchema);
+
+const parameterDisplaySchema = z
+  .object({
+    display: displayKindSchema.optional(),
+    /** 数值越大还是越小算更好：对比页标更优值、排行、同类之最按它排。 */
+    better: z.enum(["higher", "lower"]).optional(),
+    /** 参数表里是否画同类位置刻度（功能 10.1）。 */
+    position: z.boolean().optional(),
+    /** 满足条件的产品用不上这个参数（例如电动磨没有摇把）：产品页不显示这一行，对比页和列表里写「不适用」。 */
+    hideWhen: conditionSchema.optional(),
+  })
+  .strict();
 
 const iconNameSchema = z.string().regex(/^[a-z0-9-]+$/);
 

@@ -60,6 +60,31 @@ describe("product data files", () => {
     expect(text).toContain("## Sources");
     expect(text).toContain("1. [Acme One](https://acme.example/one)");
   });
+
+  it("list what the manufacturer left out and what sources disagree on, without the parameters this product cannot have", () => {
+    const disputed = { ...product, disputed: ["height"] };
+    const data = productJson(i18n, disputed) as {
+      notPublished: { key: string; name: string }[];
+      disputed: { key: string; name: string }[];
+    };
+    const keys = data.notPublished.map((item) => item.key);
+    expect(keys).toContain("capacity");
+    expect(keys).toContain("grind_speed");
+    expect(keys).not.toContain("height");
+    expect(keys).not.toContain("handle");
+    expect(keys).not.toContain("weight");
+    expect(data.disputed).toEqual([{ key: "height", name: "Height" }]);
+
+    const text = productMarkdown(i18n, disputed);
+    expect(text).toMatch(/### Not published by the manufacturer\n\n[^\n]*Hopper/);
+    expect(text).toMatch(/### Sources disagree, not shown\n\nHeight\n/);
+  });
+
+  it("write no disputed section when no parameter is disputed", () => {
+    const text = productMarkdown(i18n, product);
+    expect(text).toContain("### Not published by the manufacturer");
+    expect(text).not.toContain("Sources disagree");
+  });
 });
 
 describe("llms.txt", () => {

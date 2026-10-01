@@ -1,11 +1,12 @@
 import { brandHref } from "@/lib/catalog/brands";
 import { displayInline } from "@/lib/catalog/display";
-import { displayOrder, paramName, specGroups } from "@/lib/catalog/parameters";
+import { displayOrder, paramName, specGroupsFor } from "@/lib/catalog/parameters";
 import { productQuestions } from "@/lib/catalog/questions";
 import { numberSources, productCheckedAt, sourceMeta } from "@/lib/catalog/sources";
 import { productHref, productName } from "@/lib/catalog/specs";
 import { checkedSentence, productOverview, productSubtitle, summaryLine } from "@/lib/catalog/summary";
 import type { Product } from "@/lib/catalog/types";
+import { keysInState } from "@/lib/catalog/value-status";
 import { absoluteUrl } from "@/lib/i18n/paths";
 import type { I18n } from "@/lib/i18n/translator";
 
@@ -23,9 +24,19 @@ export function productMarkdownPath(product: Pick<Product, "slug">): string {
   return `/specs/${product.slug}.md`;
 }
 
+/** 这款产品参数表里没有值的参数，按状态分开列：厂家没公布的、来源说法不一先不显示的（用不上的参数不列）。 */
+function missingParams(i18n: I18n, product: Product): { notPublished: string[]; disputed: string[] } {
+  const shown = specGroupsFor(i18n, product).flatMap((group) => group.params.map((def) => def.key));
+  return {
+    notPublished: keysInState(i18n.site, product, shown, "notPublished"),
+    disputed: keysInState(i18n.site, product, shown, "disputed"),
+  };
+}
+
 export function productJson(i18n: I18n, product: Product): object {
   const config = i18n.site.config;
   const numbering = numberSources(product, displayOrder(i18n.site));
+  const missing = missingParams(i18n, product);
   const specs = i18n.site.params.flatMap((def) => {
     const spec = product.specs[def.key];
     const text = displayInline(i18n, def.key, spec);
@@ -56,6 +67,8 @@ export function productJson(i18n: I18n, product: Product): object {
     image: product.image === null ? null : absoluteUrl(config, product.image.src),
     checkedAt: productCheckedAt(product),
     specs,
+    notPublished: missing.notPublished.map((key) => ({ key, name: paramName(i18n, key) })),
+    disputed: missing.disputed.map((key) => ({ key, name: paramName(i18n, key) })),
     sources: numbering.sources.map((source) => ({
       id: source.number,
       url: source.url,
@@ -88,7 +101,7 @@ export function productMarkdown(i18n: I18n, product: Product): string {
     `- ${md(config.name)}: <${absoluteUrl(config, productHref(i18n, product))}>`,
   ];
   lines.push("", `## ${md(i18n.t("product.specifications"))}`);
-  for (const group of specGroups(i18n, [product])) {
+  for (const group of specGroupsFor(i18n, product)) {
     const rows = group.params.flatMap((def) => {
       const value = displayInline(i18n, def.key, product.specs[def.key]);
       if (value === null) return [];
@@ -96,6 +109,15 @@ export function productMarkdown(i18n: I18n, product: Product): string {
       return [`- ${md(paramName(i18n, def.key))}: ${md(value)}${marks.length > 0 ? ` ${marks.join("")}` : ""}`];
     });
     if (rows.length > 0) lines.push("", `### ${md(group.label)}`, "", ...rows);
+  }
+  const missing = missingParams(i18n, product);
+  const names = (keys: readonly string[]) =>
+    keys.map((key) => md(paramName(i18n, key))).join(md(i18n.t("format.listSeparator")));
+  if (missing.notPublished.length > 0) {
+    lines.push("", `### ${md(i18n.t("product.notPublishedList"))}`, "", names(missing.notPublished));
+  }
+  if (missing.disputed.length > 0) {
+    lines.push("", `### ${md(i18n.t("product.disputedList"))}`, "", names(missing.disputed));
   }
   const answers = productQuestions(i18n, product);
   if (answers.length > 0) {

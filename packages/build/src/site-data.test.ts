@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ProductFact, SourceEvidence } from "@wiki-forge/catalog";
-import { cleanQuote, groupSources, toSiteSpec } from "./site-data.js";
+import type { ProductFact, SourceEvidence, StoredProduct } from "@wiki-forge/catalog";
+import { cleanQuote, groupSources, toSiteProduct, toSiteSpec } from "./site-data.js";
 
 function source(url: string, excerpt: string, overrides: Partial<SourceEvidence> = {}): SourceEvidence {
   return { url, title: "Page", retrievedAt: "2026-09-29T10:00:00Z", excerpt, kind: "official", ...overrides };
@@ -70,5 +70,36 @@ describe("toSiteSpec", () => {
         },
       ),
     ).toEqual({ kind: "enum", value: "flat" });
+  });
+});
+
+describe("toSiteProduct", () => {
+  const evidence = source("https://a.com/p", "Weight 640 g");
+  const product: StoredProduct = {
+    slug: "acme-one",
+    brand: "Acme",
+    model: "One",
+    aliases: [],
+    officialUrl: "https://a.com/p",
+    marketEvidence: evidence,
+    availability: "available",
+    availabilitySource: evidence,
+    facts: { weight: { value: 640, unit: "g", sources: [evidence] } },
+    unresolvedFacts: [
+      { key: "height", candidates: [] },
+      { key: "capacity", candidates: [] },
+    ],
+    images: [],
+    relations: null,
+  };
+
+  it("lists the parameters whose sources disagree, by key only and in a stable order", () => {
+    const site = toSiteProduct(product, new Map(), null);
+    expect(site.disputed).toEqual(["capacity", "height"]);
+    expect(Object.keys(site.specs)).toEqual(["weight"]);
+  });
+
+  it("has an empty list when no parameter is disputed", () => {
+    expect(toSiteProduct({ ...product, unresolvedFacts: [] }, new Map(), null).disputed).toEqual([]);
   });
 });

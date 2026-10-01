@@ -45,6 +45,8 @@ export interface SiteProduct {
   readonly specs: Readonly<Record<string, SiteSpec>>;
   readonly sources: readonly SiteSource[];
   readonly citations: Readonly<Record<string, readonly SiteCitation[]>>;
+  /** 来源说法不一、先不上网站的参数键（只带键，不带候选值），页面上写「来源说法不一」。 */
+  readonly disputed: readonly string[];
 }
 
 /**
@@ -134,5 +136,6 @@ export function toSiteProduct(
     specs,
     sources,
     citations,
+    disputed: product.unresolvedFacts.map((fact) => fact.key).sort(),
   };
 }
