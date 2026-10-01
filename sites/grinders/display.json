@@ -59,7 +59,10 @@
     },
     "grind_speed": {
       "better": "higher",
-      "position": true
+      "position": true,
+      "hideWhen": {
+        "grinder_type": "manual"
+      }
     },
     "capacity": {
       "display": "capacity",
@@ -84,6 +87,21 @@
     },
     "rpm": {
       "position": true
+    },
+    "scale_dosing": {
+      "hideWhen": {
+        "grinder_type": "manual"
+      }
+    },
+    "settings": {
+      "hideWhen": {
+        "adjustment": "stepless"
+      }
+    },
+    "handle": {
+      "hideWhen": {
+        "grinder_type": "electric"
+      }
     }
   },
   "scenes": [
