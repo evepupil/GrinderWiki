@@ -11,7 +11,7 @@ import type { I18n } from "@/lib/i18n/translator";
 // 发布前体检会查出站点地图里有打不开的网址、或者有网页没进站点地图。对比页只在浏览器里按网址出内容，不收录。
 
 export type PageKind =
-  "home" | "product" | "brands" | "brand" | "country" | "rankings" | "ranking" | "glossary" | "term" | "about";
+  "home" | "product" | "brands" | "brand" | "country" | "rankings" | "ranking" | "glossary" | "term" | "about" | "data";
 
 export interface SitePage {
   /** 默认语言的网址路径，例如 /specs/baratza-encore/。 */
@@ -50,5 +50,6 @@ export function sitePages(i18n: I18n, products: readonly Product[], brands: read
     page("/glossary/", "glossary"),
     ...glossaryTerms(i18n).map((term) => page(`/glossary/${term.slug}/`, "term")),
     page("/about/", "about"),
+    page("/data/", "data"),
   ];
 }

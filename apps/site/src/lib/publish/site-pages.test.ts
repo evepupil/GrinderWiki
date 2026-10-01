@@ -39,6 +39,7 @@ describe("pages for search engines", () => {
     expect(paths).toContain("/rankings/");
     expect(paths).toContain("/glossary/");
     expect(paths).toContain("/about/");
+    expect(paths).toContain("/data/");
     expect(paths.some((path) => path.startsWith("/compare"))).toBe(false);
     expect(new Set(paths).size).toBe(paths.length);
     expect(pages.find((page) => page.path === "/brands/acme/")?.lastModified).toBe("2026-09-22");

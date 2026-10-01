@@ -29,6 +29,10 @@ export function SiteFooter({ i18n }: { i18n: I18n }) {
             {i18n.t("nav.about")}
           </a>
           {" · "}
+          <a href={i18n.path("/data/")} className="underline underline-offset-2 hover:text-foreground">
+            {i18n.t("nav.data")}
+          </a>
+          {" · "}
           {notice}
         </p>
         <FooterLanguage />

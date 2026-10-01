@@ -6,8 +6,9 @@ import { paramName } from "@/lib/catalog/parameters";
 import { absoluteUrl } from "@/lib/i18n/paths";
 import { rich } from "@/lib/i18n/rich";
 import type { I18n } from "@/lib/i18n/translator";
+import { datasetPaths } from "@/lib/publish/dataset";
 import { latestCheckedAt } from "@/lib/publish/site-pages";
-import { ldUrl, organizationId, websiteId } from "@/lib/publish/structured-data";
+import { datasetId, ldUrl, organizationId, websiteId } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
 
@@ -39,6 +40,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function AboutStructuredData({ i18n, intro, updated }: { i18n: I18n; intro: string; updated: string | null }) {
   const config = i18n.site.config;
   const url = ldUrl(i18n, i18n.path("/about/"));
+  const files = datasetPaths(config);
   return (
     <JsonLd
       data={{
@@ -54,6 +56,7 @@ function AboutStructuredData({ i18n, intro, updated }: { i18n: I18n; intro: stri
           },
           {
             "@type": "Dataset",
+            "@id": datasetId(i18n),
             name: i18n.t("meta.home.title"),
             description: `${intro} ${i18n.t("about.sources")}`,
             url,
@@ -63,6 +66,17 @@ function AboutStructuredData({ i18n, intro, updated }: { i18n: I18n; intro: stri
             ...(updated === null ? {} : { dateModified: updated }),
             variableMeasured: i18n.site.params.map((def) => paramName(i18n, def.key)),
             distribution: [
+              { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: absoluteUrl(config, files.specsCsv) },
+              {
+                "@type": "DataDownload",
+                encodingFormat: "text/csv",
+                contentUrl: absoluteUrl(config, files.sourcesCsv),
+              },
+              {
+                "@type": "DataDownload",
+                encodingFormat: "application/json",
+                contentUrl: absoluteUrl(config, files.json),
+              },
               {
                 "@type": "DataDownload",
                 encodingFormat: "text/markdown",
@@ -127,6 +141,11 @@ export function AboutPage({ locale }: { locale?: string }) {
               ),
               summary: (content) => (
                 <a href="/llms.txt" className={linkClass}>
+                  {content}
+                </a>
+              ),
+              download: (content) => (
+                <a href={i18n.path("/data/")} className={linkClass}>
                   {content}
                 </a>
               ),

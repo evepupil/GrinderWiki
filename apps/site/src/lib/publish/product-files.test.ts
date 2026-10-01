@@ -107,6 +107,11 @@ describe("llms.txt", () => {
     expect(text).toContain(`- [Acme One [Pro]](${ORIGIN}/specs/acme-one/)`);
     expect(text).toContain(`([Markdown](${ORIGIN}/specs/acme-one.md), [JSON](${ORIGIN}/specs/acme-one.json))`);
     expect(text).toContain(`## Optional\n\n- [llms-full.txt](${ORIGIN}/llms-full.txt)`);
+    // 数据页和整库下载的三个文件也列出来，给 AI 和程序找
+    expect(text).toContain(`- [Data](${ORIGIN}/data/)`);
+    expect(text).toContain(`${ORIGIN}/data/${i18n.site.config.id}.csv`);
+    expect(text).toContain(`${ORIGIN}/data/${i18n.site.config.id}-sources.csv`);
+    expect(text).toContain(`${ORIGIN}/data/${i18n.site.config.id}.json`);
   });
 
   it("puts every product's full text after the same opening, one heading level down", () => {
