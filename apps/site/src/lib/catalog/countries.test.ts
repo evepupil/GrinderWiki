@@ -57,6 +57,15 @@ describe("country names and links", () => {
     expect(countryInSentence(en, "US")).toBe("the United States");
     expect(countryInSentence(en, "IT")).toBe("Italy");
   });
+
+  it("lets a language rewrite the system's name for a country, and only that country", () => {
+    const rewritten = testI18n("de", { countryNames: { IT: "Bella Italia" } });
+    expect(countryName(rewritten, "IT")).toBe("Bella Italia");
+    expect(countryName(rewritten, "DE")).toBe("Deutschland");
+    // 没有改写的语言和国家照旧用系统自带的名字。
+    expect(countryName(de, "IT")).toBe("Italien");
+    expect(countryName(en, "IT")).toBe("Italy");
+  });
 });
 
 describe("countriesOf", () => {

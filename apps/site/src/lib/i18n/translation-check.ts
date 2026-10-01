@@ -9,9 +9,9 @@ import type { MessageTree } from "@/lib/site/schema";
 const GLOBAL_VARIABLES = new Set(["site", "nounOne", "nounOther", "nounA", "nounTitle", "nounTitleOne"]);
 /**
  * 这几组由各语言自己定，不和原文逐键对照：数据原话的对照表、国家放进句子里的写法（各语言要列的国家不同）、
- * 单位符号（例如德语要多写一个 rpm）。
+ * 改写系统自带国家名的写法、单位符号（例如德语要多写一个 rpm）。
  */
-const FREE_FORM = new Set(["values", "countries.inSentence", "units"]);
+const FREE_FORM = new Set(["values", "countries.inSentence", "countryNames", "units"]);
 
 // ICU 句式解析出来的元素种类（@formatjs/icu-messageformat-parser 的 TYPE）。
 const ARGUMENT = 1;

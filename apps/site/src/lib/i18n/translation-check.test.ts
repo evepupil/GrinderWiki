@@ -52,6 +52,12 @@ describe("checkTranslation", () => {
     ).toBe(false);
   });
 
+  it("lets a language add country spellings the original does not have", () => {
+    const report = checkTranslation(source, { countryNames: { TW: "中国台湾" } }, "zh-CN");
+    expect(report.problems).toEqual([]);
+    expect(report.missing.some((key) => key.startsWith("countryNames"))).toBe(false);
+  });
+
   it("keeps the path segments apart when a key itself contains a dot", () => {
     const report = checkTranslation({ filters: { weight: { options: { "0.5-2": "0.5–2 kg" } } } }, {}, "de-DE");
     expect(report.missing).toEqual(["filters.weight.options.0.5-2"]);

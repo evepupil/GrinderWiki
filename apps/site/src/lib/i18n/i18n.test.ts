@@ -25,6 +25,11 @@ describe("mergeMessages", () => {
     });
     expect(client).toEqual({ nav: { brands: "Brands" }, params: { weight: { name: "Weight" } } });
   });
+
+  it("keeps the country spellings, which the filter panel and the home page read in the browser", () => {
+    const client = clientMessages({ countries: { inSentence: { US: "the US" } }, countryNames: { TW: "中国台湾" } });
+    expect(client).toEqual({ countryNames: { TW: "中国台湾" } });
+  });
 });
 
 describe("translator", () => {
