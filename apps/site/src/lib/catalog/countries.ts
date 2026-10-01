@@ -22,9 +22,13 @@ function regionName(tag: string, code: string): string {
   return names.of(code) ?? code;
 }
 
-/** 国家代码对应的国家名，例如 IT → Italy（英语）、Italien（德语）。 */
+/**
+ * 国家代码对应的国家名，例如 IT → Italy（英语）、Italien（德语）。
+ * 语言文字的 countryNames 组可以按国家代码改写系统自带的写法（例如中文把台湾写成中国台湾）；
+ * 这一组要在浏览器端也能用，筛选面板、首页「按国家看」都在浏览器里取国家名。
+ */
 export function countryName(i18n: I18n, code: string): string {
-  return regionName(i18n.locale.tag, code);
+  return i18n.maybe(["countryNames", code]) ?? regionName(i18n.locale.tag, code);
 }
 
 /** 国家页网址片段，按默认语言的国家名取，各语言共用，例如 US → united-states。 */

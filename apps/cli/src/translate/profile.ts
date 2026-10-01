@@ -25,6 +25,8 @@ export interface LanguageProfile {
   readonly address: string;
   /** 国家名放进句子里的写法要求；null 表示直接用系统自带的国家名，不用写这一组。 */
   readonly countries: string | null;
+  /** 要和系统自带国家名不同的写法：国家代码 → 写法，例如中文把 TW 写成「中国台湾」；没有就是空的。 */
+  readonly countryNames: Readonly<Record<string, string>>;
   /** 这种语言特有的别的要求（标点、空格、量词……），逐条写进任务书，复核也按它查。 */
   readonly notes: readonly string[];
 }
@@ -54,6 +56,16 @@ export function loadProfile(projectRoot: string, locale: string): LanguageProfil
   const countries = record["countries"];
   if (countries !== null && typeof countries !== "string")
     throw new Error(`语言档案 ${file} 的「countries」要写成一段文字，或者 null`);
+  const rawCountryNames = record["countryNames"];
+  const countryNames = rawCountryNames === undefined ? {} : rawCountryNames;
+  if (
+    typeof countryNames !== "object" ||
+    countryNames === null ||
+    Array.isArray(countryNames) ||
+    !Object.values(countryNames).every((name) => typeof name === "string")
+  ) {
+    throw new Error(`语言档案 ${file} 的「countryNames」要写成 { 国家代码: 写法 }`);
+  }
   const notes = record["notes"];
   if (!Array.isArray(notes) || !notes.every((note): note is string => typeof note === "string")) {
     throw new Error(`语言档案 ${file} 的「notes」要写成一列文字`);
@@ -72,6 +84,7 @@ export function loadProfile(projectRoot: string, locale: string): LanguageProfil
     plural: text(record, "plural", file),
     address: text(record, "address", file),
     countries,
+    countryNames: countryNames as Readonly<Record<string, string>>,
     notes,
   };
 }

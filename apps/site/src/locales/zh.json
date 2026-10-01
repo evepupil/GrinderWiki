@@ -289,5 +289,8 @@
     "title": "找不到此页面",
     "links": "实用链接",
     "headTo": "或前往"
+  },
+  "countryNames": {
+    "TW": "中国台湾"
   }
 }
