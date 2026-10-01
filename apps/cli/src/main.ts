@@ -2,7 +2,7 @@
 import { runBackup } from "./commands/backup.js";
 import { checkFile, formatCheckedFile } from "./commands/check.js";
 import { runDeploy } from "./commands/deploy.js";
-import { runExport, translationDebtLines } from "./commands/export.js";
+import { runExport, sourceAgeReport, translationDebtLines } from "./commands/export.js";
 import { runFacts } from "./commands/facts.js";
 import { runIngest } from "./commands/ingest.js";
 import { runRemove } from "./commands/remove.js";
@@ -158,6 +158,7 @@ async function main(argv: readonly string[]): Promise<number> {
         process.stdout.write(`  - ${skipped.slug}：${skipped.reasons.join("；")}\n`);
       if (result.hiddenImages > 0) process.stdout.write(`images.json 藏起 ${String(result.hiddenImages)} 张产品图\n`);
       for (const problem of result.imageProblems) process.stdout.write(`  ! images.json ${problem}\n`);
+      for (const line of sourceAgeReport(site, result.sourceAges)) process.stdout.write(`${line}\n`);
       for (const line of translationDebtLines(site)) process.stdout.write(`${line}\n`);
       return 0;
     }
