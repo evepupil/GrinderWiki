@@ -94,12 +94,46 @@ describe("toSiteProduct", () => {
   };
 
   it("lists the parameters whose sources disagree, by key only and in a stable order", () => {
-    const site = toSiteProduct(product, new Map(), null);
+    const site = toSiteProduct(product, new Map(), []);
     expect(site.disputed).toEqual(["capacity", "height"]);
     expect(Object.keys(site.specs)).toEqual(["weight"]);
   });
 
   it("has an empty list when no parameter is disputed", () => {
-    expect(toSiteProduct({ ...product, unresolvedFacts: [] }, new Map(), null).disputed).toEqual([]);
+    expect(toSiteProduct({ ...product, unresolvedFacts: [] }, new Map(), []).disputed).toEqual([]);
+  });
+});
+
+describe("toSiteProduct images", () => {
+  const evidence = source("https://a.com/p", "Weight 640 g");
+  const product: StoredProduct = {
+    slug: "acme-one",
+    brand: "Acme",
+    model: "One",
+    aliases: [],
+    officialUrl: "https://a.com/p",
+    marketEvidence: evidence,
+    availability: "available",
+    availabilitySource: evidence,
+    facts: {},
+    unresolvedFacts: [],
+    images: [],
+    relations: null,
+  };
+  const photo = (src: string) => ({ src, width: 800, height: 600, alt: "Front", opaque: true, background: "#ffffff" });
+
+  it("uses the first photo as the main image and keeps all of them in order", () => {
+    const site = toSiteProduct(product, new Map(), [
+      photo("/products/acme-one.webp"),
+      photo("/products/acme-one.2.webp"),
+    ]);
+    expect(site.image?.src).toBe("/products/acme-one.webp");
+    expect(site.gallery.map((image) => image.src)).toEqual(["/products/acme-one.webp", "/products/acme-one.2.webp"]);
+  });
+
+  it("has no main image and an empty gallery without photos", () => {
+    const site = toSiteProduct(product, new Map(), []);
+    expect(site.image).toBeNull();
+    expect(site.gallery).toEqual([]);
   });
 });

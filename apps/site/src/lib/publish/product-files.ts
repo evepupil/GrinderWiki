@@ -1,5 +1,6 @@
 import { brandHref } from "@/lib/catalog/brands";
 import { displayInline } from "@/lib/catalog/display";
+import { productImages } from "@/lib/catalog/gallery";
 import { displayOrder, paramName, specGroupsFor } from "@/lib/catalog/parameters";
 import { productQuestions } from "@/lib/catalog/questions";
 import { numberSources, productCheckedAt, sourceMeta } from "@/lib/catalog/sources";
@@ -65,6 +66,7 @@ export function productJson(i18n: I18n, product: Product): object {
     availability: product.availability,
     officialUrl: product.officialUrl,
     image: product.image === null ? null : absoluteUrl(config, product.image.src),
+    images: productImages(product).map((image) => absoluteUrl(config, image.src)),
     checkedAt: productCheckedAt(product),
     specs,
     notPublished: missing.notPublished.map((key) => ({ key, name: paramName(i18n, key) })),

@@ -61,6 +61,19 @@ describe("product data files", () => {
     expect(text).toContain("1. [Acme One](https://acme.example/one)");
   });
 
+  it("list every photo in the JSON file with the main photo first, and keep the main photo's own field", () => {
+    const photo = (src: string) => ({ src, width: 800, height: 600, alt: "Front", opaque: true, background: null });
+    const withPhotos = {
+      ...product,
+      image: photo("/products/acme-one.webp"),
+      gallery: [photo("/products/acme-one.webp"), photo("/products/acme-one.2.webp")],
+    };
+    const data = productJson(i18n, withPhotos) as { image: string; images: string[] };
+    expect(data.image).toBe(`${ORIGIN}/products/acme-one.webp`);
+    expect(data.images).toEqual([`${ORIGIN}/products/acme-one.webp`, `${ORIGIN}/products/acme-one.2.webp`]);
+    expect((productJson(i18n, product) as { images: string[] }).images).toEqual([]);
+  });
+
   it("list what the manufacturer left out and what sources disagree on, without the parameters this product cannot have", () => {
     const disputed = { ...product, disputed: ["height"] };
     const data = productJson(i18n, disputed) as {

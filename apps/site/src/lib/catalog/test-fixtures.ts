@@ -10,6 +10,7 @@ export function makeProduct(fields: Partial<Product> & { slug: string }): Produc
     availability: "available",
     officialUrl: "https://example.com/grinder",
     image: null,
+    gallery: [],
     specs: {},
     sources: [],
     citations: {},
