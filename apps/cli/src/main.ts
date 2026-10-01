@@ -130,6 +130,8 @@ async function main(argv: readonly string[]): Promise<number> {
       process.stdout.write(`导出 ${String(result.exported)} 款到网站数据，跳过 ${String(result.skipped.length)} 款\n`);
       for (const skipped of result.skipped)
         process.stdout.write(`  - ${skipped.slug}：${skipped.reasons.join("；")}\n`);
+      if (result.hiddenImages > 0) process.stdout.write(`images.json 藏起 ${String(result.hiddenImages)} 张产品图\n`);
+      for (const problem of result.imageProblems) process.stdout.write(`  ! images.json ${problem}\n`);
       return 0;
     }
     case "remove": {

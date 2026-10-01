@@ -131,6 +131,7 @@ export async function exportSiteData(
 }
 
 export { cleanQuote, groupSources, toSiteProduct, toSiteSpec } from "./site-data.js";
+export { hideImages, MIN_HIDE_PREFIX, type HideResult, type ImageHideList } from "./image-hide.js";
 export type { SiteProduct, SiteSource, SiteSpec } from "./site-data.js";
 export { markTone, type SiteBrandMark } from "./brand-marks.js";
 export { buildSiteBundle, writeSiteBundle, SITE_BUNDLE_FORMAT } from "./site-bundle.js";
