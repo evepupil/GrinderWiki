@@ -106,7 +106,16 @@ export function paramOf(site: SiteModel, key: string): ParamDef {
   return def;
 }
 
-const NUMERIC: ReadonlySet<DisplayKind> = new Set(["number", "year", "mass", "capacity", "length", "millimeters"]);
+const NUMERIC: ReadonlySet<DisplayKind> = new Set([
+  "number",
+  "year",
+  "mass",
+  "capacity",
+  "length",
+  "millimeters",
+  "currency",
+  "years",
+]);
 
 export function isNumeric(def: ParamDef): boolean {
   return def.type === "number" && NUMERIC.has(def.display);

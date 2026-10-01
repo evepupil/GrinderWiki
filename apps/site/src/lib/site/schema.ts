@@ -44,7 +44,8 @@ const parameterSchema = z.object({
 /**
  * 参数在网页上的显示方式。不写时按类型推：选项、多选、是非、文字、国家、网址、年份；
  * 数值按存储单位推：克是重量（mass），毫米是尺寸（length），其他单位原样带单位显示（number）。
- * capacity 是按盎司和克显示的容量，millimeters 是不换算、一律写毫米的尺寸（例如磨盘直径）。
+ * capacity 是按盎司和克显示的容量，millimeters 是不换算、一律写毫米的尺寸（例如磨盘直径）；
+ * currency 是美元价格（存储单位 USD，按语言写货币符号），years 是年数（保修期限，带「year / years」）。
  */
 export const displayKindSchema = z.enum([
   "option",
@@ -59,6 +60,8 @@ export const displayKindSchema = z.enum([
   "capacity",
   "length",
   "millimeters",
+  "currency",
+  "years",
 ]);
 
 /**

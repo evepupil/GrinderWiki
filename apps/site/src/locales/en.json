@@ -18,7 +18,8 @@
     "notPublishedHint": "The manufacturer's official materials we checked don't state this.",
     "disputed": "Sources disagree",
     "disputedHint": "Official sources give different values, so none is shown until it is settled.",
-    "notApplicable": "Not applicable"
+    "notApplicable": "Not applicable",
+    "years": "{count, plural, one {year} other {years}}"
   },
   "units": {
     "lb": "lb",
