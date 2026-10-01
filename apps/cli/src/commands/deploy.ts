@@ -29,7 +29,7 @@ import { readNotifiedPages, writeNotifiedPages } from "../release-state.js";
 import type { SiteContext } from "../site-config.js";
 import { collectDebtRows, liveDebtLines, untranslatedBlock } from "../translate/debt.js";
 import { runCommand, type CommandRunner } from "../translate/runner.js";
-import { runExport } from "./export.js";
+import { runExport, sourceAgeReport } from "./export.js";
 
 // 发布一个站（功能 15.7）：从主库导出 → 已上线的语言译文欠账清零才往下走 → 只带已上线的语言构建 → 发布前体检 → 上传 → 打开几页抽查；
 // 发到正式版本、正式域名也接上了时，再抽查正式域名，并把变了的网页通知搜索引擎（IndexNow）。
@@ -151,6 +151,8 @@ export async function runDeploy(site: SiteContext, options: DeployOptions, log: 
       .map((locale) => locale.label)
       .join("、")}`,
   );
+  // 标价这类会变的参数，来源太旧就提醒一句（只提醒，不拦发布）。
+  for (const line of sourceAgeReport(site, exported.sourceAges)) log(line);
   checkTranslations(site, options, log);
   buildRelease(site, log);
   // IndexNow 的钥匙文件：证明网站是我们的，放在根目录。
