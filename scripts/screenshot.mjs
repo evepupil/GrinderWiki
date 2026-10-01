@@ -6,7 +6,7 @@
 // - 站点自己的页面：sites/<站点>/screens.mjs（可以没有），写指定型号、筛选组合、要点按钮的场景；
 //   名字和通用页面相同时以站点的为准。
 // 用法：node scripts/screenshot.mjs [--locale de] [页面名...]，截图在 artifacts/screens/。
-// 加 --locale 时截这种语言的同一批页面（网址前面加语言前缀，文件名后面加语言），要点按钮的场景跳过（按钮文字随语言变）。
+// 加 --locale 时截这种语言的同一批页面（网址前面加语言前缀，文件名后面加语言），要点按钮的场景跳过（按钮文字随语言变；语言菜单的两个场景按图标找按钮，标了 localeSafe，各语言下都截）。
 import { chromium } from "playwright";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -72,6 +72,18 @@ function genericScenes(bundle) {
     "about-dark": { context: dark, path: "/about/" },
     "notfound-desktop": { context: desktop, path: "/no-such-page/" },
   };
+  // 语言菜单点开的样子：顶栏的地球按钮、页脚的语言名。只开一种语言的站没有菜单。
+  // 按图标找按钮，不看文字，各语言页面的按钮都是同一个地球；各语言下都能截，所以标 localeSafe。
+  if (bundle.site.locales.length > 1) {
+    const openLanguageMenu = (where) => async (page) => {
+      const button = page.locator(`${where} button:has(svg.lucide-globe)`).first();
+      await button.scrollIntoViewIfNeeded();
+      await button.click();
+      await page.waitForTimeout(600);
+    };
+    scenes["language-menu-header"] = { context: desktop, path: "/", act: openLanguageMenu("header"), localeSafe: true };
+    scenes["language-menu-footer"] = { context: desktop, path: "/", act: openLanguageMenu("footer"), localeSafe: true };
+  }
   const firstScene = bundle.display.scenes[0]?.id;
   if (firstScene !== undefined) {
     scenes["results-desktop"] = { context: desktop, path: `/?c=${firstScene}` };
@@ -129,7 +141,7 @@ const localeIndex = args.indexOf("--locale");
 const locale = localeIndex === -1 ? null : args[localeIndex + 1];
 const wanted = args.filter((_, index) => localeIndex === -1 || (index !== localeIndex && index !== localeIndex + 1));
 const names = (wanted.length > 0 ? wanted : Object.keys(SCENES)).filter(
-  (name) => locale === null || !SCENES[name]?.act,
+  (name) => locale === null || !SCENES[name]?.act || SCENES[name]?.localeSafe === true,
 );
 mkdirSync(SHOT_DIR, { recursive: true });
 

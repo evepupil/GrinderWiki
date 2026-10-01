@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "cn";
-import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
+import { DropdownMenu as DropdownMenuPrimitive, Slot } from "radix-ui";
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
@@ -94,7 +94,7 @@ function DropdownMenuCheckboxItem({
           <CheckIcon />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
-      {children}
+      <Slot.Slottable>{children}</Slot.Slottable>
     </DropdownMenuPrimitive.CheckboxItem>
   );
 }
@@ -129,7 +129,8 @@ function DropdownMenuRadioItem({
           <CheckIcon />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
-      {children}
+      {/* 用 asChild 把选项变成链接时（语言菜单），打勾的小图标要和链接文字一起放进链接里：Radix 只允许「变成」一个子元素，用 Slottable 标出哪个是链接，别的并排元素会被收进它里面。 */}
+      <Slot.Slottable>{children}</Slot.Slottable>
     </DropdownMenuPrimitive.RadioItem>
   );
 }
