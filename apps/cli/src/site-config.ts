@@ -23,6 +23,8 @@ export interface SiteContext {
   readonly displayFile: string;
   readonly localesDirectory: string;
   readonly brandDirectory: string;
+  /** 导出时不放上网站的产品图（images.json，可以没有）。 */
+  readonly imageHideFile: string;
   /** 网站读取的产品数据、站点包和网页图片目录。 */
   readonly siteDataFile: string;
   readonly siteBundleFile: string;
@@ -84,6 +86,7 @@ export function loadSiteContext(siteId: string, projectRoot = findProjectRoot())
     displayFile: path.join(siteDirectory, "display.json"),
     localesDirectory: path.join(siteDirectory, "locales"),
     brandDirectory: path.join(siteDirectory, "brand"),
+    imageHideFile: path.join(siteDirectory, "images.json"),
     siteDataFile: path.join(projectRoot, "apps", "site", "src", "data", "catalog.json"),
     siteBundleFile: path.join(projectRoot, "apps", "site", "src", "data", "site.json"),
     siteIconFile: path.join(projectRoot, "apps", "site", "public", "icon.svg"),
