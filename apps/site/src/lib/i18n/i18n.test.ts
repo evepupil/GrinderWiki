@@ -1,4 +1,10 @@
 import { describe, expect, it } from "vitest";
+import deMessages from "@/locales/de.json";
+import enMessages from "@/locales/en.json";
+import esMessages from "@/locales/es.json";
+import frMessages from "@/locales/fr.json";
+import jaMessages from "@/locales/ja.json";
+import zhMessages from "@/locales/zh.json";
 import type { ParamDef } from "@/lib/site/model";
 import { testI18n, testSite as site } from "@/lib/site/test-site";
 import { clientMessages, lookupText, mergeMessages } from "./messages";
@@ -113,6 +119,19 @@ describe("translator", () => {
     const parts = en.parts("product.madeBy", { brand: "Niche" }, { link: (chunks) => ({ link: chunks }) });
     expect(parts).toEqual(["Made by ", { link: ["Niche"] }]);
   });
+});
+
+describe("warranty unit words in every shipped language", () => {
+  // 代码自己写「数字 + 空格」，再接上单位词；译文里带了 # 就会变成「2 2 年」。
+  const languages = { en: enMessages, de: deMessages, es: esMessages, fr: frMessages, ja: jaMessages, zh: zhMessages };
+
+  for (const [code, messages] of Object.entries(languages)) {
+    it(`${code} has both words and keeps the number out of them`, () => {
+      expect(messages.format.years).not.toContain("#");
+      expect(messages.format.months).toBeDefined();
+      expect(messages.format.months).not.toContain("#");
+    });
+  }
 });
 
 describe("localized paths", () => {

@@ -13,7 +13,14 @@
   "format": {
     "yes": "はい",
     "no": "いいえ",
-    "listSeparator": "、"
+    "listSeparator": "、",
+    "notPublished": "未公表",
+    "notPublishedHint": "確認したメーカーの公式資料には記載がありません。",
+    "disputed": "情報に相違あり",
+    "disputedHint": "公式情報で値が異なるため、確認できるまで表示していません。",
+    "notApplicable": "該当なし",
+    "years": "{count, plural, other {年}}",
+    "months": "{count, plural, other {か月}}"
   },
   "units": {
     "lb": "lb",
@@ -71,6 +78,10 @@
     "about": {
       "title": "{site}について",
       "description": "{site}に掲載している{nounOne}の仕様の出典、確認のしかた、訂正の依頼方法を説明します。"
+    },
+    "data": {
+      "title": "{site}のデータをダウンロード",
+      "description": "すべての{nounOne}の仕様と出典ページをCSVまたはJSONでダウンロードできます。"
     }
   },
   "common": {
@@ -88,7 +99,8 @@
     "compare": "比較",
     "mainMenu": "メインメニュー",
     "language": "言語",
-    "about": "このサイトについて"
+    "about": "このサイトについて",
+    "data": "データ"
   },
   "footer": {
     "notice": "© {year} {site} · 製品名と画像の権利は各メーカーに帰属します · <link>削除を依頼</link>"
@@ -183,8 +195,13 @@
     "userManual": "取扱説明書",
     "keySpecs": "主な仕様",
     "viewPhoto": "写真を表示",
+    "viewPhotos": "{count}枚の写真を見る",
     "viewLarger": "{name}の拡大写真を表示",
     "closePhoto": "写真を閉じる",
+    "previousPhoto": "前の写真",
+    "nextPhoto": "次の写真",
+    "showPhoto": "写真{number}を表示",
+    "photoAlt": "{name}、全{total}枚中{number}枚目の写真",
     "share": "共有",
     "linkCopied": "リンクをコピーしました",
     "specifications": "仕様",
@@ -198,7 +215,9 @@
     "discontinued": "販売終了",
     "availabilityUnknown": "販売状況不明",
     "imageAlt": "{name}の製品写真",
-    "checked": "{date}に{count, plural, other {#件}}の出典と照合済み。"
+    "checked": "{date}に{count, plural, other {#件}}の出典と照合済み。",
+    "notPublishedList": "メーカー未公表",
+    "disputedList": "情報源に相違あり、非表示"
   },
   "sources": {
     "mark": "出典{number}：{title}",
@@ -240,6 +259,9 @@
   },
   "countries": {
     "inSentence": {
+      "GB": "イギリス",
+      "NL": "オランダ",
+      "US": "アメリカ",
       "AT": "オーストリア",
       "AU": "オーストラリア",
       "BE": "ベルギー",
@@ -250,16 +272,13 @@
       "DK": "デンマーク",
       "ES": "スペイン",
       "FR": "フランス",
-      "GB": "イギリス",
       "IT": "イタリア",
       "JP": "日本",
       "KR": "韓国",
       "LI": "リヒテンシュタイン",
-      "NL": "オランダ",
       "NZ": "ニュージーランド",
       "SE": "スウェーデン",
-      "TW": "台湾",
-      "US": "アメリカ"
+      "TW": "台湾"
     }
   },
   "phrases": {
@@ -301,8 +320,24 @@
     "contactHeading": "訂正と削除の依頼",
     "contact": "値の誤りを見つけたときや、製品画像の削除を希望されるときは、<link>{email}</link>までご連絡ください。",
     "dataHeading": "プログラムとAI向けのデータ",
-    "data": "カタログ全体をプレーンテキストの<full>llms-full.txt</full>で、概要を<summary>llms.txt</summary>で公開しています。各製品ページと同じデータを、JSONファイルとMarkdownファイルでも用意しています。",
+    "data": "カタログ全体はプレーンテキストの<full>llms-full.txt</full>で、概要は<summary>llms.txt</summary>で確認できます。各{nounOne}のページには、同じデータをJSONファイルとMarkdownファイルでも掲載しています。すべての仕様と出典は、<download>CSVおよびJSONファイルでダウンロード</download>できます。",
     "updated": "最終更新：{date}"
+  },
+  "data": {
+    "heading": "データをダウンロード",
+    "intro": "{brands, plural, other {#ブランド}}の{products, plural, other {#台の{nounOther}}}のすべての仕様と各値の出典ページを、スプレッドシートで開いたりプログラムに読み込んだりできるファイルで提供します。",
+    "specsName": "仕様 · CSV",
+    "specsText": "各{nounOne}ごとに行を分け、仕様ごとに列を分けます。ExcelやGoogleスプレッドシートで開けます。",
+    "sourcesName": "出典 · CSV",
+    "sourcesText": "値ごとに行を分け、出典ページ、情報源の種類、確認日を記載します。",
+    "jsonName": "すべて · JSON",
+    "jsonText": "仕様、単位、出典、仕様定義を同じファイルにまとめています。プログラム向けです。",
+    "download": "ダウンロード",
+    "readingHeading": "ファイルの読み方",
+    "reading": "数値にはメートル法の単位を使用し、範囲は「最小値-最大値」の形式で表記します。空欄は、確認したメーカーの公式資料に値の記載がないか、情報源間で見解が異なることを示します。どちらかはnot_published列とdisputed列で確認できます。",
+    "termsHeading": "データの利用",
+    "terms": "自由にご利用いただけます。{site}をクレジット表記し、{nounOne}のページへリンクしてください。数値はメーカーの公開ページに基づいています。参考にする前に、出典リンクをご確認ください。",
+    "columns": "すべての列"
   },
   "llms": {
     "pages": "ページ",

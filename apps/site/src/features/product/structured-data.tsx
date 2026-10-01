@@ -13,7 +13,7 @@ import { breadcrumbList, ldUrl, websiteId } from "@/lib/publish/structured-data"
 
 /**
  * 给搜索引擎和 AI 看的结构化数据（功能 12.5）：这一页（数据最近核对的日期）、产品和参数、面包屑、问答。
- * 网址都是带正式域名的完整网址；不收价格，所以没有报价和评分。
+ * 网址都是带正式域名的完整网址；官方建议零售价只是一项参数、不是报价，所以不写价格；也没有评分。
  */
 export function ProductStructuredData({
   i18n,

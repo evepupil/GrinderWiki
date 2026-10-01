@@ -13,7 +13,14 @@
   "format": {
     "yes": "Oui",
     "no": "Non",
-    "listSeparator": ", "
+    "listSeparator": ", ",
+    "notPublished": "Non indiqué",
+    "notPublishedHint": "Les documents officiels du fabricant consultés ne précisent pas cette information.",
+    "disputed": "Sources divergentes",
+    "disputedHint": "Les sources officielles indiquent des valeurs différentes. Aucune valeur n’est affichée tant que le désaccord n’est pas résolu.",
+    "notApplicable": "Sans objet",
+    "years": "{count, plural, one {an} other {ans}}",
+    "months": "{count, plural, other {mois}}"
   },
   "units": {
     "lb": "lb",
@@ -71,6 +78,10 @@
     "about": {
       "title": "À propos de {site}",
       "description": "D’où viennent les caractéristiques des {nounOther} sur {site}, comment elles sont vérifiées et comment signaler une erreur."
+    },
+    "data": {
+      "title": "Télécharger les données de {site}",
+      "description": "Téléchargez les caractéristiques de chaque {nounOne} ainsi que la page source, au format CSV ou JSON."
     }
   },
   "common": {
@@ -88,7 +99,8 @@
     "compare": "Comparer",
     "mainMenu": "Menu principal",
     "language": "Langue",
-    "about": "À propos"
+    "about": "À propos",
+    "data": "Données"
   },
   "footer": {
     "notice": "© {year} {site} · Les noms et images des produits appartiennent à leurs fabricants · <link>Demander le retrait</link>"
@@ -183,8 +195,13 @@
     "userManual": "Manuel d’utilisation",
     "keySpecs": "Caractéristiques clés",
     "viewPhoto": "Voir la photo",
+    "viewPhotos": "Voir {count} photos",
     "viewLarger": "Voir une photo plus grande de {name}",
     "closePhoto": "Fermer la photo",
+    "previousPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "showPhoto": "Afficher la photo {number}",
+    "photoAlt": "{name}, photo {number} sur {total}",
     "share": "Partager",
     "linkCopied": "Lien copié",
     "specifications": "Caractéristiques",
@@ -198,7 +215,9 @@
     "discontinued": "Modèle arrêté",
     "availabilityUnknown": "Disponibilité non confirmée",
     "imageAlt": "{name}, photo du produit",
-    "checked": "Caractéristiques vérifiées le {date} auprès de {count, plural, one {# source} other {# sources}}."
+    "checked": "Caractéristiques vérifiées le {date} auprès de {count, plural, one {# source} other {# sources}}.",
+    "notPublishedList": "Non indiqué par le fabricant",
+    "disputedList": "Sources divergentes, valeur non affichée"
   },
   "sources": {
     "mark": "Source {number} : {title}",
@@ -240,6 +259,9 @@
   },
   "countries": {
     "inSentence": {
+      "GB": "du Royaume-Uni",
+      "NL": "des Pays-Bas",
+      "US": "des États-Unis",
       "AT": "d’Autriche",
       "AU": "d’Australie",
       "BE": "de Belgique",
@@ -250,16 +272,13 @@
       "DK": "du Danemark",
       "ES": "d’Espagne",
       "FR": "de France",
-      "GB": "du Royaume-Uni",
       "IT": "d’Italie",
       "JP": "du Japon",
       "KR": "de Corée du Sud",
       "LI": "du Liechtenstein",
-      "NL": "des Pays-Bas",
       "NZ": "de Nouvelle-Zélande",
       "SE": "de Suède",
-      "TW": "de Taïwan",
-      "US": "des États-Unis"
+      "TW": "de Taïwan"
     }
   },
   "phrases": {
@@ -301,8 +320,24 @@
     "contactHeading": "Corrections et retrait",
     "contact": "Une valeur erronée, ou une image de produit à retirer ? Écrivez à <link>{email}</link>.",
     "dataHeading": "Données pour les programmes et l’IA",
-    "data": "Le catalogue complet est disponible en texte brut dans <full>llms-full.txt</full>, avec une présentation dans <summary>llms.txt</summary>. Chaque fiche produit propose aussi les mêmes données dans un fichier JSON et un fichier Markdown.",
+    "data": "Le catalogue complet est disponible en texte brut dans <full>llms-full.txt</full>, avec un aperçu dans <summary>llms.txt</summary>. La page consacrée à chaque {nounOne} comprend également les mêmes données dans un fichier JSON et un fichier Markdown. Toutes les caractéristiques et leurs sources peuvent aussi être <download>téléchargées au format CSV et JSON</download>.",
     "updated": "Dernière mise à jour : {date}."
+  },
+  "data": {
+    "heading": "Télécharger les données",
+    "intro": "Les fichiers contiennent toutes les caractéristiques de {products, plural, one {# {nounOne}} other {# {nounOther}}} publiées par {brands, plural, one {# marque} other {# marques}}, ainsi que la page source de chaque valeur. Vous pouvez les ouvrir dans un tableur ou les importer dans un programme.",
+    "specsName": "Caractéristiques · CSV",
+    "specsText": "Une ligne par {nounOne}, une colonne par caractéristique. Compatible avec Excel et Google Sheets.",
+    "sourcesName": "Sources · CSV",
+    "sourcesText": "Une ligne par valeur : la page source, le type de source et la date de consultation.",
+    "jsonName": "Données complètes · JSON",
+    "jsonText": "Caractéristiques, unités, sources et définitions des caractéristiques dans un seul fichier, pour une utilisation dans des programmes.",
+    "download": "Télécharger",
+    "readingHeading": "Lire les fichiers",
+    "reading": "Les valeurs sont données en unités métriques et les plages sont indiquées sous la forme 35-40. Une cellule vide signifie que les documents officiels du fabricant consultés ne précisent pas la valeur ou que les sources divergent. Les colonnes not_published et disputed indiquent le cas.",
+    "termsHeading": "Utilisation des données",
+    "terms": "Utilisation libre. Merci de créditer {site} et de créer un lien vers la page de {nounOne}. Les valeurs proviennent des pages publiques des fabricants : consultez la source avant de vous y fier.",
+    "columns": "Toutes les colonnes"
   },
   "llms": {
     "pages": "Pages",

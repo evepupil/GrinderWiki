@@ -13,7 +13,14 @@
   "format": {
     "yes": "是",
     "no": "否",
-    "listSeparator": "、"
+    "listSeparator": "、",
+    "notPublished": "未公布",
+    "notPublishedHint": "我们查阅的制造商官方资料未提及此项。",
+    "disputed": "来源存在分歧",
+    "disputedHint": "官方来源给出的数值不同，因此在确认前不予显示。",
+    "notApplicable": "不适用",
+    "years": "{count, plural, other {年}}",
+    "months": "{count, plural, other {个月}}"
   },
   "units": {
     "lb": "lb",
@@ -71,6 +78,10 @@
     "about": {
       "title": "关于 {site}",
       "description": "了解 {site} 上的{nounOne}参数来源、核验方式，以及如何申请更正。"
+    },
+    "data": {
+      "title": "下载 {site} 数据",
+      "description": "下载每款{nounOne}的参数及其来源页面，支持 CSV 或 JSON。"
     }
   },
   "common": {
@@ -88,7 +99,8 @@
     "compare": "比较",
     "mainMenu": "主菜单",
     "language": "语言",
-    "about": "关于"
+    "about": "关于",
+    "data": "数据"
   },
   "footer": {
     "notice": "© {year} {site} · 产品名称和图片归各自厂商所有 · <link>申请移除</link>"
@@ -183,8 +195,13 @@
     "userManual": "用户手册",
     "keySpecs": "关键参数",
     "viewPhoto": "查看照片",
+    "viewPhotos": "查看 {count} 张照片",
     "viewLarger": "查看 {name} 的大图",
     "closePhoto": "关闭照片",
+    "previousPhoto": "上一张照片",
+    "nextPhoto": "下一张照片",
+    "showPhoto": "显示第 {number} 张照片",
+    "photoAlt": "{name}，第 {number} 张照片，共 {total} 张",
     "share": "分享",
     "linkCopied": "链接已复制",
     "specifications": "参数",
@@ -198,7 +215,9 @@
     "discontinued": "已停产",
     "availabilityUnknown": "供应状态未确认",
     "imageAlt": "{name} 产品图",
-    "checked": "已于 {date}对照 {count, plural, other {# 个来源}}核验参数。"
+    "checked": "已于 {date}对照 {count, plural, other {# 个来源}}核验参数。",
+    "notPublishedList": "制造商未公布",
+    "disputedList": "来源存在分歧，未显示"
   },
   "sources": {
     "mark": "来源 {number}：{title}",
@@ -277,8 +296,24 @@
     "contactHeading": "更正与移除",
     "contact": "发现数据有误，或希望移除产品图片？请写信至 <link>{email}</link>。",
     "dataHeading": "供程序和 AI 使用的数据",
-    "data": "完整目录以纯文本形式提供于 <full>llms-full.txt</full>，概览见 <summary>llms.txt</summary>。每个{nounOne}页面旁还提供相同数据的 JSON 和 Markdown 文件。",
+    "data": "完整目录以纯文本形式提供于 <full>llms-full.txt</full>，概览见 <summary>llms.txt</summary>。每款{nounOne}的页面旁也提供包含相同数据的 JSON 文件和 Markdown 文件。所有参数及其来源也可<download>下载为 CSV 和 JSON 文件</download>。",
     "updated": "最后更新：{date}。"
+  },
+  "data": {
+    "heading": "下载数据",
+    "intro": "提供 {products, plural, other {# 款{nounOther}}}的全部参数及各项数值的来源页面，涵盖 {brands, plural, other {# 个品牌}}；文件可用表格软件打开或导入程序。",
+    "specsName": "参数 · CSV",
+    "specsText": "每款{nounOne}占一行，每项参数占一列。可用 Excel 和 Google Sheets 打开。",
+    "sourcesName": "来源 · CSV",
+    "sourcesText": "每个数值占一行，包含来源页面、来源类型和查阅日期。",
+    "jsonName": "全部数据 · JSON",
+    "jsonText": "一个文件包含参数、单位、来源和参数定义，供程序使用。",
+    "download": "下载",
+    "readingHeading": "文件说明",
+    "reading": "数值使用公制单位，范围写作 35-40。空白单元格表示我们查阅的制造商官方资料未提及该数值，或来源存在分歧。“not_published”和“disputed”列会注明具体情况。",
+    "termsHeading": "数据使用",
+    "terms": "可免费使用。请注明 {site}，并链接到{nounOne}的页面。数据来自制造商公开页面，使用前请查看来源链接。",
+    "columns": "所有列"
   },
   "llms": {
     "pages": "页面",
