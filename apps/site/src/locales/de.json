@@ -13,7 +13,14 @@
   "format": {
     "yes": "Ja",
     "no": "Nein",
-    "listSeparator": ", "
+    "listSeparator": ", ",
+    "notPublished": "Nicht veröffentlicht",
+    "notPublishedHint": "In den geprüften offiziellen Herstellerangaben nicht aufgeführt.",
+    "disputed": "Quellen widersprechen sich",
+    "disputedHint": "Offizielle Quellen nennen unterschiedliche Werte. Bis zur Klärung wird daher kein Wert angezeigt.",
+    "notApplicable": "Nicht zutreffend",
+    "years": "{count, plural, one {Jahr} other {Jahre}}",
+    "months": "{count, plural, one {Monat} other {Monate}}"
   },
   "units": {
     "lb": "lb",
@@ -71,6 +78,10 @@
     "about": {
       "title": "Über {site}",
       "description": "Woher die technischen Daten für {nounOther} auf {site} stammen, wie sie geprüft werden und wie Sie eine Korrektur melden."
+    },
+    "data": {
+      "title": "Daten von {site} herunterladen",
+      "description": "Alle technischen Daten je {nounOne} samt Quellseite als CSV oder JSON herunterladen."
     }
   },
   "common": {
@@ -88,7 +99,8 @@
     "compare": "Vergleichen",
     "mainMenu": "Hauptmenü",
     "language": "Sprache",
-    "about": "Über uns"
+    "about": "Über uns",
+    "data": "Daten"
   },
   "footer": {
     "notice": "© {year} {site} · Produktnamen und Bilder sind Eigentum der jeweiligen Hersteller · <link>Entfernung beantragen</link>"
@@ -183,8 +195,13 @@
     "userManual": "Bedienungsanleitung",
     "keySpecs": "Wichtigste Daten",
     "viewPhoto": "Foto ansehen",
+    "viewPhotos": "{count} Fotos ansehen",
     "viewLarger": "Größeres Foto von {name} ansehen",
     "closePhoto": "Foto schließen",
+    "previousPhoto": "Vorheriges Foto",
+    "nextPhoto": "Nächstes Foto",
+    "showPhoto": "Foto {number} anzeigen",
+    "photoAlt": "{name}, Foto {number} von {total}",
     "share": "Teilen",
     "linkCopied": "Link kopiert",
     "specifications": "Technische Daten",
@@ -198,7 +215,9 @@
     "discontinued": "Eingestellt",
     "availabilityUnknown": "Verfügbarkeit nicht bestätigt",
     "imageAlt": "{name}, Produktfoto",
-    "checked": "Daten am {date} mit {count, plural, one {# Quelle} other {# Quellen}} abgeglichen."
+    "checked": "Daten am {date} mit {count, plural, one {# Quelle} other {# Quellen}} abgeglichen.",
+    "notPublishedList": "Vom Hersteller nicht veröffentlicht",
+    "disputedList": "Bei abweichenden Quellen nicht angezeigt"
   },
   "sources": {
     "mark": "Quelle {number}: {title}",
@@ -241,39 +260,39 @@
   "countries": {
     "inSentence": {
       "AE": "den Vereinigten Arabischen Emiraten",
+      "BS": "den Bahamas",
+      "CF": "der Zentralafrikanischen Republik",
+      "DO": "der Dominikanischen Republik",
+      "FO": "den Färöern",
+      "GB": "dem Vereinigten Königreich",
+      "GM": "Gambia",
+      "KM": "den Komoren",
+      "KY": "den Kaimaninseln",
+      "MH": "den Marshallinseln",
+      "MV": "den Malediven",
+      "NL": "den Niederlanden",
+      "PH": "den Philippinen",
+      "SB": "den Salomonen",
+      "SC": "den Seychellen",
+      "US": "den USA",
+      "VA": "dem Vatikan",
       "AT": "Österreich",
       "AU": "Australien",
       "BE": "Belgien",
-      "BS": "den Bahamas",
       "CA": "Kanada",
-      "CF": "der Zentralafrikanischen Republik",
       "CH": "der Schweiz",
       "CN": "China",
       "DE": "Deutschland",
       "DK": "Dänemark",
-      "DO": "der Dominikanischen Republik",
       "ES": "Spanien",
-      "FO": "den Färöern",
       "FR": "Frankreich",
-      "GB": "dem Vereinigten Königreich",
-      "GM": "Gambia",
       "IT": "Italien",
       "JP": "Japan",
-      "KM": "den Komoren",
       "KR": "Südkorea",
-      "KY": "den Kaimaninseln",
       "LI": "Liechtenstein",
-      "MH": "den Marshallinseln",
-      "MV": "den Malediven",
-      "NL": "den Niederlanden",
       "NZ": "Neuseeland",
-      "PH": "den Philippinen",
-      "SB": "den Salomonen",
-      "SC": "den Seychellen",
       "SE": "Schweden",
-      "TW": "Taiwan",
-      "US": "den USA",
-      "VA": "dem Vatikan"
+      "TW": "Taiwan"
     }
   },
   "phrases": {
@@ -315,8 +334,24 @@
     "contactHeading": "Korrekturen und Entfernung",
     "contact": "Einen falschen Wert entdeckt, oder soll ein Produktbild entfernt werden? Schreiben Sie an <link>{email}</link>.",
     "dataHeading": "Daten für Programme und KI",
-    "data": "Der gesamte Katalog steht als reiner Text in <full>llms-full.txt</full> bereit, eine Übersicht in <summary>llms.txt</summary>. Zu jeder Produktseite gibt es dieselben Daten außerdem als JSON- und als Markdown-Datei.",
+    "data": "Der gesamte Katalog ist als Klartext unter <full>llms-full.txt</full> verfügbar; eine Übersicht finden Sie unter <summary>llms.txt</summary>. Jede {nounOne}-Seite enthält dieselben Daten außerdem als JSON- und Markdown-Datei. Sämtliche technischen Daten samt Quellen stehen auch als <download>CSV- und JSON-Dateien zum Download</download> bereit.",
     "updated": "Zuletzt aktualisiert am {date}."
+  },
+  "data": {
+    "heading": "Daten herunterladen",
+    "intro": "Sämtliche technischen Daten zu {products, plural, one {# {nounOne}} other {# {nounOther}}} (Marken: {brands, plural, one {# Marke} other {# Marken}}) sowie die jeweilige Quellseite – als Dateien für Tabellenkalkulationen oder zum Einlesen in Programme.",
+    "specsName": "Technische Daten · CSV",
+    "specsText": "Eine Zeile pro {nounOne}, eine Spalte pro Angabe. Lässt sich in Excel und Google Sheets öffnen.",
+    "sourcesName": "Quellen · CSV",
+    "sourcesText": "Eine Zeile pro Wert: die Quellseite, die Quellenart und das Abrufdatum.",
+    "jsonName": "Alle Daten · JSON",
+    "jsonText": "Technische Daten, Einheiten, Quellen und Definitionen in einer Datei für Programme.",
+    "download": "Herunterladen",
+    "readingHeading": "Dateien lesen",
+    "reading": "Zahlen sind in metrischen Einheiten angegeben; Wertebereiche werden mit Bindestrich geschrieben. Eine leere Zelle bedeutet, dass der Wert in den geprüften offiziellen Herstellerangaben nicht genannt wird oder die Quellen voneinander abweichen. Die Spalten „not_published“ und „disputed“ kennzeichnen den jeweiligen Fall.",
+    "termsHeading": "Datennutzung",
+    "terms": "Kostenlos nutzbar. Bitte {site} als Quelle nennen und auf die jeweilige {nounOne}-Seite verlinken. Die Werte stammen von öffentlichen Herstellerseiten. Prüfen Sie daher den Quelllink, bevor Sie sich darauf verlassen.",
+    "columns": "Alle Spalten"
   },
   "llms": {
     "pages": "Seiten",
