@@ -1,0 +1,530 @@
+{
+  "noun": {
+    "one": "1b9a010837",
+    "other": "a29696dfc2",
+    "a": "c3faa12c02",
+    "title": "cf1c7f360c",
+    "titleOne": "e47fa76575"
+  },
+  "meta": {
+    "home": {
+      "title": "6198b17905",
+      "description": "6c9e97d2e1"
+    },
+    "brands": {
+      "description": "99db9af788"
+    },
+    "brand": {
+      "description": "922af1bb4f"
+    },
+    "country": {
+      "title": "6701c989bb",
+      "description": "e1b452f192"
+    },
+    "compare": {
+      "description": "e90cf1abde"
+    },
+    "glossary": {
+      "title": "fc1f2148a5",
+      "description": "51344ffc4f"
+    },
+    "term": {
+      "description": "be48738038"
+    },
+    "rankings": {
+      "description": "e78854f70b"
+    }
+  },
+  "catalog": {
+    "heading": "58e2865de8"
+  },
+  "groups": {
+    "basics": "5a038a83d5",
+    "burrs": "d2cfbffd17",
+    "grinding": "c371afcf0e",
+    "size": "611f1e04c1",
+    "electrical": "5181c3bc11"
+  },
+  "params": {
+    "grinder_type": {
+      "name": "b8cf854811",
+      "term": "3a54625ae3",
+      "description": "29fff161b9",
+      "options": {
+        "electric": "d058d82e5d",
+        "manual": "6744173133"
+      },
+      "guide": "88804565f0"
+    },
+    "brew_methods": {
+      "name": "85b37d0ea2",
+      "description": "37a34cf277",
+      "options": {
+        "espresso": "27ec6afea4",
+        "filter": "996e43f3b7",
+        "French press": "3ffb38c98d",
+        "AeroPress": "f489dd21c3",
+        "cold brew": "632a649cf6",
+        "moka pot": "438186a566",
+        "Turkish": "f5c0d0aa00"
+      },
+      "guide": "8f3dd9a606"
+    },
+    "release_year": {
+      "name": "4d2588dafe",
+      "description": "84d64bc7e3",
+      "guide": "0f18cb7b66"
+    },
+    "made_in": {
+      "name": "f1c1358ba0",
+      "description": "c024329ac6",
+      "guide": "de6d16c50a"
+    },
+    "body_material": {
+      "name": "b36e5d6445",
+      "term": "bff6a92b28",
+      "description": "afa24458e3",
+      "guide": "ac7bbe7436"
+    },
+    "handle": {
+      "name": "beb5f7a5ad",
+      "description": "6fb36263da",
+      "guide": "2bb0e1164f"
+    },
+    "burr_shape": {
+      "name": "7c367b47c4",
+      "description": "63518ef6b3",
+      "options": {
+        "flat": "4a7c64b4b5",
+        "conical": "2ae49e6b92"
+      },
+      "guide": "e179d579d1"
+    },
+    "burr_diameter": {
+      "name": "9f37bb3c57",
+      "description": "dd58195aaf",
+      "best": "3f4525dfbf",
+      "more": "16559ba118",
+      "less": "4247f507dc",
+      "guide": "82f77a9104"
+    },
+    "burr_material": {
+      "name": "6304de029a",
+      "description": "1a3cb81fcb",
+      "guide": "aaefc5c7e6"
+    },
+    "burr_model": {
+      "name": "404af169da",
+      "description": "0f1bea95b5",
+      "guide": "bfde635d46"
+    },
+    "adjustment": {
+      "name": "bef29e7f42",
+      "description": "70d127a838",
+      "options": {
+        "stepped": "3d749d1934",
+        "stepless": "eca8bc3065"
+      },
+      "guide": "e887b89c42"
+    },
+    "settings": {
+      "name": "1dfb67011c",
+      "term": "61bc0dd241",
+      "description": "785f545688",
+      "guide": "5cc7eef21c"
+    },
+    "adjustment_resolution": {
+      "name": "8406aa2383",
+      "description": "8be27fbd59",
+      "guide": "a02111601d"
+    },
+    "grind_speed": {
+      "name": "79d314fb3f",
+      "description": "09e8deff2b",
+      "best": "aa0c812153",
+      "more": "8ea0d2555c",
+      "less": "2e73221cd6",
+      "guide": "a7dfc0cc1a"
+    },
+    "scale_dosing": {
+      "name": "ea58514bee",
+      "description": "c967721cb0",
+      "guide": "d8e27b3156"
+    },
+    "capacity": {
+      "name": "57b6651d92",
+      "term": "e7ac685757",
+      "description": "603fe940be",
+      "best": "3f4525dfbf",
+      "more": "16559ba118",
+      "less": "4247f507dc",
+      "guide": "3106148b78"
+    },
+    "weight": {
+      "name": "4ea4bf986f",
+      "description": "eb59ac2bf1",
+      "best": "80d960c433",
+      "more": "7ae97fd17d",
+      "less": "d567d0d4d7",
+      "guide": "a4f6b11e28"
+    },
+    "height": {
+      "name": "141e6b613d",
+      "description": "f921b6b341",
+      "more": "3cad79666d",
+      "less": "83482404e6",
+      "guide": "514ced0303"
+    },
+    "width": {
+      "name": "6dbb531b7e",
+      "description": "933f890b6e",
+      "more": "bb29a6e71c",
+      "less": "8a98e7a83f",
+      "guide": "6309e0806f"
+    },
+    "length": {
+      "name": "6e71a67771",
+      "description": "a75674af96",
+      "more": "32a305853d",
+      "less": "edea70dfb7",
+      "guide": "6ca84dff5d"
+    },
+    "power": {
+      "name": "9d1f98befb",
+      "description": "c27fe25cd5",
+      "more": "4735627c09",
+      "less": "28954c85bf",
+      "guide": "d1ce73d0f0"
+    },
+    "rpm": {
+      "name": "e8dbfec7ec",
+      "description": "83a0b65045",
+      "more": "8ea0d2555c",
+      "less": "2e73221cd6",
+      "guide": "7d857aa13b"
+    },
+    "manual_url": {
+      "name": "6744173133",
+      "description": "56e74529c3"
+    }
+  },
+  "scenes": {
+    "electric": {
+      "label": "d058d82e5d",
+      "title": "ad75098432",
+      "results": "0e4f86a47c"
+    },
+    "manual": {
+      "label": "b28067b563",
+      "title": "b28067b563",
+      "results": "e9a715db7f"
+    },
+    "flat": {
+      "label": "23f9827775",
+      "title": "6b8c566441",
+      "results": "39ebd5910a"
+    },
+    "conical": {
+      "label": "d97f44f30d",
+      "title": "8da3d397b2",
+      "results": "e7499c6f91"
+    },
+    "large-burrs": {
+      "label": "840741a8de",
+      "title": "bfd3caa1b0",
+      "results": "43aa902118"
+    },
+    "stepless": {
+      "label": "eca8bc3065",
+      "title": "6f97c20cb5",
+      "results": "cd1dc7faf2"
+    },
+    "portable": {
+      "label": "929767513f",
+      "title": "ef023221df",
+      "results": "7457bb042d"
+    },
+    "scale": {
+      "label": "ea58514bee",
+      "title": "15cd0610db",
+      "results": "d4eb5e2f56"
+    },
+    "espresso": {
+      "label": "27ec6afea4",
+      "title": "fad27774aa",
+      "results": "1cacb8f547"
+    },
+    "pour-over": {
+      "label": "3c17fe0400",
+      "title": "4ea5773847",
+      "results": "c518d54c81"
+    }
+  },
+  "filters": {
+    "type": {
+      "title": "3a54625ae3",
+      "help": "997c214f74",
+      "any": "27daed6666"
+    },
+    "burr": {
+      "title": "9f37bb3c57",
+      "help": "dd58195aaf",
+      "any": "2608962365",
+      "chip": "a15ef190f3",
+      "presets": {
+        "small": "ccb9cb9c0d",
+        "mid": "196fc35eda",
+        "large": "20f4595421"
+      }
+    },
+    "weight": {
+      "title": "4ea4bf986f",
+      "help": "cbad9a5d2e"
+    },
+    "shape": {
+      "title": "7c367b47c4",
+      "help": "63518ef6b3",
+      "any": "b11c49bbb9",
+      "chips": {
+        "flat": "23f9827775",
+        "conical": "d97f44f30d"
+      }
+    },
+    "adjustment": {
+      "title": "bef29e7f42",
+      "help": "70d127a838"
+    },
+    "scale": {
+      "label": "ea58514bee"
+    }
+  },
+  "sort": {
+    "burr": {
+      "desc": {
+        "short": "3f4525dfbf",
+        "label": "bbd9fc86b4"
+      },
+      "asc": {
+        "short": "5e0d10e59c",
+        "label": "b31462d150"
+      }
+    },
+    "weight": {
+      "asc": {
+        "short": "80d960c433"
+      },
+      "desc": {
+        "short": "bacd5e8128"
+      }
+    },
+    "capacity": {
+      "desc": {
+        "short": "5d00a2d53f",
+        "label": "9469052376"
+      },
+      "asc": {
+        "short": "5e0d10e59c",
+        "label": "4ef19e66b5"
+      }
+    },
+    "speed": {
+      "desc": {
+        "short": "aa0c812153",
+        "label": "8ef743574f"
+      },
+      "asc": {
+        "short": "6f334fa650",
+        "label": "b2527bc8f5"
+      }
+    },
+    "height": {
+      "asc": {
+        "short": "7868effef4"
+      },
+      "desc": {
+        "short": "ac9750e762"
+      }
+    },
+    "width": {
+      "asc": {
+        "short": "eff3d0278f"
+      },
+      "desc": {
+        "short": "36d0bdae9d"
+      }
+    },
+    "depth": {
+      "asc": {
+        "short": "ff73178f43"
+      },
+      "desc": {
+        "short": "fd18303e6f"
+      }
+    },
+    "power": {
+      "desc": {
+        "short": "0058eb7c14",
+        "label": "be1b66f8a9"
+      },
+      "asc": {
+        "short": "2ec338cefd",
+        "label": "440692dbca"
+      }
+    },
+    "rpm": {
+      "desc": {
+        "short": "aa0c812153",
+        "label": "1d5724913e"
+      },
+      "asc": {
+        "short": "6f334fa650",
+        "label": "dcd1fccd0e"
+      }
+    }
+  },
+  "phrases": {
+    "subtitle": "788857eee4",
+    "headlineSuffix": "ec44b0ca32",
+    "summary": {
+      "burr_diameter": "f30ba0d4c0"
+    },
+    "card": {
+      "burr_shape": "4d95b353f8"
+    },
+    "rankingFacts": {
+      "burr_diameter": "450db904d2"
+    },
+    "comparison": "37ef19c563",
+    "overview": "6bce3f58ca"
+  },
+  "highlights": {
+    "burrs": {
+      "title": "450db904d2",
+      "text": "551edb3560"
+    },
+    "adjustment": {
+      "stepless": {
+        "title": "d8c1a998ee",
+        "text": "ea9d6dc671"
+      },
+      "stepped": {
+        "title": "c9de7139bc",
+        "text": "8fee8ff20f"
+      }
+    },
+    "scale": {
+      "title": "ea58514bee",
+      "text": "334679b1b0"
+    },
+    "portable": {
+      "title": "892c533d82",
+      "text": "07f8483983"
+    }
+  },
+  "superlatives": {
+    "burr_diameter": {
+      "label": "bbd9fc86b4",
+      "text": "82d5d9ec85"
+    },
+    "weight": {
+      "label": "80d960c433",
+      "text": "591255ed93"
+    },
+    "capacity": {
+      "label": "9469052376",
+      "text": "50830ab754"
+    },
+    "grind_speed": {
+      "label": "4e718364ee",
+      "text": "a9e9ef15cf"
+    }
+  },
+  "questions": {
+    "burrs": {
+      "question": "b5dfcaf7bf",
+      "answer": "ced0bdfebc"
+    },
+    "adjustment": {
+      "question": "e8cedc4954",
+      "answer": "2c96593086"
+    },
+    "weight": {
+      "question": "0e36b20962",
+      "answer": "9c61deb6ee"
+    },
+    "capacity": {
+      "question": "88de73f987",
+      "answer": "64e4c07b09"
+    },
+    "scale": {
+      "question": "d8914b926e",
+      "answer": "ee13941ef5"
+    },
+    "speed": {
+      "question": "a1f4892499",
+      "answer": "75f12c1815"
+    }
+  },
+  "rankings": {
+    "titles": {
+      "burr_diameter": {
+        "all": "9f4abc9b27",
+        "electric": "11edf662fc",
+        "manual": "92da6a9617"
+      },
+      "weight": {
+        "all": "f930e93bdc",
+        "electric": "6424ad20e5",
+        "manual": "e0620c0fad"
+      },
+      "capacity": {
+        "all": "492450ae61",
+        "electric": "c3c524d1a0",
+        "manual": "89f2af2d52"
+      },
+      "grind_speed": {
+        "all": "d563b2b602",
+        "electric": "2622544adf",
+        "manual": "907c24e532"
+      }
+    }
+  },
+  "differences": {
+    "options": {
+      "grinder_type": "78e22e08c7",
+      "burr_shape": "4c4e7955c3",
+      "adjustment": "dc54e72697"
+    },
+    "numbers": {
+      "burr_diameter": {
+        "pair": "8c8403382b",
+        "group": "4033d47dd1"
+      },
+      "weight": {
+        "pair": "739ec55d45",
+        "group": "655d9b1009"
+      },
+      "capacity": {
+        "pair": "8ec8b08476",
+        "group": "00204cec84"
+      },
+      "grind_speed": {
+        "pair": "9d1a54c161",
+        "group": "7fabb8bbd9"
+      }
+    },
+    "flags": {
+      "scale_dosing": "963efc70fd"
+    }
+  },
+  "position": {
+    "every": "0385c85a5a",
+    "share": "cc8190ea09",
+    "average": "4ff9e3a6d1"
+  },
+  "glossaryLinks": {
+    "burrSize": "ec34dd219b",
+    "weight": "783e853f36",
+    "capacity": "d31d4ec589"
+  }
+}
