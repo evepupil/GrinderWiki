@@ -187,6 +187,24 @@ const display = {
     grind_speed: {
       better: "higher",
       position: true,
+      hideWhen: {
+        grinder_type: "manual",
+      },
+    },
+    scale_dosing: {
+      hideWhen: {
+        grinder_type: "manual",
+      },
+    },
+    settings: {
+      hideWhen: {
+        adjustment: "stepless",
+      },
+    },
+    handle: {
+      hideWhen: {
+        grinder_type: "electric",
+      },
     },
     capacity: {
       display: "capacity",

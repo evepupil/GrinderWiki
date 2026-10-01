@@ -1,10 +1,12 @@
 import { ArrowUpRight } from "lucide-react";
+import { MissingValue } from "@/components/catalog/missing-value";
 import { InlineSvg } from "@/components/site/inline-svg";
 import { displayInline, displaySpec } from "@/lib/catalog/display";
 import { paramName } from "@/lib/catalog/parameters";
 import { compareHref } from "@/lib/catalog/similar";
 import { productVars } from "@/lib/catalog/summary";
 import type { Product } from "@/lib/catalog/types";
+import { missingState, valueState } from "@/lib/catalog/value-status";
 import type { I18n } from "@/lib/i18n/translator";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +47,7 @@ export function KeyFactsCard({ i18n, product }: { i18n: I18n; product: Product }
       <dl className="mt-5 grid grid-cols-2 overflow-hidden rounded-xl border border-input">
         {i18n.site.display.keyFacts.cells.map((key, index) => {
           const value = displayInline(i18n, key, product.specs[key]);
+          const state = valueState(i18n.site, product, key);
           return (
             <div
               key={key}
@@ -55,7 +58,7 @@ export function KeyFactsCard({ i18n, product }: { i18n: I18n; product: Product }
               )}
             >
               <dt className="text-[10px] font-bold tracking-wide uppercase">{paramName(i18n, key)}</dt>
-              <dd className={cn("truncate text-sm", value === null && "text-muted-foreground")}>{value ?? "—"}</dd>
+              <dd className="truncate text-sm">{value ?? <MissingValue i18n={i18n} state={missingState(state)} />}</dd>
             </div>
           );
         })}

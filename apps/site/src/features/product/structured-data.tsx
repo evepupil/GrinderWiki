@@ -1,6 +1,7 @@
 import { JsonLd } from "@/components/site/json-ld";
 import { brandHref } from "@/lib/catalog/brands";
 import { displayInline } from "@/lib/catalog/display";
+import { productImages } from "@/lib/catalog/gallery";
 import { paramName } from "@/lib/catalog/parameters";
 import type { GeneratedAnswer } from "@/lib/catalog/questions";
 import { productCheckedAt } from "@/lib/catalog/sources";
@@ -27,6 +28,7 @@ export function ProductStructuredData({
 }) {
   const url = ldUrl(i18n, productHref(i18n, product));
   const checkedAt = productCheckedAt(product);
+  const images = productImages(product);
   const properties = i18n.site.params.flatMap((def) => {
     const value = displayInline(i18n, def.key, product.specs[def.key]);
     return value === null ? [] : [{ "@type": "PropertyValue", name: paramName(i18n, def.key), value }];
@@ -48,7 +50,7 @@ export function ProductStructuredData({
       name,
       brand: { "@type": "Brand", name: product.brand },
       description: `${productSubtitle(i18n, product)}: ${summaryLine(i18n, product)}`,
-      ...(product.image ? { image: ldUrl(i18n, product.image.src) } : {}),
+      ...(images.length > 0 ? { image: images.map((image) => ldUrl(i18n, image.src)) } : {}),
       url,
       additionalProperty: properties,
     },

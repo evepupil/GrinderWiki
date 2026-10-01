@@ -41,10 +41,15 @@ export interface SiteProduct {
   readonly aliases: readonly string[];
   readonly availability: StoredProduct["availability"];
   readonly officialUrl: string;
+  /** 主图：产品图里的第一张；没有图时为空。列表、卡片、分享预览图都用它。 */
   readonly image: SiteImage | null;
+  /** 全部产品图，第一张就是主图；产品页的图片组件用它。 */
+  readonly gallery: readonly SiteImage[];
   readonly specs: Readonly<Record<string, SiteSpec>>;
   readonly sources: readonly SiteSource[];
   readonly citations: Readonly<Record<string, readonly SiteCitation[]>>;
+  /** 来源说法不一、先不上网站的参数键（只带键，不带候选值），页面上写「来源说法不一」。 */
+  readonly disputed: readonly string[];
 }
 
 /**
@@ -118,7 +123,7 @@ export function groupSources(facts: Readonly<Record<string, ProductFact>>): {
 export function toSiteProduct(
   product: StoredProduct,
   definitions: ReadonlyMap<string, ParameterDefinition>,
-  image: SiteImage | null,
+  images: readonly SiteImage[],
 ): SiteProduct {
   const specs: Record<string, SiteSpec> = {};
   for (const [key, fact] of Object.entries(product.facts)) specs[key] = toSiteSpec(fact, definitions.get(key));
@@ -130,9 +135,11 @@ export function toSiteProduct(
     aliases: product.aliases,
     availability: product.availability,
     officialUrl: product.officialUrl,
-    image,
+    image: images[0] ?? null,
+    gallery: images,
     specs,
     sources,
     citations,
+    disputed: product.unresolvedFacts.map((fact) => fact.key).sort(),
   };
 }

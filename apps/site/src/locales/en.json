@@ -13,7 +13,13 @@
   "format": {
     "yes": "Yes",
     "no": "No",
-    "listSeparator": ", "
+    "listSeparator": ", ",
+    "notPublished": "Not published",
+    "notPublishedHint": "The manufacturer's official materials we checked don't state this.",
+    "disputed": "Sources disagree",
+    "disputedHint": "Official sources give different values, so none is shown until it is settled.",
+    "notApplicable": "Not applicable",
+    "years": "{count, plural, one {year} other {years}}"
   },
   "units": {
     "lb": "lb",
@@ -70,6 +76,10 @@
     "about": {
       "title": "About {site}",
       "description": "Where the {nounOne} specs on {site} come from, how they are checked, and how to ask for a correction."
+    },
+    "data": {
+      "title": "Download the {site} data",
+      "description": "Download every {nounOne} spec and the page it came from, as CSV or JSON."
     }
   },
   "common": {
@@ -87,7 +97,8 @@
     "compare": "Compare",
     "mainMenu": "Main menu",
     "language": "Language",
-    "about": "About"
+    "about": "About",
+    "data": "Data"
   },
   "footer": {
     "notice": "© {year} {site} · Product names and images belong to their manufacturers · <link>Request removal</link>"
@@ -182,8 +193,13 @@
     "userManual": "User manual",
     "keySpecs": "Key specs",
     "viewPhoto": "View photo",
+    "viewPhotos": "View {count} photos",
     "viewLarger": "View a larger photo of the {name}",
     "closePhoto": "Close photo",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "showPhoto": "Show photo {number}",
+    "photoAlt": "{name}, photo {number} of {total}",
     "share": "Share",
     "linkCopied": "Link copied",
     "specifications": "Specifications",
@@ -197,7 +213,9 @@
     "discontinued": "Discontinued",
     "availabilityUnknown": "Availability unconfirmed",
     "imageAlt": "{name}, product photo",
-    "checked": "Specs checked {date} against {count, plural, one {# source} other {# sources}}."
+    "checked": "Specs checked {date} against {count, plural, one {# source} other {# sources}}.",
+    "notPublishedList": "Not published by the manufacturer",
+    "disputedList": "Sources disagree, not shown"
   },
   "sources": {
     "mark": "Source {number}: {title}",
@@ -297,8 +315,24 @@
     "contactHeading": "Corrections and removal",
     "contact": "Found a wrong value, or want a product image taken down? Write to <link>{email}</link>.",
     "dataHeading": "Data for programs and AI",
-    "data": "The whole catalog is available as plain text in <full>llms-full.txt</full>, with an overview in <summary>llms.txt</summary>. Every {nounOne} page also has the same data next to it as a JSON file and a Markdown file.",
+    "data": "The whole catalog is available as plain text in <full>llms-full.txt</full>, with an overview in <summary>llms.txt</summary>. Every {nounOne} page also has the same data next to it as a JSON file and a Markdown file. All specs and their sources can also be <download>downloaded as CSV and JSON files</download>.",
     "updated": "Last updated {date}."
+  },
+  "data": {
+    "heading": "Download the data",
+    "intro": "Every spec of {products, plural, one {# {nounOne}} other {# {nounOther}}} from {brands, plural, one {# brand} other {# brands}} and the page each value came from, as files you can open in a spreadsheet or load in a program.",
+    "specsName": "Specs · CSV",
+    "specsText": "One row per {nounOne}, one column per spec. Opens in Excel and Google Sheets.",
+    "sourcesName": "Sources · CSV",
+    "sourcesText": "One row per value: the page it came from, the kind of source and the date it was read.",
+    "jsonName": "Everything · JSON",
+    "jsonText": "Specs, units, sources and spec definitions in one file, for programs.",
+    "download": "Download",
+    "readingHeading": "Reading the files",
+    "reading": "Numbers use metric units, and a range is written like 35-40. An empty cell means the manufacturer's official materials we checked don't state the value, or the sources disagree. The not_published and disputed columns say which.",
+    "termsHeading": "Using the data",
+    "terms": "Free to use. Please credit {site} and link to the {nounOne}'s page. The values come from the manufacturers' public pages, so check the source link before you rely on one.",
+    "columns": "All columns"
   },
   "llms": {
     "pages": "Pages",

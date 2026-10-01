@@ -60,6 +60,44 @@ describe("product data files", () => {
     expect(text).toContain("## Sources");
     expect(text).toContain("1. [Acme One](https://acme.example/one)");
   });
+
+  it("list every photo in the JSON file with the main photo first, and keep the main photo's own field", () => {
+    const photo = (src: string) => ({ src, width: 800, height: 600, alt: "Front", opaque: true, background: null });
+    const withPhotos = {
+      ...product,
+      image: photo("/products/acme-one.webp"),
+      gallery: [photo("/products/acme-one.webp"), photo("/products/acme-one.2.webp")],
+    };
+    const data = productJson(i18n, withPhotos) as { image: string; images: string[] };
+    expect(data.image).toBe(`${ORIGIN}/products/acme-one.webp`);
+    expect(data.images).toEqual([`${ORIGIN}/products/acme-one.webp`, `${ORIGIN}/products/acme-one.2.webp`]);
+    expect((productJson(i18n, product) as { images: string[] }).images).toEqual([]);
+  });
+
+  it("list what the manufacturer left out and what sources disagree on, without the parameters this product cannot have", () => {
+    const disputed = { ...product, disputed: ["height"] };
+    const data = productJson(i18n, disputed) as {
+      notPublished: { key: string; name: string }[];
+      disputed: { key: string; name: string }[];
+    };
+    const keys = data.notPublished.map((item) => item.key);
+    expect(keys).toContain("capacity");
+    expect(keys).toContain("grind_speed");
+    expect(keys).not.toContain("height");
+    expect(keys).not.toContain("handle");
+    expect(keys).not.toContain("weight");
+    expect(data.disputed).toEqual([{ key: "height", name: "Height" }]);
+
+    const text = productMarkdown(i18n, disputed);
+    expect(text).toMatch(/### Not published by the manufacturer\n\n[^\n]*Hopper/);
+    expect(text).toMatch(/### Sources disagree, not shown\n\nHeight\n/);
+  });
+
+  it("write no disputed section when no parameter is disputed", () => {
+    const text = productMarkdown(i18n, product);
+    expect(text).toContain("### Not published by the manufacturer");
+    expect(text).not.toContain("Sources disagree");
+  });
 });
 
 describe("llms.txt", () => {
@@ -69,6 +107,11 @@ describe("llms.txt", () => {
     expect(text).toContain(`- [Acme One [Pro]](${ORIGIN}/specs/acme-one/)`);
     expect(text).toContain(`([Markdown](${ORIGIN}/specs/acme-one.md), [JSON](${ORIGIN}/specs/acme-one.json))`);
     expect(text).toContain(`## Optional\n\n- [llms-full.txt](${ORIGIN}/llms-full.txt)`);
+    // 数据页和整库下载的三个文件也列出来，给 AI 和程序找
+    expect(text).toContain(`- [Data](${ORIGIN}/data/)`);
+    expect(text).toContain(`${ORIGIN}/data/${i18n.site.config.id}.csv`);
+    expect(text).toContain(`${ORIGIN}/data/${i18n.site.config.id}-sources.csv`);
+    expect(text).toContain(`${ORIGIN}/data/${i18n.site.config.id}.json`);
   });
 
   it("puts every product's full text after the same opening, one heading level down", () => {

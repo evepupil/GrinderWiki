@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ProductFact, SourceEvidence } from "@wiki-forge/catalog";
-import { cleanQuote, groupSources, toSiteSpec } from "./site-data.js";
+import type { ProductFact, SourceEvidence, StoredProduct } from "@wiki-forge/catalog";
+import { cleanQuote, groupSources, toSiteProduct, toSiteSpec } from "./site-data.js";
 
 function source(url: string, excerpt: string, overrides: Partial<SourceEvidence> = {}): SourceEvidence {
   return { url, title: "Page", retrievedAt: "2026-09-29T10:00:00Z", excerpt, kind: "official", ...overrides };
@@ -70,5 +70,70 @@ describe("toSiteSpec", () => {
         },
       ),
     ).toEqual({ kind: "enum", value: "flat" });
+  });
+});
+
+describe("toSiteProduct", () => {
+  const evidence = source("https://a.com/p", "Weight 640 g");
+  const product: StoredProduct = {
+    slug: "acme-one",
+    brand: "Acme",
+    model: "One",
+    aliases: [],
+    officialUrl: "https://a.com/p",
+    marketEvidence: evidence,
+    availability: "available",
+    availabilitySource: evidence,
+    facts: { weight: { value: 640, unit: "g", sources: [evidence] } },
+    unresolvedFacts: [
+      { key: "height", candidates: [] },
+      { key: "capacity", candidates: [] },
+    ],
+    images: [],
+    relations: null,
+  };
+
+  it("lists the parameters whose sources disagree, by key only and in a stable order", () => {
+    const site = toSiteProduct(product, new Map(), []);
+    expect(site.disputed).toEqual(["capacity", "height"]);
+    expect(Object.keys(site.specs)).toEqual(["weight"]);
+  });
+
+  it("has an empty list when no parameter is disputed", () => {
+    expect(toSiteProduct({ ...product, unresolvedFacts: [] }, new Map(), []).disputed).toEqual([]);
+  });
+});
+
+describe("toSiteProduct images", () => {
+  const evidence = source("https://a.com/p", "Weight 640 g");
+  const product: StoredProduct = {
+    slug: "acme-one",
+    brand: "Acme",
+    model: "One",
+    aliases: [],
+    officialUrl: "https://a.com/p",
+    marketEvidence: evidence,
+    availability: "available",
+    availabilitySource: evidence,
+    facts: {},
+    unresolvedFacts: [],
+    images: [],
+    relations: null,
+  };
+  const photo = (src: string) => ({ src, width: 800, height: 600, alt: "Front", opaque: true, background: "#ffffff" });
+
+  it("uses the first photo as the main image and keeps all of them in order", () => {
+    const site = toSiteProduct(product, new Map(), [
+      photo("/products/acme-one.webp"),
+      photo("/products/acme-one.2.webp"),
+    ]);
+    expect(site.image?.src).toBe("/products/acme-one.webp");
+    expect(site.gallery.map((image) => image.src)).toEqual(["/products/acme-one.webp", "/products/acme-one.2.webp"]);
+  });
+
+  it("has no main image and an empty gallery without photos", () => {
+    const site = toSiteProduct(product, new Map(), []);
+    expect(site.image).toBeNull();
+    expect(site.gallery).toEqual([]);
   });
 });

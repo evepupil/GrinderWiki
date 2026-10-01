@@ -70,6 +70,21 @@ export function formatNumeric(i18n: I18n, def: ParamDef, range: NumericRange): D
       return { text: withUnit(i18n, range, whole(i18n), "mm") };
     case "year":
       return { text: spanText(range, (value) => i18n.number(value, { useGrouping: false, maximumFractionDigits: 0 })) };
+    // 美元价格：按语言写货币符号，整数不带小数，带角分的保留两位。
+    case "currency":
+      return {
+        text: spanText(range, (value) =>
+          i18n.number(value, {
+            style: "currency",
+            currency: "USD",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          }),
+        ),
+      };
+    // 年数（保修期限）：数字后面带「year / years」，单复数按语言的规则。
+    case "years":
+      return { text: `${spanText(range, oneDecimal(i18n))} ${i18n.t("format.years", { count: range.max })}` };
     default: {
       const unit = shownUnit(def);
       return {

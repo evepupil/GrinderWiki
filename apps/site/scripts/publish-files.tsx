@@ -14,6 +14,7 @@ import { buildRankings, rankingTitle } from "../src/lib/catalog/rankings";
 import { productSubtitle, summaryLine } from "../src/lib/catalog/summary";
 import type { Product } from "../src/lib/catalog/types";
 import type { I18n } from "../src/lib/i18n/translator";
+import { datasetFiles } from "../src/lib/publish/dataset";
 import { llmsFullTxt, llmsTxt } from "../src/lib/publish/llms";
 import { productJson, productJsonPath, productMarkdown, productMarkdownPath } from "../src/lib/publish/product-files";
 import { robotsTxt } from "../src/lib/publish/robots";
@@ -164,6 +165,8 @@ async function main(): Promise<void> {
   write("sitemap.xml", sitemapXml(entries));
   write("llms.txt", llmsTxt(i18n, products, brands.length));
   write("llms-full.txt", llmsFullTxt(i18n, products, brands.length));
+  const dataset = datasetFiles(i18n, products);
+  for (const file of dataset) write(file.path, file.content);
   for (const product of products) {
     write(productJsonPath(product), `${JSON.stringify(productJson(i18n, product), null, 2)}\n`);
     write(productMarkdownPath(product), productMarkdown(i18n, product));
@@ -171,6 +174,7 @@ async function main(): Promise<void> {
   const images = await writeShareImages(i18n, origin);
   console.log(
     `publish-files: robots.txt、sitemap.xml（${String(entries.length)} 个网址）、llms.txt、llms-full.txt、` +
+      `${String(dataset.length)} 个整库下载文件、` +
       `${String(products.length)} 款产品的 JSON 和纯文字版、${String(images)} 张分享预览图`,
   );
 }

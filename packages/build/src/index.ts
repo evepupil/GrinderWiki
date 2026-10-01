@@ -1,5 +1,5 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import {
   publicationIssues,
   type CategoryDefinition,
@@ -8,7 +8,7 @@ import {
 } from "@wiki-forge/catalog";
 import { writeBrandMark, type SiteBrandMark } from "./brand-marks.js";
 import { writeWebImage } from "./images.js";
-import { toSiteProduct, type SiteProduct } from "./site-data.js";
+import { toSiteProduct, type SiteImage, type SiteProduct } from "./site-data.js";
 
 // 导出网站数据：只导出通过上网站检查的产品，写数据文件和网页图片；
 // 有产品上网站的品牌一并导出官网、国家和标志图。
@@ -63,6 +63,21 @@ function byBrandAndModel(a: StoredProduct, b: StoredProduct): number {
   return a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model);
 }
 
+/**
+ * 产品图的文件名：第一张（主图）叫 <标识>.webp，后面的叫 <标识>.2.webp、<标识>.3.webp……
+ * 型号标识里没有点号，所以后面几张不会撞上别的型号的主图。
+ */
+export function imageFileName(slug: string, index: number): string {
+  return index === 0 ? `${slug}.webp` : `${slug}.${String(index + 1)}.webp`;
+}
+
+/** 删掉图片目录里这次导出没写的 webp：产品下架或图片变少后，旧图不留在网站里。 */
+function removeStaleImages(directory: string, kept: ReadonlySet<string>): void {
+  for (const file of readdirSync(directory)) {
+    if (file.endsWith(".webp") && !kept.has(file)) rmSync(join(directory, file));
+  }
+}
+
 export async function exportSiteData(
   products: readonly StoredProduct[],
   brands: readonly ExportBrand[],
@@ -72,6 +87,7 @@ export async function exportSiteData(
   const definitions = new Map(category.parameters.map((definition) => [definition.key, definition]));
   const skipped: { slug: string; reasons: string[] }[] = [];
   const output: SiteProduct[] = [];
+  const kept = new Set<string>();
   mkdirSync(target.imageDirectory, { recursive: true });
 
   for (const product of [...products].sort(byBrandAndModel)) {
@@ -80,13 +96,15 @@ export async function exportSiteData(
       skipped.push({ slug: product.slug, reasons });
       continue;
     }
-    const first = product.images[0];
-    const image =
-      first === undefined
-        ? null
-        : await writeWebImage(first, target.imageDirectory, `${product.slug}.webp`, target.imagePublicPath);
-    output.push(toSiteProduct(product, definitions, image));
+    const images: SiteImage[] = [];
+    for (const [index, stored] of product.images.entries()) {
+      const fileName = imageFileName(product.slug, index);
+      kept.add(fileName);
+      images.push(await writeWebImage(stored, target.imageDirectory, fileName, target.imagePublicPath));
+    }
+    output.push(toSiteProduct(product, definitions, images));
   }
+  removeStaleImages(target.imageDirectory, kept);
 
   mkdirSync(target.brandImageDirectory, { recursive: true });
   const listed = new Set(output.map((product) => product.brand));

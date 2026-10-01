@@ -77,10 +77,33 @@ describe("translator", () => {
       display: "number",
       better: undefined,
       position: false,
+      inapplicableWhen: [],
     };
     expect(formatNumeric(en, count, { min: 61, max: 61 }).text).toBe("61");
     expect(formatNumeric(en, count, { min: 58, max: 60 }).text).toBe("58–60");
     expect(formatNumeric(en, { ...count, key: "power", unit: "W" }, { min: 1200, max: 1200 }).text).toBe("1,200 W");
+  });
+
+  it("writes dollar prices with the language's currency format and warranty periods with year or years", () => {
+    const base: ParamDef = {
+      key: "x",
+      type: "number",
+      unit: null,
+      options: [],
+      display: "number",
+      better: undefined,
+      position: false,
+      inapplicableWhen: [],
+    };
+    const price: ParamDef = { ...base, key: "msrp", unit: "USD", display: "currency" };
+    expect(formatNumeric(en, price, { min: 699, max: 699 }).text).toBe("$699");
+    expect(formatNumeric(en, price, { min: 149.95, max: 149.95 }).text).toBe("$149.95");
+    expect(formatNumeric(en, price, { min: 116, max: 139 }).text).toBe("$116–$139");
+    expect(formatNumeric(testI18n("de"), price, { min: 149.95, max: 149.95 }).text).toContain("149,95");
+    const warranty: ParamDef = { ...base, key: "warranty_years", unit: "year", display: "years" };
+    expect(formatNumeric(en, warranty, { min: 1, max: 1 }).text).toBe("1 year");
+    expect(formatNumeric(en, warranty, { min: 2, max: 2 }).text).toBe("2 years");
+    expect(formatNumeric(en, warranty, { min: 1.5, max: 1.5 }).text).toBe("1.5 years");
   });
 
   it("splits sentences with tags so pages can turn them into links", () => {

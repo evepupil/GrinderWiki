@@ -21,7 +21,12 @@ const CONVERSIONS: Readonly<Record<string, Conversion>> = {
   w: { to: "W", factor: 1 },
   rpm: { to: "rpm", factor: 1 },
   "g/s": { to: "g/s", factor: 1 },
+  v: { to: "V", factor: 1 },
+  hz: { to: "Hz", factor: 1 },
+  usd: { to: "USD", factor: 1 },
   year: { to: "year", factor: 1 },
+  // 保修期限：写月的换成年，保留一位小数（24 个月 = 2 年）
+  month: { to: "year", factor: 1 / 12 },
   count: { to: "count", factor: 1 },
 };
 
@@ -43,6 +48,16 @@ const ALIASES: Readonly<Record<string, string>> = {
   "r/min": "rpm",
   "u/min": "rpm",
   "1/min": "rpm",
+  volt: "v",
+  volts: "v",
+  vac: "v",
+  hertz: "hz",
+  $: "usd",
+  us$: "usd",
+  years: "year",
+  yr: "year",
+  yrs: "year",
+  months: "month",
 };
 
 function canonicalSpelling(unit: string): string {
@@ -54,7 +69,7 @@ function canonicalSpelling(unit: string): string {
 export function acceptedUnits(target: CanonicalUnit): string[] {
   return Object.entries(CONVERSIONS)
     .filter(([, conversion]) => conversion.to === target)
-    .map(([unit]) => (unit === "w" ? "W" : unit));
+    .map(([unit, conversion]) => (unit === conversion.to.toLowerCase() ? conversion.to : unit));
 }
 
 export type ConversionResult<T> =
