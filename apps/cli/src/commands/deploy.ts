@@ -27,9 +27,11 @@ import { deployWorker, uploadPreviewVersion, writeWorkerConfig, type WorkerUploa
 import { domainOnCloudflare } from "../domain.js";
 import { readNotifiedPages, writeNotifiedPages } from "../release-state.js";
 import type { SiteContext } from "../site-config.js";
+import { collectDebtRows, liveDebtLines, untranslatedBlock } from "../translate/debt.js";
+import { runCommand, type CommandRunner } from "../translate/runner.js";
 import { runExport } from "./export.js";
 
-// 发布一个站（功能 15.7）：从主库导出 → 只带已上线的语言构建 → 发布前体检 → 上传 → 打开几页抽查；
+// 发布一个站（功能 15.7）：从主库导出 → 已上线的语言译文欠账清零才往下走 → 只带已上线的语言构建 → 发布前体检 → 上传 → 打开几页抽查；
 // 发到正式版本、正式域名也接上了时，再抽查正式域名，并把变了的网页通知搜索引擎（IndexNow）。
 // 体检有错误就停下，不上传；上传失败、抽查不通过、通知失败都如实报出来。
 
@@ -38,6 +40,8 @@ export interface DeployOptions {
   readonly preview: boolean;
   /** true：只导出、构建、体检，不上传。 */
   readonly dryRun: boolean;
+  /** true：已上线的语言还有译文欠账也照发（欠账的地方网站显示默认语言）；默认拦住。 */
+  readonly allowUntranslated: boolean;
 }
 
 export interface DeployResult {
@@ -63,6 +67,25 @@ type Log = (line: string) => void;
 function requireSetting<T>(value: T | null | undefined, message: string): T {
   if (value === null || value === undefined) throw new Error(message);
   return value;
+}
+
+/**
+ * 译文关：已经标了上线的语言还有欠账（没翻、过期、数据原话没译、体检没法确认）就停下，不构建不上传。
+ * 带 --allow-untranslated 才放行，并把欠账列出来。体检跑不出结果也停下：不能因为没查出来就当没有欠账。
+ */
+export function checkTranslations(
+  site: SiteContext,
+  options: DeployOptions,
+  log: Log,
+  run: CommandRunner = runCommand,
+): void {
+  // 没有外语上线（目前的磨豆机站就是这样）时没有可拦的，不白等体检。
+  if (!publishedLocales(site.site).some((locale) => locale.code !== site.site.defaultLocale)) return;
+  const rows = collectDebtRows(site, run);
+  const block = untranslatedBlock(site.siteId, rows);
+  if (block === null) return;
+  if (!options.allowUntranslated) throw new Error(block);
+  log(["带着译文欠账发布（--allow-untranslated），欠账的地方网站会显示默认语言：", ...liveDebtLines(rows)].join("\n"));
 }
 
 function buildRelease(site: SiteContext, log: Log): void {
@@ -128,6 +151,7 @@ export async function runDeploy(site: SiteContext, options: DeployOptions, log: 
       .map((locale) => locale.label)
       .join("、")}`,
   );
+  checkTranslations(site, options, log);
   buildRelease(site, log);
   // IndexNow 的钥匙文件：证明网站是我们的，放在根目录。
   writeFileSync(path.join(site.siteOutDirectory, indexNowKeyPath(origin).slice(1)), indexNowKey(origin));

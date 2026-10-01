@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MessageTree } from "@/lib/site/schema";
 import { applyTranslation, orderLike, type ApplyInput } from "./translation-apply";
+import { fingerprint } from "./translation-sources";
 import type { ValuePhrase } from "./value-phrases";
 
 const templateSource: MessageTree = {
@@ -18,6 +19,7 @@ function input(overrides: Partial<ApplyInput>): ApplyInput {
     source: templateSource,
     known: templateSource,
     current: {},
+    ledger: {},
     result: {},
     phrases: [],
     ...overrides,
@@ -96,6 +98,47 @@ describe("applyTranslation for interface and site text", () => {
     expect(outcome.problems).toEqual([]);
     expect(Object.keys(outcome.merged)).toEqual(["params", "nav"]);
   });
+
+  it("records which original each delivered sentence was translated from, and nothing for the rest", () => {
+    const outcome = applyTranslation(
+      input({
+        current: { nav: { home: "{site} 首页" } },
+        result: { nav: { brands: "品牌" }, units: { mm: "mm", rpm: "rpm" } },
+      }),
+    );
+    // 首页那句原来就有、这次没交，来源记录里没有；单位是各语言自己定的，也不记。
+    expect(outcome.sources).toEqual({ nav: { brands: fingerprint("Brands") } });
+  });
+
+  it("refreshes the record when a stale sentence is translated again", () => {
+    const outcome = applyTranslation(
+      input({
+        current: { nav: { brands: "品牌", home: "{site} 首页" } },
+        ledger: { nav: { brands: "outdated", home: fingerprint("{site} home") } },
+        result: { nav: { brands: "品牌" } },
+      }),
+    );
+    expect(outcome.sources).toEqual({ nav: { brands: fingerprint("Brands"), home: fingerprint("{site} home") } });
+  });
+
+  it("does not record a template sentence a site translation rewrites", () => {
+    const outcome = applyTranslation(
+      input({
+        lane: "site",
+        source: siteSource,
+        known: { ...templateSource, ...siteSource },
+        result: { params: { weight: { name: "重量", description: "机身重量。" } }, nav: { home: "{site} 首页" } },
+      }),
+    );
+    expect(Object.keys(outcome.sources)).toEqual(["params"]);
+  });
+
+  it("leaves the record as it was when the draft is refused", () => {
+    const ledger = { nav: { brands: fingerprint("Brands") } };
+    const outcome = applyTranslation(input({ ledger, result: { nav: { home: "{网站} 首页" } } }));
+    expect(outcome.ok).toBe(false);
+    expect(outcome.sources).toEqual(ledger);
+  });
 });
 
 describe("applyTranslation for data phrases", () => {
@@ -124,6 +167,8 @@ describe("applyTranslation for data phrases", () => {
       "Wood",
     ]);
     expect(outcome.merged["params"]).toEqual(current["params"]);
+    // 数据原话的键就是原话本身，不记来源。
+    expect(outcome.sources).toEqual({});
   });
 
   it("overwrites an earlier translation when a reviewer asks for a change", () => {

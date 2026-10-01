@@ -13,6 +13,7 @@ function setup() {
   const plan = (lane: LanePlan["lane"]): LanePlan => ({
     lane,
     count: 3,
+    stale: 0,
     sourceFile: layout.sourceFile("zh", lane),
     resultFile: layout.resultFile("zh", lane),
     briefFile: layout.briefFile("zh", lane),

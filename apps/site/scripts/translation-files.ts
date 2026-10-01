@@ -76,6 +76,12 @@ export const templateFile = (locale: string): string => path.join(siteRoot, "src
 export const siteFile = (siteId: string, locale: string): string =>
   path.join(repoRoot, "sites", siteId, "locales", `${locale}.json`);
 
+/** 来源记录（每句译文是照哪句原文翻的）放在译文文件旁边的 translated-from 文件夹里，文件名和译文一样。 */
+export const templateLedgerFile = (locale: string): string =>
+  path.join(siteRoot, "src", "locales", "translated-from", `${locale}.json`);
+export const siteLedgerFile = (siteId: string, locale: string): string =>
+  path.join(repoRoot, "sites", siteId, "locales", "translated-from", `${locale}.json`);
+
 export interface ExportedData {
   phrases: readonly ValuePhrase[];
   /** 品牌所在国家的代码，去掉重复。 */

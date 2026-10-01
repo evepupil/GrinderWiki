@@ -138,6 +138,15 @@ export interface LaneBriefInput {
   readonly specialPaths: readonly string[];
   /** 数据里的国家代码，国家名的句中写法那一项用。 */
   readonly countryCodes: readonly string[];
+  /** 这一路里英语原文改过、译文文件里已有旧译文要重翻的句子数；不写算 0。 */
+  readonly staleCount?: number;
+}
+
+/** 重翻的句子（原文改过）和新句子混在同一份待翻稿里，要告诉苦工旧译文作废。 */
+function retranslateNote(count: number): string {
+  return count > 0
+    ? `其中 ${String(count)} 处的英语原文改过了，译文文件里已有的旧译文作废，按待翻文件里的新原文重翻，不要沿用旧译文。`
+    : "";
 }
 
 const LANE_TEMPLATES: Readonly<Record<Lane, string>> = {
@@ -157,6 +166,7 @@ export function laneBrief(context: BriefContext, input: LaneBriefInput): string 
     模板译文文件: toPosix(path.join(context.projectRoot, "apps", "site", "src", "locales", `${input.locale}.json`)),
     结果文件: toPosix(input.resultFile),
     处数: String(input.count),
+    重翻说明: retranslateNote(input.staleCount ?? 0),
     翻译规则: translationRules(context),
     单独写的几项: specialBlock(profile, input.specialPaths, input.countryCodes),
     站点背景: background(context),

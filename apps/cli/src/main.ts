@@ -2,7 +2,7 @@
 import { runBackup } from "./commands/backup.js";
 import { checkFile, formatCheckedFile } from "./commands/check.js";
 import { runDeploy } from "./commands/deploy.js";
-import { runExport } from "./commands/export.js";
+import { runExport, translationDebtLines } from "./commands/export.js";
 import { runFacts } from "./commands/facts.js";
 import { runIngest } from "./commands/ingest.js";
 import { runRemove } from "./commands/remove.js";
@@ -19,10 +19,10 @@ const USAGE = [
   "  pnpm wiki ingest --site <站点> (--file <资料文件>... | --dir <目录>...)  检查后写进主库",
   "  pnpm wiki facts  --site <站点> (--file <补参数文件>... | --dir <目录>...) [--replace] [--dry-run]  给已入库的产品补参数，不动图片和别的参数（已有的默认不动，--replace 才覆盖，--dry-run 只预览）",
   "  pnpm wiki backup --site <站点> [--out <新文件>]                          备份主库",
-  "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片",
+  "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片，最后列出各语言的译文欠账",
   "  pnpm wiki status --site <站点> [--format json]                          按品牌看主库现状",
   "  pnpm wiki remove --site <站点> --slug <型号标识>...                      从主库删掉产品（删之前自动备份）",
-  "  pnpm wiki deploy --site <站点> [--preview] [--dry-run]                  发布到 Cloudflare Workers（--preview 只传预览版本，--dry-run 只体检不上传）",
+  "  pnpm wiki deploy --site <站点> [--preview] [--dry-run] [--allow-untranslated]  发布到 Cloudflare Workers（--preview 只传预览版本，--dry-run 只体检不上传，--allow-untranslated 已上线的语言有译文欠账也照发）",
   TRANSLATE_USAGE,
 ].join("\n");
 
@@ -40,6 +40,8 @@ interface Options {
   readonly dryRun: boolean;
   /** 补参数时覆盖已有的参数。 */
   readonly replace: boolean;
+  /** 已上线的语言还有译文欠账也照发（默认会拦住）。 */
+  readonly allowUntranslated: boolean;
 }
 
 function parseOptions(args: readonly string[]): Options {
@@ -49,6 +51,7 @@ function parseOptions(args: readonly string[]): Options {
   let preview = false;
   let dryRun = false;
   let replace = false;
+  let allowUntranslated = false;
   const files: string[] = [];
   const dirs: string[] = [];
   const slugs: string[] = [];
@@ -64,6 +67,10 @@ function parseOptions(args: readonly string[]): Options {
     }
     if (flag === "--replace") {
       replace = true;
+      continue;
+    }
+    if (flag === "--allow-untranslated") {
+      allowUntranslated = true;
       continue;
     }
     const value = args[index + 1];
@@ -93,7 +100,7 @@ function parseOptions(args: readonly string[]): Options {
         throw new Error(`不认识的参数：${String(flag)}`);
     }
   }
-  return { site, files, dirs, out, slugs, format, preview, dryRun, replace };
+  return { site, files, dirs, out, slugs, format, preview, dryRun, replace, allowUntranslated };
 }
 
 async function main(argv: readonly string[]): Promise<number> {
@@ -135,14 +142,9 @@ async function main(argv: readonly string[]): Promise<number> {
         replace: options.replace,
         dryRun: options.dryRun,
       });
-      for (const line of lines)
-        process.stdout.write(`${line.message}
-`);
+      for (const line of lines) process.stdout.write(`${line.message}\n`);
       const failed = lines.filter((line) => line.status === "failed").length;
-      if (failed > 0)
-        process.stdout.write(`
-有 ${String(failed)} 个文件没补成功
-`);
+      if (failed > 0) process.stdout.write(`\n有 ${String(failed)} 个文件没补成功\n`);
       return failed > 0 ? 1 : 0;
     }
     case "backup": {
@@ -156,6 +158,7 @@ async function main(argv: readonly string[]): Promise<number> {
         process.stdout.write(`  - ${skipped.slug}：${skipped.reasons.join("；")}\n`);
       if (result.hiddenImages > 0) process.stdout.write(`images.json 藏起 ${String(result.hiddenImages)} 张产品图\n`);
       for (const problem of result.imageProblems) process.stdout.write(`  ! images.json ${problem}\n`);
+      for (const line of translationDebtLines(site)) process.stdout.write(`${line}\n`);
       return 0;
     }
     case "remove": {
@@ -171,8 +174,10 @@ async function main(argv: readonly string[]): Promise<number> {
       return 0;
     }
     case "deploy": {
-      const result = await runDeploy(site, { preview: options.preview, dryRun: options.dryRun }, (line) =>
-        process.stdout.write(`${line}\n`),
+      const result = await runDeploy(
+        site,
+        { preview: options.preview, dryRun: options.dryRun, allowUntranslated: options.allowUntranslated },
+        (line) => process.stdout.write(`${line}\n`),
       );
       const checks = [...result.smoke, ...result.originSmoke];
       for (const check of checks) {

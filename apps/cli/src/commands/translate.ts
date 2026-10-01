@@ -19,14 +19,15 @@ import { LANE_LABELS, parseLanes, type Lane, type LaneRecord } from "../translat
 // pnpm wiki translate <命令> --site <站点> --locale <语言> ...：一种语言的翻译，从查漏、拆活、派苦工、验收、复核到返工。
 
 export const TRANSLATE_USAGE = [
-  "  pnpm wiki translate gaps     --site <站点> --locale <语言代码|all>                  查还缺哪些译文（句子、数据原话、国家写法）",
-  "  pnpm wiki translate plan     --site <站点> --locale <语言> [--lane ui,site,values]   拆活：写待翻的稿子和任务书，不派活",
-  "  pnpm wiki translate dispatch --site <站点> --locale <语言> [--lane ...] [--pool 池] [--timeout 分钟]   拆活并派出去",
+  "  pnpm wiki translate gaps     --site <站点> --locale <语言代码|all>                  查还缺哪些译文（句子、过期的句子、数据原话、国家写法）",
+  "  pnpm wiki translate plan     --site <站点> --locale <语言|all> [--lane ui,site,values]   拆活：写待翻的稿子和任务书，不派活",
+  "  pnpm wiki translate dispatch --site <站点> --locale <语言|all> [--lane ...] [--pool 池] [--timeout 分钟]   拆活并派出去（all：站点开了的每种外语各派一遍）",
+  "  pnpm wiki translate baseline --site <站点> --locale <语言|all> [--lane ui,site] [--only 路径]   确认现有译文都对得上现在的原文，记下来源（查过期用）",
   "  pnpm wiki translate watch    --site <站点> [--locale <语言>] [--seconds 500]         等苦工交稿，自动验收；不通过的发回去改",
   "  pnpm wiki translate accept   --site <站点> --locale <语言> --lane <路>               手动验收一路（苦工超时但稿子已经写好时）",
   "  pnpm wiki translate verify   --site <站点> --locale <语言> --lane <路>               只检查稿子，不写文件（苦工交稿前自己验）",
   "  pnpm wiki translate status   --site <站点> [--locale <语言>]                         这一轮到哪一步了",
-  "  pnpm wiki translate review   --site <站点> --locale <语言> [--lane ...] [--pool 池]  派复核苦工",
+  "  pnpm wiki translate review   --site <站点> --locale <语言|all> [--lane ...] [--pool 池]  派复核苦工",
   "  pnpm wiki translate issues   --site <站点> --review <复核编号> [--out <文件>]         读复核意见，写成可以删误报的清单",
   "  pnpm wiki translate fix      --site <站点> --file <意见清单.json>                    把判过真伪的意见发回原来翻这一路的苦工",
   "  pnpm wiki translate wrapup   --site <站点> --id <苦工编号>                           苦工超时还没交报告：取消它再催它现在交（会话留着，它读过的东西不丢）",
@@ -59,6 +60,7 @@ interface Options {
   readonly id: string | undefined;
   readonly file: string | undefined;
   readonly out: string | undefined;
+  readonly only: string | undefined;
 }
 
 function positive(flag: string, value: string): number {
@@ -87,6 +89,7 @@ export function parseTranslateOptions(args: readonly string[]): Options {
     "--id",
     "--file",
     "--out",
+    "--only",
   ];
   for (const flag of values.keys()) if (!known.includes(flag)) throw new Error(`不认识的参数：${flag}`);
   const timeout = values.get("--timeout");
@@ -102,6 +105,7 @@ export function parseTranslateOptions(args: readonly string[]): Options {
     id: values.get("--id"),
     file: values.get("--file"),
     out: values.get("--out"),
+    only: values.get("--only"),
   };
 }
 
@@ -154,7 +158,25 @@ function assertLocaleListed(setup: Setup, locale: string, lanes: readonly Lane[]
 
 function describePlan(plan: LanePlan, context: SiteContext): string {
   const brief = path.relative(context.projectRoot, plan.briefFile).replaceAll("\\", "/");
-  return `  ${LANE_LABELS[plan.lane]}：${String(plan.count)} ${plan.lane === "values" ? "条" : "处"}要翻，任务书 ${brief}`;
+  const stale = plan.stale > 0 ? `（其中 ${String(plan.stale)} 处原文改过，要重翻）` : "";
+  return `  ${LANE_LABELS[plan.lane]}：${String(plan.count)} ${plan.lane === "values" ? "条" : "处"}要翻${stale}，任务书 ${brief}`;
+}
+
+/** --locale all：站点开了的、默认语言以外的每种语言各做一遍；只写一种语言就只做这一种。 */
+function eachLocale(setup: Setup, locale: string, run: (code: string) => number): number {
+  if (locale !== "all") return run(locale);
+  const { site } = setup.context;
+  const codes = site.locales.map((item) => item.code).filter((code) => code !== site.defaultLocale);
+  if (codes.length === 0) {
+    setup.deps.out("这个站只开了默认语言，没有要翻的");
+    return 0;
+  }
+  let failed = 0;
+  for (const code of codes) {
+    setup.deps.out(`== ${code}`);
+    if (run(code) !== 0) failed += 1;
+  }
+  return failed > 0 ? 1 : 0;
 }
 
 function planFor(setup: Setup, locale: string, lanes: readonly Lane[]) {
@@ -199,29 +221,61 @@ function gaps(setup: Setup, options: Options): number {
 
 function plan(setup: Setup, options: Options): number {
   const locale = need(options.locale, "--locale");
-  const result = planFor(setup, locale, parseLanes(options.lane));
-  for (const item of result.plans) setup.deps.out(describePlan(item, setup.context));
-  for (const item of result.skipped) setup.deps.out(`  ${LANE_LABELS[item.lane]}：${item.reason}`);
-  return 0;
+  return eachLocale(setup, locale, (code) => {
+    const result = planFor(setup, code, parseLanes(options.lane));
+    for (const item of result.plans) setup.deps.out(describePlan(item, setup.context));
+    for (const item of result.skipped) setup.deps.out(`  ${LANE_LABELS[item.lane]}：${item.reason}`);
+    return 0;
+  });
 }
 
 function dispatch(setup: Setup, options: Options): number {
   const locale = need(options.locale, "--locale");
-  const result = planFor(setup, locale, parseLanes(options.lane));
-  for (const item of result.skipped) setup.deps.out(`  ${LANE_LABELS[item.lane]}：${item.reason}`);
-  const sent = dispatchPlans({
-    projectRoot: setup.context.projectRoot,
-    layout: setup.layout,
-    fleet: setup.deps.fleet,
-    locale,
-    plans: result.plans,
-    pool: options.pool,
-    timeoutMinutes: options.timeout,
-    now: setup.deps.now,
+  return eachLocale(setup, locale, (code) => {
+    const result = planFor(setup, code, parseLanes(options.lane));
+    for (const item of result.skipped) setup.deps.out(`  ${LANE_LABELS[item.lane]}：${item.reason}`);
+    const sent = dispatchPlans({
+      projectRoot: setup.context.projectRoot,
+      layout: setup.layout,
+      fleet: setup.deps.fleet,
+      locale: code,
+      plans: result.plans,
+      pool: options.pool,
+      timeoutMinutes: options.timeout,
+      now: setup.deps.now,
+    });
+    for (const item of sent.dispatched) setup.deps.out(`  ${item.id}  ${LANE_LABELS[item.lane]}`);
+    for (const item of sent.notDispatched) setup.deps.out(`  没派：${LANE_LABELS[item.lane]}——${item.reason}`);
+    return sent.notDispatched.length > 0 ? 1 : 0;
   });
-  for (const item of sent.dispatched) setup.deps.out(`  ${item.id}  ${LANE_LABELS[item.lane]}`);
-  for (const item of sent.notDispatched) setup.deps.out(`  没派：${LANE_LABELS[item.lane]}——${item.reason}`);
-  return sent.notDispatched.length > 0 ? 1 : 0;
+}
+
+/** 确认现有译文都对得上现在的原文，把来源记下来（第一次启用来源记录，或手改了译文之后）。数据原话不记来源。 */
+function baseline(setup: Setup, options: Options): number {
+  const locale = need(options.locale, "--locale");
+  const lanes = parseLanes(options.lane ?? "ui,site");
+  if (lanes.includes("values")) throw new Error("数据原话不记来源，--lane 只能写 ui、site");
+  return eachLocale(setup, locale, (code) => {
+    let failed = 0;
+    for (const lane of lanes) {
+      const args = [
+        "-s",
+        "tsx",
+        "apps/site/scripts/baseline-translations.ts",
+        "--site",
+        setup.context.siteId,
+        "--locale",
+        code,
+        "--lane",
+        lane,
+      ];
+      if (options.only !== undefined) args.push("--only", options.only);
+      const result = setup.deps.run("pnpm", args, { cwd: setup.context.projectRoot, timeoutSeconds: 120 });
+      setup.deps.out(result.output.trimEnd());
+      if (!result.ok) failed += 1;
+    }
+    return failed > 0 ? 1 : 0;
+  });
 }
 
 /** 同一路验收连着不通过这么多次，不再自动发回去改，交给主会话看。 */
@@ -377,8 +431,7 @@ function status(setup: Setup, options: Options): number {
   return 0;
 }
 
-function review(setup: Setup, options: Options): number {
-  const locale = need(options.locale, "--locale");
+function reviewLocale(setup: Setup, options: Options, locale: string): number {
   const reviewPlan = planReview(
     translateSiteOf(setup.context),
     setup.layout,
@@ -403,6 +456,11 @@ function review(setup: Setup, options: Options): number {
   }
   setup.deps.out(`  ${result.id}  复核 ${locale}（${reviewPlan.lanes.map((lane) => LANE_LABELS[lane]).join("、")}）`);
   return 0;
+}
+
+function review(setup: Setup, options: Options): number {
+  const locale = need(options.locale, "--locale");
+  return eachLocale(setup, locale, (code) => reviewLocale(setup, options, code));
 }
 
 function issues(setup: Setup, options: Options): number {
@@ -478,6 +536,7 @@ const COMMANDS: Readonly<Record<string, (setup: Setup, options: Options) => numb
   gaps,
   plan,
   dispatch,
+  baseline,
   watch,
   accept,
   verify,
