@@ -3,6 +3,7 @@ import { productSubtitle, summaryLine } from "@/lib/catalog/summary";
 import type { Product } from "@/lib/catalog/types";
 import { absoluteUrl } from "@/lib/i18n/paths";
 import type { I18n } from "@/lib/i18n/translator";
+import { datasetPaths } from "./dataset";
 import { productJsonPath, productMarkdown, productMarkdownPath } from "./product-files";
 
 // 写给 AI 看的网站说明（功能 12.7，按 llmstxt.org 的写法）：/llms.txt 是一页目录——站名、一句话、
@@ -30,6 +31,7 @@ function header(i18n: I18n, productCount: number, brandCount: number): string[] 
     page(i18n.t("nav.rankings"), "/rankings/", i18n.t("meta.rankings.description")),
     page(i18n.t("nav.glossary"), "/glossary/", i18n.t("meta.glossary.description")),
     page(i18n.t("nav.about"), "/about/", i18n.t("meta.about.description")),
+    page(i18n.t("nav.data"), "/data/", i18n.t("meta.data.description")),
   ];
 }
 
@@ -40,6 +42,19 @@ function productLine(i18n: I18n, product: Product): string {
   const json = absoluteUrl(config, productJsonPath(product));
   const facts = [productSubtitle(i18n, product), summaryLine(i18n, product)].filter((part) => part !== "");
   return `- [${productName(product)}](${page}): ${facts.join(" · ")} ([Markdown](${markdown}), [JSON](${json}))`;
+}
+
+/** 整库下载的三个文件，列在 Optional 里：表格给能打开表格的工具，JSON 给程序。 */
+function datasetLines(i18n: I18n): string[] {
+  const config = i18n.site.config;
+  const paths = datasetPaths(config);
+  const file = (name: string, text: string, path: string) =>
+    `- [${i18n.t(name)}](${absoluteUrl(config, path)}): ${i18n.t(text)}`;
+  return [
+    file("data.specsName", "data.specsText", paths.specsCsv),
+    file("data.sourcesName", "data.sourcesText", paths.sourcesCsv),
+    file("data.jsonName", "data.jsonText", paths.json),
+  ];
 }
 
 export function llmsTxt(i18n: I18n, products: readonly Product[], brandCount: number): string {
@@ -54,6 +69,7 @@ export function llmsTxt(i18n: I18n, products: readonly Product[], brandCount: nu
     "## Optional",
     "",
     `- [llms-full.txt](${absoluteUrl(i18n.site.config, "/llms-full.txt")}): ${i18n.t("llms.fullCatalog")}`,
+    ...datasetLines(i18n),
   ];
   return `${lines.join("\n")}\n`;
 }

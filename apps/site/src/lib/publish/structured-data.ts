@@ -14,6 +14,11 @@ export function websiteId(i18n: I18n): string {
   return `${absoluteUrl(i18n.site.config, "/")}#website`;
 }
 
+/** 整站数据集（Dataset）的标识：关于页写数据集本身，数据页的网页引用它。 */
+export function datasetId(i18n: I18n): string {
+  return `${absoluteUrl(i18n.site.config, "/")}#dataset`;
+}
+
 /** 做这个站的主体（Organization）的标识。 */
 export function organizationId(i18n: I18n): string {
   return `${absoluteUrl(i18n.site.config, "/")}#organization`;

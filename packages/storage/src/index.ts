@@ -7,6 +7,7 @@ import type {
   BrandLogoEntry,
   BrandRecord,
   CategoryDefinition,
+  FactsPatch,
   ProductInput,
   StoredProduct,
 } from "@wiki-forge/catalog";
@@ -14,7 +15,7 @@ import { backupCatalog } from "./backup.js";
 import { readAndInspectBrandImage, readAndInspectImages } from "./images.js";
 import { assertCurrentSchema, initializeSchema, upgradeSchema, verifySchema } from "./migrations.js";
 import { createMigrationBackup } from "./migration-backup.js";
-import { CatalogRepository, type BrandImages, type StoredBrand } from "./repository.js";
+import { CatalogRepository, type BrandImages, type FactsAddResult, type StoredBrand } from "./repository.js";
 
 // 本机主库的唯一入口。命令只通过这里读写，不直接写 SQL。
 
@@ -34,6 +35,8 @@ async function readBrandImages(
   };
 }
 
+export type { FactsAddResult } from "./repository.js";
+
 export interface OpenCatalogOptions {
   readonly readonly?: boolean;
 }
@@ -45,6 +48,8 @@ export interface CatalogStore {
   saveBrands(brands: readonly BrandWithImages[], imageBaseDirectory?: string): Promise<void>;
   /** 给已有品牌补标志图。 */
   saveBrandLogos(entries: readonly BrandLogoEntry[], imageBaseDirectory: string): Promise<void>;
+  /** 给已入库的产品补参数，不动图片、来源和别的参数；已有的默认不动，replace 为真才覆盖。 */
+  addFacts(patches: readonly FactsPatch[], category: CategoryDefinition, replace?: boolean): FactsAddResult[];
   /** 删掉一款产品；主库里没有这款时返回 false。 */
   deleteProduct(slug: string): boolean;
   readProducts(): StoredProduct[];
@@ -85,6 +90,19 @@ class SqliteCatalogStore implements CatalogStore {
     const images = await readAndInspectImages(product.images, imageBaseDirectory);
     const definitions = new Map(category.parameters.map((definition) => [definition.key, definition]));
     this.repository.saveProduct(product, images, definitions);
+  }
+
+  addFacts(patches: readonly FactsPatch[], category: CategoryDefinition, replace = false): FactsAddResult[] {
+    this.assertWritable();
+    const definitions = new Map(category.parameters.map((definition) => [definition.key, definition]));
+    return patches.map((patch) => {
+      try {
+        return this.repository.addFacts(patch.slug, patch.facts, definitions, replace);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return { slug: patch.slug, added: [], replaced: [], kept: [], error: message };
+      }
+    });
   }
 
   deleteProduct(slug: string): boolean {

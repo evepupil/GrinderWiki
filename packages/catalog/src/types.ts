@@ -1,7 +1,7 @@
 // 收数据、入库、导出共用的数据形状。浏览器和本机都能用，不含任何读写。
 
 /** 品类定义里的规范单位；苦工交来的原文单位入库前会换算成这些。 */
-export type Unit = "mm" | "g" | "W" | "rpm" | "g/s" | "count" | "year" | null;
+export type Unit = "mm" | "g" | "W" | "rpm" | "g/s" | "V" | "Hz" | "USD" | "count" | "year" | "month" | null;
 export type Availability = "available" | "discontinued" | "unknown";
 /** 来源类别：official 厂商官网、官方商店、说明书；retailer 大零售商页面；press 官方新闻稿和发布报道。 */
 export type SourceKind = "official" | "retailer" | "press";

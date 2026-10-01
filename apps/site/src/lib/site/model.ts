@@ -26,6 +26,8 @@ export interface ParamDef {
   better: "higher" | "lower" | undefined;
   /** 参数表里画同类位置刻度。 */
   position: boolean;
+  /** 产品满足其中任何一个条件时，这个参数对它不适用：来自这个参数自己的 hideWhen，和它所在分组的 hideWhen。 */
+  inapplicableWhen: readonly Condition[];
 }
 
 export interface SiteModel {
@@ -56,8 +58,22 @@ function defaultDisplay(parameter: SiteSpec["parameters"][number]): DisplayKind 
   }
 }
 
+/** 每个参数在哪些条件下对产品不适用：分组写了 hideWhen 的，组里每个参数都算；参数自己写的也算。 */
+function inapplicableConditions(display: DisplayConfig): Map<string, Condition[]> {
+  const result = new Map<string, Condition[]>();
+  const add = (key: string, condition: Condition) => result.set(key, [...(result.get(key) ?? []), condition]);
+  for (const group of display.specGroups) {
+    if (group.hideWhen !== undefined) group.parameters.forEach((key) => add(key, group.hideWhen!));
+  }
+  for (const [key, shown] of Object.entries(display.parameters)) {
+    if (shown.hideWhen !== undefined) add(key, shown.hideWhen);
+  }
+  return result;
+}
+
 export function createSiteModel(spec: SiteSpec): SiteModel {
   const paramByKey = new Map<string, ParamDef>();
+  const inapplicable = inapplicableConditions(spec.display);
   for (const parameter of spec.parameters) {
     const shown = spec.display.parameters[parameter.key];
     paramByKey.set(parameter.key, {
@@ -68,6 +84,7 @@ export function createSiteModel(spec: SiteSpec): SiteModel {
       display: shown?.display ?? defaultDisplay(parameter),
       better: shown?.better,
       position: shown?.position ?? false,
+      inapplicableWhen: inapplicable.get(parameter.key) ?? [],
     });
   }
   const params = spec.display.specGroups.flatMap((group) =>
@@ -89,7 +106,16 @@ export function paramOf(site: SiteModel, key: string): ParamDef {
   return def;
 }
 
-const NUMERIC: ReadonlySet<DisplayKind> = new Set(["number", "year", "mass", "capacity", "length", "millimeters"]);
+const NUMERIC: ReadonlySet<DisplayKind> = new Set([
+  "number",
+  "year",
+  "mass",
+  "capacity",
+  "length",
+  "millimeters",
+  "currency",
+  "duration",
+]);
 
 export function isNumeric(def: ParamDef): boolean {
   return def.type === "number" && NUMERIC.has(def.display);
@@ -153,7 +179,10 @@ function checkReferences(site: SiteModel): string[] {
     if (!sortIds.has(id)) problems.push(`${where}：没有排序「${id}」`);
   };
 
-  Object.keys(display.parameters).forEach((key) => need("parameters", key));
+  Object.entries(display.parameters).forEach(([key, shown]) => {
+    need("parameters", key);
+    if (shown.hideWhen) conditionKeys(`parameters.${key}.hideWhen`, shown.hideWhen);
+  });
   display.specGroups.forEach((group) => {
     group.parameters.forEach((key) => need(`specGroups.${group.id}`, key));
     if (group.hideWhen) conditionKeys(`specGroups.${group.id}.hideWhen`, group.hideWhen);

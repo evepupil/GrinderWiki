@@ -44,7 +44,8 @@ const parameterSchema = z.object({
 /**
  * 参数在网页上的显示方式。不写时按类型推：选项、多选、是非、文字、国家、网址、年份；
  * 数值按存储单位推：克是重量（mass），毫米是尺寸（length），其他单位原样带单位显示（number）。
- * capacity 是按盎司和克显示的容量，millimeters 是不换算、一律写毫米的尺寸（例如磨盘直径）。
+ * capacity 是按盎司和克显示的容量，millimeters 是不换算、一律写毫米的尺寸（例如磨盘直径）；
+ * currency 是美元价格（存储单位 USD，按语言写货币符号），duration 是时长（保修期限，存成月，整年的写成年、其余写成月）。
  */
 export const displayKindSchema = z.enum([
   "option",
@@ -59,17 +60,9 @@ export const displayKindSchema = z.enum([
   "capacity",
   "length",
   "millimeters",
+  "currency",
+  "duration",
 ]);
-
-const parameterDisplaySchema = z
-  .object({
-    display: displayKindSchema.optional(),
-    /** 数值越大还是越小算更好：对比页标更优值、排行、同类之最按它排。 */
-    better: z.enum(["higher", "lower"]).optional(),
-    /** 参数表里是否画同类位置刻度（功能 10.1）。 */
-    position: z.boolean().optional(),
-  })
-  .strict();
 
 /**
  * 一个条件：参数 → 值。选项参数写选项值，多选参数写其中一项（包含就算），是非参数写 true/false，
@@ -84,6 +77,18 @@ const conditionValueSchema = z.union([
     .refine((range) => range.atLeast !== undefined || range.atMost !== undefined, "至少写 atLeast 或 atMost"),
 ]);
 export const conditionSchema = z.record(paramKeySchema, conditionValueSchema);
+
+const parameterDisplaySchema = z
+  .object({
+    display: displayKindSchema.optional(),
+    /** 数值越大还是越小算更好：对比页标更优值、排行、同类之最按它排。 */
+    better: z.enum(["higher", "lower"]).optional(),
+    /** 参数表里是否画同类位置刻度（功能 10.1）。 */
+    position: z.boolean().optional(),
+    /** 满足条件的产品用不上这个参数（例如电动磨没有摇把）：产品页不显示这一行，对比页和列表里写「不适用」。 */
+    hideWhen: conditionSchema.optional(),
+  })
+  .strict();
 
 const iconNameSchema = z.string().regex(/^[a-z0-9-]+$/);
 

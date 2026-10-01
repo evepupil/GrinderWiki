@@ -26,6 +26,21 @@ describe("convertValue", () => {
     expect(convertValue(1400, "U/min", "rpm")).toEqual({ ok: true, value: 1400 });
   });
 
+  it("converts voltage, frequency, dollars and warranty periods", () => {
+    expect(convertValue(120, "V", "V")).toEqual({ ok: true, value: 120 });
+    expect(convertValue({ min: 100, max: 120 }, "VAC", "V")).toEqual({ ok: true, value: { min: 100, max: 120 } });
+    expect(convertValue(60, "Hertz", "Hz")).toEqual({ ok: true, value: 60 });
+    expect(convertValue(149.95, "$", "USD")).toEqual({ ok: true, value: 149.95 });
+    expect(convertValue(699, "USD", "USD")).toEqual({ ok: true, value: 699 });
+    // 保修期限存成月：1 年 = 12 个月；上市年份仍是日历年，数字不动
+    expect(convertValue(2, "years", "month")).toEqual({ ok: true, value: 24 });
+    expect(convertValue(1.5, "yr", "month")).toEqual({ ok: true, value: 18 });
+    expect(convertValue(24, "months", "month")).toEqual({ ok: true, value: 24 });
+    expect(convertValue(2021, "year", "year")).toEqual({ ok: true, value: 2021 });
+    expect(convertValue(2, "month", "year").ok).toBe(false);
+    expect(convertValue(5, "V", "Hz").ok).toBe(false);
+  });
+
   it("rejects units that cannot become the target, such as volume for bean weight", () => {
     const result = convertValue(250, "ml", "g");
     expect(result.ok).toBe(false);
@@ -36,5 +51,9 @@ describe("convertValue", () => {
   it("lists the units a worker may use", () => {
     expect(acceptedUnits("mm")).toEqual(["mm", "cm", "in"]);
     expect(acceptedUnits("W")).toEqual(["W"]);
+    expect(acceptedUnits("V")).toEqual(["V"]);
+    expect(acceptedUnits("USD")).toEqual(["USD"]);
+    expect(acceptedUnits("year")).toEqual(["year"]);
+    expect(acceptedUnits("month")).toEqual(["year", "month"]);
   });
 });

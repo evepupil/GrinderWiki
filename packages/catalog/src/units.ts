@@ -10,19 +10,27 @@ interface Conversion {
   readonly factor: number;
 }
 
-const CONVERSIONS: Readonly<Record<string, Conversion>> = {
-  mm: { to: "mm", factor: 1 },
-  cm: { to: "mm", factor: 10 },
-  in: { to: "mm", factor: 25.4 },
-  g: { to: "g", factor: 1 },
-  kg: { to: "g", factor: 1000 },
-  lb: { to: "g", factor: 453.59237 },
-  oz: { to: "g", factor: 28.349523125 },
-  w: { to: "W", factor: 1 },
-  rpm: { to: "rpm", factor: 1 },
-  "g/s": { to: "g/s", factor: 1 },
-  year: { to: "year", factor: 1 },
-  count: { to: "count", factor: 1 },
+const CONVERSIONS: Readonly<Record<string, readonly Conversion[]>> = {
+  mm: [{ to: "mm", factor: 1 }],
+  cm: [{ to: "mm", factor: 10 }],
+  in: [{ to: "mm", factor: 25.4 }],
+  g: [{ to: "g", factor: 1 }],
+  kg: [{ to: "g", factor: 1000 }],
+  lb: [{ to: "g", factor: 453.59237 }],
+  oz: [{ to: "g", factor: 28.349523125 }],
+  w: [{ to: "W", factor: 1 }],
+  rpm: [{ to: "rpm", factor: 1 }],
+  "g/s": [{ to: "g/s", factor: 1 }],
+  v: [{ to: "V", factor: 1 }],
+  hz: [{ to: "Hz", factor: 1 }],
+  usd: [{ to: "USD", factor: 1 }],
+  // 「year」有两种用法：上市年份（日历年，规范单位 year）和保修期限（时长，规范单位 month，1 年 = 12 个月）。
+  year: [
+    { to: "year", factor: 1 },
+    { to: "month", factor: 12 },
+  ],
+  month: [{ to: "month", factor: 1 }],
+  count: [{ to: "count", factor: 1 }],
 };
 
 /** 常见的其他写法，统一成上表的写法。 */
@@ -43,6 +51,16 @@ const ALIASES: Readonly<Record<string, string>> = {
   "r/min": "rpm",
   "u/min": "rpm",
   "1/min": "rpm",
+  volt: "v",
+  volts: "v",
+  vac: "v",
+  hertz: "hz",
+  $: "usd",
+  us$: "usd",
+  years: "year",
+  yr: "year",
+  yrs: "year",
+  months: "month",
 };
 
 function canonicalSpelling(unit: string): string {
@@ -53,8 +71,8 @@ function canonicalSpelling(unit: string): string {
 /** 某个规范单位可以用哪些原文单位填，给出错提示用。 */
 export function acceptedUnits(target: CanonicalUnit): string[] {
   return Object.entries(CONVERSIONS)
-    .filter(([, conversion]) => conversion.to === target)
-    .map(([unit]) => (unit === "w" ? "W" : unit));
+    .filter(([, conversions]) => conversions.some((conversion) => conversion.to === target))
+    .map(([unit]) => (unit === target.toLowerCase() ? target : unit));
 }
 
 export type ConversionResult<T> =
@@ -70,8 +88,8 @@ export function convertValue(
   fromUnit: string,
   target: CanonicalUnit,
 ): ConversionResult<number | NumericRange> {
-  const conversion = CONVERSIONS[canonicalSpelling(fromUnit)];
-  if (conversion?.to !== target) {
+  const conversion = CONVERSIONS[canonicalSpelling(fromUnit)]?.find((candidate) => candidate.to === target);
+  if (conversion === undefined) {
     return {
       ok: false,
       message: `单位「${fromUnit}」不能换算成 ${target}，只能填 ${acceptedUnits(target).join("、")}`,

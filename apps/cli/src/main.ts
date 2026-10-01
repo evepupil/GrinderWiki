@@ -3,6 +3,7 @@ import { runBackup } from "./commands/backup.js";
 import { checkFile, formatCheckedFile } from "./commands/check.js";
 import { runDeploy } from "./commands/deploy.js";
 import { runExport, translationDebtLines } from "./commands/export.js";
+import { runFacts } from "./commands/facts.js";
 import { runIngest } from "./commands/ingest.js";
 import { runRemove } from "./commands/remove.js";
 import { formatStatus, runStatus } from "./commands/status.js";
@@ -16,6 +17,7 @@ const USAGE = [
   "用法：",
   "  pnpm wiki check  --site <站点> (--file <资料文件>... | --dir <目录>...)  只检查，不写主库",
   "  pnpm wiki ingest --site <站点> (--file <资料文件>... | --dir <目录>...)  检查后写进主库",
+  "  pnpm wiki facts  --site <站点> (--file <补参数文件>... | --dir <目录>...) [--replace] [--dry-run]  给已入库的产品补参数，不动图片和别的参数（已有的默认不动，--replace 才覆盖，--dry-run 只预览）",
   "  pnpm wiki backup --site <站点> [--out <新文件>]                          备份主库",
   "  pnpm wiki export --site <站点>                                          导出网站数据和网页图片，最后列出各语言的译文欠账",
   "  pnpm wiki status --site <站点> [--format json]                          按品牌看主库现状",
@@ -38,6 +40,8 @@ interface Options {
   readonly dryRun: boolean;
   /** 已上线的语言还有译文欠账也照发（默认会拦住）。 */
   readonly allowUntranslated: boolean;
+  /** 补参数时覆盖已有的参数。 */
+  readonly replace: boolean;
 }
 
 function parseOptions(args: readonly string[]): Options {
@@ -47,6 +51,7 @@ function parseOptions(args: readonly string[]): Options {
   let preview = false;
   let dryRun = false;
   let allowUntranslated = false;
+  let replace = false;
   const files: string[] = [];
   const dirs: string[] = [];
   const slugs: string[] = [];
@@ -62,6 +67,10 @@ function parseOptions(args: readonly string[]): Options {
     }
     if (flag === "--allow-untranslated") {
       allowUntranslated = true;
+      continue;
+    }
+    if (flag === "--replace") {
+      replace = true;
       continue;
     }
     const value = args[index + 1];
@@ -91,7 +100,7 @@ function parseOptions(args: readonly string[]): Options {
         throw new Error(`不认识的参数：${String(flag)}`);
     }
   }
-  return { site, files, dirs, out, slugs, format, preview, dryRun, allowUntranslated };
+  return { site, files, dirs, out, slugs, format, preview, dryRun, allowUntranslated, replace };
 }
 
 async function main(argv: readonly string[]): Promise<number> {
@@ -128,6 +137,21 @@ async function main(argv: readonly string[]): Promise<number> {
       );
       return count("failed") > 0 ? 1 : 0;
     }
+    case "facts": {
+      const lines = runFacts(site, collectInputFiles(options.files, options.dirs), {
+        replace: options.replace,
+        dryRun: options.dryRun,
+      });
+      for (const line of lines)
+        process.stdout.write(`${line.message}
+`);
+      const failed = lines.filter((line) => line.status === "failed").length;
+      if (failed > 0)
+        process.stdout.write(`
+有 ${String(failed)} 个文件没补成功
+`);
+      return failed > 0 ? 1 : 0;
+    }
     case "backup": {
       process.stdout.write(`备份写到：${await runBackup(site, options.out)}\n`);
       return 0;
@@ -137,6 +161,8 @@ async function main(argv: readonly string[]): Promise<number> {
       process.stdout.write(`导出 ${String(result.exported)} 款到网站数据，跳过 ${String(result.skipped.length)} 款\n`);
       for (const skipped of result.skipped)
         process.stdout.write(`  - ${skipped.slug}：${skipped.reasons.join("；")}\n`);
+      if (result.hiddenImages > 0) process.stdout.write(`images.json 藏起 ${String(result.hiddenImages)} 张产品图\n`);
+      for (const problem of result.imageProblems) process.stdout.write(`  ! images.json ${problem}\n`);
       for (const line of translationDebtLines(site)) process.stdout.write(`${line}\n`);
       return 0;
     }

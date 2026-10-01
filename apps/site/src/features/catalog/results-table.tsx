@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
+import { MissingValue } from "@/components/catalog/missing-value";
 import { ProductTile } from "@/components/catalog/product-tile";
 import { SpecLabel } from "@/components/catalog/spec-label";
 import { displaySpec } from "@/lib/catalog/display";
@@ -9,6 +10,7 @@ import { paramDescription, paramName } from "@/lib/catalog/parameters";
 import { sortFieldFor, sortIdOf, sortParts, type SortId } from "@/lib/catalog/sort";
 import { productHref } from "@/lib/catalog/specs";
 import type { Product } from "@/lib/catalog/types";
+import { missingState, valueState } from "@/lib/catalog/value-status";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
@@ -119,7 +121,7 @@ export function ResultsTable({
                         {value.metric ? <span className="text-muted-foreground"> ({value.metric})</span> : null}
                       </>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <MissingValue i18n={i18n} state={missingState(valueState(i18n.site, product, def.key))} />
                     )}
                   </td>
                 );

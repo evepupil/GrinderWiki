@@ -70,6 +70,25 @@ export function formatNumeric(i18n: I18n, def: ParamDef, range: NumericRange): D
       return { text: withUnit(i18n, range, whole(i18n), "mm") };
     case "year":
       return { text: spanText(range, (value) => i18n.number(value, { useGrouping: false, maximumFractionDigits: 0 })) };
+    // 美元价格：按语言写货币符号，整数不带小数，带角分的保留两位。
+    case "currency":
+      return {
+        text: spanText(range, (value) =>
+          i18n.number(value, {
+            style: "currency",
+            currency: "USD",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          }),
+        ),
+      };
+    // 时长（保修期限，存成月）：两端都是整年的写成年，其他写成月；单复数按语言的规则。
+    case "duration": {
+      const wholeYears = range.min % 12 === 0 && range.max % 12 === 0;
+      const shown = wholeYears ? { min: range.min / 12, max: range.max / 12 } : range;
+      const word = i18n.t(wholeYears ? "format.years" : "format.months", { count: shown.max });
+      return { text: `${spanText(shown, oneDecimal(i18n))} ${word}` };
+    }
     default: {
       const unit = shownUnit(def);
       return {

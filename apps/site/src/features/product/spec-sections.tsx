@@ -1,11 +1,13 @@
+import { MissingValue } from "@/components/catalog/missing-value";
 import { SourceMarks } from "@/components/catalog/source-marks";
 import { SpecLabel } from "@/components/catalog/spec-label";
 import { displaySpec } from "@/lib/catalog/display";
-import { paramDescription, paramName, specGroups } from "@/lib/catalog/parameters";
+import { paramDescription, paramName, specGroupsFor } from "@/lib/catalog/parameters";
 import { positionSummary } from "@/lib/catalog/position";
 import type { GeneratedAnswer } from "@/lib/catalog/questions";
 import { sourceMeta, type SourceNumbering } from "@/lib/catalog/sources";
 import type { Product } from "@/lib/catalog/types";
+import { missingState, valueState } from "@/lib/catalog/value-status";
 import type { I18n } from "@/lib/i18n/translator";
 import { SpecGroup } from "./spec-group";
 
@@ -22,7 +24,8 @@ function PositionScale({ fraction }: { fraction: number }) {
 }
 
 /**
- * 完整参数表（功能 6.3～6.6）：按分组两列排，参数名可看解释，值带来源角标，缺的写「—」。
+ * 完整参数表（功能 6.3～6.6）：按分组两列排，参数名可看解释，值带来源角标；没有值的写「未公开」或「来源说法不一」，
+ * 这款产品用不上的参数（例如手摇磨的电机）整行不显示。
  * 标了位置刻度的数值参数下面写出在同类里的位置（功能 10.1），同类指全站在售的同一类产品。
  */
 export function SpecSections({
@@ -42,11 +45,12 @@ export function SpecSections({
         {i18n.t("product.specifications")}
       </h2>
       <div className="max-sm:mt-4 max-sm:border-t max-sm:border-border">
-        {specGroups(i18n, [product]).map((group, index) => (
+        {specGroupsFor(i18n, product).map((group, index) => (
           <SpecGroup key={group.id} id={group.id} label={group.label} defaultOpen={index === 0}>
             <dl className="grid gap-x-10 gap-y-5 sm:mt-4 sm:grid-cols-2">
               {group.params.map((def) => {
                 const value = displaySpec(i18n, def.key, product.specs[def.key]);
+                const state = valueState(i18n.site, product, def.key);
                 const position =
                   value && def.position ? positionSummary(i18n, product, def.key, population) : undefined;
                 return (
@@ -70,7 +74,7 @@ export function SpecSections({
                           ) : null}
                         </>
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <MissingValue i18n={i18n} state={missingState(state)} />
                       )}
                     </dd>
                   </div>
