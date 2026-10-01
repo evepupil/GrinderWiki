@@ -39,7 +39,13 @@ function setup() {
   return { root, layout: createLayout(root, "demo"), briefContext, site, templateLocalesDirectory };
 }
 
-const part = (paths: string[][]) => ({ file: "f", exists: false, problems: [], missingPaths: paths });
+const part = (paths: string[][], stale: string[][] = []) => ({
+  file: "f",
+  exists: false,
+  problems: [],
+  missingPaths: paths,
+  stalePaths: stale,
+});
 
 function gap(overrides: Partial<LocaleGap>): LocaleGap {
   return {
@@ -94,6 +100,31 @@ describe("planLocale", () => {
     expect(brief).toContain("`grammar.lowercaseNames`");
     expect(result.plans[0]?.title).toBe("翻译：模板界面文字（简体中文，demo）");
     expect(result.plans[1]?.timeoutMinutes).toBe(40);
+  });
+
+  it("puts sentences whose original changed into the same source file and tells the worker the old translation is void", () => {
+    const { layout, briefContext, site } = setup();
+    const result = planLocale({
+      site,
+      layout,
+      briefContext,
+      gap: gap({ ui: part([["nav", "home"]], [["nav", "brands"]]), site: part([], [["params", "weight", "guide"]]) }),
+      lanes: ["ui", "site"],
+    });
+    expect(result.plans.map((plan) => [plan.lane, plan.count, plan.stale])).toEqual([
+      ["ui", 2, 1],
+      ["site", 1, 1],
+    ]);
+    expect(JSON.parse(readFileSync(layout.sourceFile("zh", "ui"), "utf8"))).toEqual({
+      nav: { brands: "Brands", home: "{site} home" },
+    });
+    expect(readFileSync(layout.briefFile("zh", "ui"), "utf8")).toContain(
+      "共 2 处。其中 1 处的英语原文改过了，译文文件里已有的旧译文作废",
+    );
+    // 没有过期句子的路，任务书里不提这件事。
+    const fresh = planLocale({ site, layout, briefContext, gap: gap({ ui: part([["nav", "home"]]) }), lanes: ["ui"] });
+    expect(fresh.plans[0]?.stale).toBe(0);
+    expect(readFileSync(layout.briefFile("zh", "ui"), "utf8")).not.toContain("旧译文作废");
   });
 
   it("only mentions the items the language file does not have yet", () => {

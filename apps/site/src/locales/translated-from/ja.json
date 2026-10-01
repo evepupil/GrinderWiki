@@ -1,0 +1,284 @@
+{
+  "grammar": {
+    "lowercaseNames": "cabe71c580"
+  },
+  "noun": {
+    "one": "4e0bfc85f4",
+    "other": "2d6b29f14b",
+    "a": "09a5628eb4",
+    "title": "846fe769dd",
+    "titleOne": "40b076fb7a"
+  },
+  "count": "d9e46ac0ef",
+  "format": {
+    "yes": "56c1126b4a",
+    "no": "15f65b6af6",
+    "listSeparator": "2437decb71"
+  },
+  "meta": {
+    "titleTemplate": "7f2cc311ae",
+    "home": {
+      "title": "aefd399648",
+      "description": "8e088c39db"
+    },
+    "product": {
+      "title": "83b7c59b16",
+      "description": "1d6128bbfe"
+    },
+    "brands": {
+      "title": "d9751cdbea",
+      "description": "60d865ec8c"
+    },
+    "brand": {
+      "title": "c4e9d5eec1",
+      "description": "07d1ebedcb"
+    },
+    "country": {
+      "title": "f2e9a1a99c",
+      "description": "c2d6f0e024"
+    },
+    "compare": {
+      "title": "1303b3f14b",
+      "description": "95a8edf627"
+    },
+    "glossary": {
+      "title": "cc06677c3c",
+      "description": "83380fb71a"
+    },
+    "term": {
+      "title": "bca3fe8c3a",
+      "description": "586a9bb6dd"
+    },
+    "rankings": {
+      "title": "abfe1ada8f",
+      "description": "d9aed141e8"
+    },
+    "ranking": {
+      "description": "8998bcb53a"
+    },
+    "notFound": {
+      "title": "a15102451b"
+    },
+    "about": {
+      "title": "7dcc8ecb37",
+      "description": "ee99751752"
+    }
+  },
+  "common": {
+    "breadcrumb": "3a7899196d",
+    "close": "771bd90492"
+  },
+  "nav": {
+    "home": "352cdcdf66",
+    "primary": "e68bd58907",
+    "products": "f08c654ed2",
+    "allProducts": "e4bb77c453",
+    "brands": "a7fa1afdd3",
+    "glossary": "0b56a31409",
+    "rankings": "ebafdf62d7",
+    "compare": "48c402986e",
+    "mainMenu": "cf362340db",
+    "language": "7936076a3f",
+    "about": "2bd1ce19cf"
+  },
+  "footer": {
+    "notice": "4d96573c0d"
+  },
+  "search": {
+    "label": "ced0697d61",
+    "submit": "1483d65771",
+    "didYouMean": "d66c01f7ec",
+    "matching": "158a9888f1"
+  },
+  "scenes": {
+    "all": {
+      "label": "9a9877c80a",
+      "results": "d9e46ac0ef"
+    }
+  },
+  "catalog": {
+    "heading": "442395d462",
+    "categories": "f4b03d5979",
+    "filters": "f6b4db9d9e",
+    "filtersSelected": "4266c07978",
+    "matching": "5387046ffe",
+    "query": "ab04e88ccc",
+    "appliedFilters": "d398a1eee0",
+    "remove": "aafcf9bc69",
+    "clearAll": "b563d826db",
+    "showing": "c72795f554",
+    "showMore": "31c4ec2ce2",
+    "columns": "701d241e4d",
+    "layout": "a302b0761f",
+    "cards": "dc3eece8c7",
+    "table": "9984a1ad27",
+    "didYouMean": "d66c01f7ec",
+    "noMatches": "ad7298143c",
+    "removeOne": "061a5668ed",
+    "browseByCountry": "6ac475e16d",
+    "popularComparisons": "f8c1d5b5dc",
+    "rankings": "ebafdf62d7",
+    "previous": "84e55b4080",
+    "next": "73de4e0969",
+    "compareColumn": "48c402986e",
+    "productColumn": "9b1a2dc786"
+  },
+  "filterPanel": {
+    "title": "f6b4db9d9e",
+    "description": "01d9c61432",
+    "about": "8b952c8a09",
+    "any": "207dec2b93",
+    "brand": "315615e431",
+    "country": "394d17c458",
+    "features": "2446982ea5",
+    "availability": "c68f46325c",
+    "includeUnavailable": "61567d6762",
+    "includingUnavailable": "d96cda8e8a",
+    "minimum": "eeb5e047d7",
+    "maximum": "2992baa983",
+    "clearAll": "b563d826db",
+    "noMatches": "ac6088ef4f",
+    "show": "62cc88f66e",
+    "rangeChip": "5ec0a5c154"
+  },
+  "sortMenu": {
+    "label": "62e8d04377",
+    "sortBy": "850539e4ff",
+    "newest": "186b85350c",
+    "name": "8a2912497a",
+    "byNewest": "4e44b748fd",
+    "byName": "9c38b8c117",
+    "byChoice": "3dabbdf2cd",
+    "byColumn": "9d7c8237cf",
+    "ascending": "23afb6abb2",
+    "descending": "063ce9e65e"
+  },
+  "compareBar": {
+    "region": "35f6ad208e",
+    "removeItem": "4c33265ef4",
+    "addOne": "8a0af7eec7",
+    "selected": "f61ec21ef4",
+    "compare": "48c402986e",
+    "clear": "01bbe6dc63"
+  },
+  "cardActions": {
+    "add": "4121c39024",
+    "remove": "4c33265ef4",
+    "addTip": "f44052ba73",
+    "removeTip": "648780698a"
+  },
+  "product": {
+    "compare": "48c402986e",
+    "compareWithOthers": "d39bc2ea4e",
+    "officialPage": "4ef26ebebb",
+    "userManual": "42e85c98dd",
+    "keySpecs": "bda09f621c",
+    "viewPhoto": "5f64ee2bfc",
+    "viewLarger": "a44850c4b3",
+    "closePhoto": "f36831fe8d",
+    "share": "824dab65e0",
+    "linkCopied": "7b84052321",
+    "specifications": "2ec68aa8a7",
+    "quickAnswers": "f0ea990459",
+    "sources": "b4415e8158",
+    "madeBy": "af5bf9c127",
+    "brandCount": "20ee2d2a69",
+    "similar": "48238a9501",
+    "compareWith": "933536e5a8",
+    "popularComparisons": "f8c1d5b5dc",
+    "discontinued": "62739fdd42",
+    "availabilityUnknown": "254e7db2af",
+    "imageAlt": "40e607a5ad",
+    "checked": "d7d4e21a3f"
+  },
+  "sources": {
+    "mark": "546630be2d",
+    "heading": "56827b00ff",
+    "checked": "a81f6648cb",
+    "retailer": "0d63b27356",
+    "press": "d1726de4e5"
+  },
+  "compare": {
+    "title": "1303b3f14b",
+    "titleOne": "8c3c4358d6",
+    "separator": "52293bee3a",
+    "add": "64e0c681d6",
+    "onlyDifferences": "bb433418f9",
+    "keyDifferences": "80c16f13e4",
+    "similarOne": "1d674b5b48",
+    "similarMany": "da9a5e1873",
+    "replace": "8bfbcc25f7",
+    "remove": "5bb7812b91",
+    "empty": "2bafe8cae0",
+    "popular": "f8c1d5b5dc",
+    "slots": "c2ee25bff1",
+    "pickerDescription": "773e432952",
+    "added": "0aaf382fba",
+    "noResults": "38da5c99f9",
+    "optionPair": "38d6edd7c0",
+    "optionOnly": "e36c5734df",
+    "caption": "48def4fedc"
+  },
+  "brands": {
+    "heading": "a7fa1afdd3",
+    "other": "77e6700098",
+    "card": "34c2377769",
+    "logoAlt": "791e5fbbbb"
+  },
+  "country": {
+    "heading": "f2e9a1a99c",
+    "card": "9886c47af2"
+  },
+  "phrases": {
+    "subtitle": "29227d704f",
+    "overview": "21b7fe6a20"
+  },
+  "position": {
+    "every": "fec804108e",
+    "share": "516a357063",
+    "average": "bb4d44c1ae"
+  },
+  "glossary": {
+    "heading": "0b56a31409",
+    "alphabet": "514e21d648",
+    "jump": "4578bd059f",
+    "allTerms": "4e8d18d3f3",
+    "across": "7624c8aa8c",
+    "related": "2c178304e3",
+    "moreTerms": "76ed42041d",
+    "numericSummary": "067a02f868",
+    "numericCaption": "04432643a6",
+    "optionCaption": "cc7584f97d"
+  },
+  "rankings": {
+    "heading": "ebafdf62d7",
+    "leader": "9a5d0299bc",
+    "subtitle": "8379e5dc7d",
+    "more": "45bfd22104"
+  },
+  "about": {
+    "heading": "7dcc8ecb37",
+    "intro": "335105ca62",
+    "sourcesHeading": "c98be6d4d6",
+    "sources": "9995219d78",
+    "checkingHeading": "ee305635ff",
+    "checking": "837c8c02ab",
+    "notHereHeading": "08b0587533",
+    "notHere": "9365d1199d",
+    "contactHeading": "a3ed45ba4e",
+    "contact": "27d723d789",
+    "dataHeading": "9bd307cb6b",
+    "data": "4bfa6e941c",
+    "updated": "60d84d244e"
+  },
+  "llms": {
+    "pages": "4835d282bf",
+    "fullCatalog": "b463632a14"
+  },
+  "notFound": {
+    "code": "c25d697154",
+    "title": "ebc2591fa0",
+    "links": "f76625ab4e",
+    "headTo": "0fd5020ad2"
+  }
+}

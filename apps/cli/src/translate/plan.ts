@@ -31,8 +31,10 @@ export function translateSiteOf(context: SiteContext): TranslateSite {
 
 export interface LanePlan {
   readonly lane: Lane;
-  /** 要翻几处（数据原话是几条）。 */
+  /** 要翻几处（数据原话是几条）；界面文字、站点文字里包括原文改过、要重翻的过期句子。 */
   readonly count: number;
+  /** count 里有几处是过期句子（原文改过，译文文件里已有旧译文）；数据原话没有过期这回事。 */
+  readonly stale: number;
   readonly sourceFile: string;
   readonly resultFile: string;
   readonly briefFile: string;
@@ -97,7 +99,15 @@ export function planLocale(input: PlanInput): PlanResult {
     const resultFile = layout.resultFile(locale, lane);
     const briefFile = layout.briefFile(locale, lane);
     const title = `翻译：${LANE_LABELS[lane]}（${name}，${site.siteId}）`;
-    const base = { lane, sourceFile, resultFile, briefFile, title, timeoutMinutes: lane === "site" ? 40 : 30 };
+    const base = {
+      lane,
+      sourceFile,
+      resultFile,
+      briefFile,
+      title,
+      timeoutMinutes: lane === "site" ? 40 : 30,
+      stale: 0,
+    };
 
     if (lane === "values") {
       if (gap.values === null) {
@@ -126,12 +136,14 @@ export function planLocale(input: PlanInput): PlanResult {
     }
 
     const part = lane === "ui" ? gap.ui : gap.site;
-    if (part.missingPaths.length === 0) {
+    // 没翻的和过期的（原文改过、旧译文作废）都要翻，放进同一份待翻稿。
+    const todo = [...part.missingPaths, ...part.stalePaths];
+    if (todo.length === 0) {
       skipped.push({ lane, reason: `${LANE_LABELS[lane]}都翻全了` });
       continue;
     }
     const files = messageFiles(site, locale, lane);
-    const subset = subsetByPaths(readTree(files.source), part.missingPaths);
+    const subset = subsetByPaths(readTree(files.source), todo);
     const count = countLeaves(subset);
     writeJson(sourceFile, subset);
     // 模板界面文字里按语言习惯填值的几项，译文文件里还没有的才交代给苦工。
@@ -152,9 +164,10 @@ export function planLocale(input: PlanInput): PlanResult {
         count,
         specialPaths,
         countryCodes: gap.countries?.codes ?? [],
+        staleCount: part.stalePaths.length,
       }),
     );
-    plans.push({ ...base, count });
+    plans.push({ ...base, count, stale: part.stalePaths.length });
   }
   return { plans, skipped };
 }
