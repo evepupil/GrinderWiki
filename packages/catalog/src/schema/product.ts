@@ -21,7 +21,7 @@ export const MAX_IMAGES = 6;
 
 const rangeSchema = z.object({ min: z.number(), max: z.number() }).strict();
 
-const rawFactSchema = z
+export const rawFactSchema = z
   .object({
     value: z.union([z.number(), z.string(), z.boolean(), z.array(z.string()), rangeSchema]),
     unit: z.string().nullable(),
@@ -29,7 +29,7 @@ const rawFactSchema = z
   })
   .strict();
 
-type RawFact = z.infer<typeof rawFactSchema>;
+export type RawFact = z.infer<typeof rawFactSchema>;
 
 const relationsSchema = z
   .object({
@@ -77,7 +77,7 @@ function isFiniteNonNegative(value: number): boolean {
 }
 
 /** 查一个参数值是否符合定义，数值参数顺带换算单位；有问题记进 issues 并返回 null。 */
-function normalizeFact(
+export function normalizeFact(
   raw: RawFact,
   definition: ParameterDefinition,
   path: string,

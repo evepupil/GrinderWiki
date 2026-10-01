@@ -104,6 +104,7 @@ pnpm wiki backup --site <站点>   # 每批入库后备份一次
 pnpm wiki status --site <站点>   # 按品牌看现状，抄进数据进度
 pnpm wiki export --site <站点>   # 导出网站数据和图片，再 pnpm build 看页面
 pnpm wiki remove --site <站点> --slug <型号标识>   # 核实后超出范围的（例如美国买不到），删之前自动备份
+pnpm wiki facts  --site <站点> --file <补参数文件>   # 给已入库的产品补参数（品类定义新加了参数时用），格式见 references/资料格式.md 末尾；先 --dry-run 看会补什么
 ```
 
 - 同一款再交就整体更新，入库可以反复执行。

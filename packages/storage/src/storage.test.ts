@@ -4,7 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { parseProduct } from "@wiki-forge/catalog";
+import { parseFactsPatch, parseProduct } from "@wiki-forge/catalog";
 import { productFile, source, testCategory } from "../../catalog/src/test-fixtures.js";
 import { inspectLogoShape, openCatalog, readAndInspectBrandImage, SCHEMA_VERSION } from "./index.js";
 import { APPLICATION_ID, convertBrandCountries } from "./migrations.js";
@@ -39,6 +39,152 @@ describe("catalog store", () => {
       expect(product?.images).toHaveLength(1);
       expect(product?.images[0]?.mimeType).toBe("image/png");
       expect(product?.relations).toBeNull();
+    } finally {
+      store.close();
+    }
+  });
+
+  it("adds facts to a stored product without touching its images, sources or other facts", async () => {
+    await writeImage();
+    const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
+    try {
+      await store.saveProduct(parseProduct(productFile(), testCategory), testCategory, directory);
+      const before = store.readProducts()[0];
+      const patch = parseFactsPatch(
+        {
+          kind: "facts",
+          products: [
+            {
+              slug: "example-hand-grinder",
+              facts: {
+                brew_methods: {
+                  value: ["espresso"],
+                  unit: null,
+                  sources: [source({ url: "https://example.com/brew", excerpt: "For espresso" })],
+                },
+              },
+            },
+          ],
+        },
+        testCategory,
+      );
+      expect(store.addFacts(patch, testCategory)).toEqual([
+        { slug: "example-hand-grinder", added: ["brew_methods"], replaced: [], kept: [] },
+      ]);
+      const after = store.readProducts()[0];
+      expect(after?.facts["brew_methods"]?.value).toEqual(["espresso"]);
+      expect(after?.facts["brew_methods"]?.sources[0]?.url).toBe("https://example.com/brew");
+      expect(after?.facts["weight"]).toEqual(before?.facts["weight"]);
+      expect(after?.images).toHaveLength(1);
+      expect(after?.images[0]?.sha256).toBe(before?.images[0]?.sha256);
+    } finally {
+      store.close();
+    }
+  });
+
+  it("keeps a fact that is already there unless asked to replace it, and drops old sources it no longer needs", async () => {
+    await writeImage();
+    const path = join(directory, "catalog.sqlite");
+    const store = openCatalog(path, "grinders");
+    const newer = (value: number) =>
+      parseFactsPatch(
+        {
+          kind: "facts",
+          products: [
+            {
+              slug: "example-hand-grinder",
+              facts: {
+                burr_diameter: {
+                  value,
+                  unit: "mm",
+                  sources: [
+                    source({ url: `https://example.com/newer-${String(value)}`, excerpt: `${String(value)} mm` }),
+                  ],
+                },
+              },
+            },
+          ],
+        },
+        testCategory,
+      );
+    try {
+      await store.saveProduct(parseProduct(productFile(), testCategory), testCategory, directory);
+      expect(store.addFacts(newer(50), testCategory)[0]).toMatchObject({
+        added: [],
+        replaced: [],
+        kept: ["burr_diameter"],
+      });
+      expect(store.readProducts()[0]?.facts["burr_diameter"]?.value).toBe(48);
+      expect(store.addFacts(newer(50), testCategory, true)[0]).toMatchObject({ replaced: ["burr_diameter"], kept: [] });
+      expect(store.readProducts()[0]?.facts["burr_diameter"]?.value).toBe(50);
+    } finally {
+      store.close();
+    }
+    const database = new Database(path, { readonly: true });
+    const urls = database.prepare("SELECT url FROM sources").all() as { url: string }[];
+    database.close();
+    expect(urls.map((row) => row.url)).toContain("https://example.com/newer-50");
+  });
+
+  it("replaces a parameter that sources disagree on, dropping the old candidates, only when asked", async () => {
+    await writeImage();
+    const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
+    try {
+      const facts = { grinder_type: { value: "manual", unit: null, sources: [source()] } };
+      const unresolvedFacts = [
+        {
+          key: "weight",
+          candidates: [
+            { value: 600, unit: "g", sources: [source({ url: "https://example.com/a" })] },
+            { value: 700, unit: "g", sources: [source({ url: "https://example.com/b" })] },
+          ],
+        },
+      ];
+      await store.saveProduct(
+        parseProduct(productFile({ facts, unresolvedFacts }), testCategory),
+        testCategory,
+        directory,
+      );
+      const patch = parseFactsPatch(
+        {
+          kind: "facts",
+          products: [
+            { slug: "example-hand-grinder", facts: { weight: { value: 650, unit: "g", sources: [source()] } } },
+          ],
+        },
+        testCategory,
+      );
+      expect(store.addFacts(patch, testCategory)[0]?.kept).toEqual(["weight"]);
+      expect(store.readProducts()[0]?.unresolvedFacts).toHaveLength(1);
+      expect(store.addFacts(patch, testCategory, true)[0]?.replaced).toEqual(["weight"]);
+      const [product] = store.readProducts();
+      expect(product?.facts["weight"]?.value).toBe(650);
+      expect(product?.unresolvedFacts).toEqual([]);
+    } finally {
+      store.close();
+    }
+  });
+
+  it("reports a product that is not in the catalog and still handles the others", async () => {
+    await writeImage();
+    const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
+    try {
+      await store.saveProduct(parseProduct(productFile(), testCategory), testCategory, directory);
+      const fact = { value: 100, unit: "g", sources: [source()] };
+      const patch = parseFactsPatch(
+        {
+          kind: "facts",
+          products: [
+            { slug: "no-such-grinder", facts: { capacity: fact } },
+            { slug: "example-hand-grinder", facts: { weight: fact } },
+          ],
+        },
+        testCategory,
+      );
+      const results = store.addFacts(patch, testCategory, true);
+      expect(results[0]?.slug).toBe("no-such-grinder");
+      expect(results[0]?.error).toContain("no-such-grinder");
+      expect(results[1]).toMatchObject({ slug: "example-hand-grinder", replaced: ["weight"] });
     } finally {
       store.close();
     }

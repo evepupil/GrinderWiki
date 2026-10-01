@@ -22,6 +22,16 @@ type Database = DatabaseConstructor.Database;
 // 主库的读写。一款产品整份保存在一个事务里：先删掉这款的旧参数、来源、图片，再整份写入，
 // 所以同一款重复入库就是整体更新。品牌资料单独保存，品牌可以先于它的产品入库。
 
+/** 给一款产品补参数的结果：补上了哪些、覆盖了哪些、因为已经有（或正说法不一）没动哪些。 */
+export interface FactsAddResult {
+  readonly slug: string;
+  readonly added: readonly string[];
+  readonly replaced: readonly string[];
+  readonly kept: readonly string[];
+  /** 这款补不了的原因，例如主库里没有这款；有这一项时前三项为空。 */
+  readonly error?: string;
+}
+
 interface ProductRow {
   readonly slug: string;
   readonly brand: string;
@@ -279,6 +289,43 @@ function writeBrandImages(database: Database, brandId: number, images: BrandImag
 
 export class CatalogRepository {
   constructor(private readonly database: Database) {}
+
+  /**
+   * 给已入库的产品补参数，不动它的图片、来源和别的参数。已经有这个参数（或者它正处在「说法不一」里）时
+   * 默认不动，replace 为真才覆盖；覆盖说法不一的参数时，旧的候选值一并删掉。一款产品一个事务。
+   */
+  addFacts(
+    slug: string,
+    facts: Readonly<Record<string, ProductFact>>,
+    definitions: ReadonlyMap<string, ParameterDefinition>,
+    replace: boolean,
+  ): FactsAddResult {
+    const run = this.database.transaction((): FactsAddResult => {
+      const exists = this.database.prepare("SELECT 1 FROM products WHERE slug = ?").get(slug);
+      if (exists === undefined) throw new Error(`主库里没有 ${slug}`);
+      const added: string[] = [];
+      const replaced: string[] = [];
+      const kept: string[] = [];
+      for (const [key, fact] of Object.entries(facts)) {
+        const has = this.database.prepare("SELECT 1 FROM parameters WHERE product_slug = ? AND key = ?").get(slug, key);
+        const disputed = this.database
+          .prepare("SELECT 1 FROM unresolved_candidates WHERE product_slug = ? AND key = ? LIMIT 1")
+          .get(slug, key);
+        const present = has !== undefined || disputed !== undefined;
+        if (present && !replace) {
+          kept.push(key);
+          continue;
+        }
+        this.database.prepare("DELETE FROM parameters WHERE product_slug = ? AND key = ?").run(slug, key);
+        this.database.prepare("DELETE FROM unresolved_candidates WHERE product_slug = ? AND key = ?").run(slug, key);
+        insertFact(this.database, slug, key, fact, definitions.get(key));
+        (present ? replaced : added).push(key);
+      }
+      deleteOrphanSources(this.database);
+      return { slug, added, replaced, kept };
+    });
+    return run();
+  }
 
   /** 保存一款已检查过的产品；images 是已读好、验过的图片，顺序即展示顺序。 */
   saveProduct(

@@ -114,7 +114,7 @@ const NUMERIC: ReadonlySet<DisplayKind> = new Set([
   "length",
   "millimeters",
   "currency",
-  "years",
+  "duration",
 ]);
 
 export function isNumeric(def: ParamDef): boolean {

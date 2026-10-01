@@ -82,9 +82,13 @@ export function formatNumeric(i18n: I18n, def: ParamDef, range: NumericRange): D
           }),
         ),
       };
-    // 年数（保修期限）：数字后面带「year / years」，单复数按语言的规则。
-    case "years":
-      return { text: `${spanText(range, oneDecimal(i18n))} ${i18n.t("format.years", { count: range.max })}` };
+    // 时长（保修期限，存成月）：两端都是整年的写成年，其他写成月；单复数按语言的规则。
+    case "duration": {
+      const wholeYears = range.min % 12 === 0 && range.max % 12 === 0;
+      const shown = wholeYears ? { min: range.min / 12, max: range.max / 12 } : range;
+      const word = i18n.t(wholeYears ? "format.years" : "format.months", { count: shown.max });
+      return { text: `${spanText(shown, oneDecimal(i18n))} ${word}` };
+    }
     default: {
       const unit = shownUnit(def);
       return {
