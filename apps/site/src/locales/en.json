@@ -19,7 +19,8 @@
     "disputed": "Sources disagree",
     "disputedHint": "Official sources give different values, so none is shown until it is settled.",
     "notApplicable": "Not applicable",
-    "years": "{count, plural, one {year} other {years}}"
+    "years": "{count, plural, one {year} other {years}}",
+    "months": "{count, plural, one {month} other {months}}"
   },
   "units": {
     "lb": "lb",
