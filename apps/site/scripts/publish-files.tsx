@@ -154,7 +154,7 @@ async function writeShareImages(i18n: I18n, origin: string): Promise<number> {
 async function main(): Promise<void> {
   const i18n = getI18n();
   const origin = i18n.site.config.origin;
-  write("robots.txt", robotsTxt(origin));
+  write("robots.txt", robotsTxt(i18n.site.config));
   if (origin === null) {
     console.log("publish-files: robots.txt（站点还没定正式域名，不写站点地图和预览图）");
     return;
