@@ -43,8 +43,16 @@ describe("sitemap", () => {
 
 describe("robots.txt", () => {
   it("lets every crawler in and points to the sitemap once there is an official origin", () => {
-    expect(robotsTxt(ORIGIN)).toContain("User-agent: *\nAllow: /");
-    expect(robotsTxt(ORIGIN)).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
-    expect(robotsTxt(null)).not.toContain("Sitemap");
+    const robots = robotsTxt({ ...testSite.config, origin: ORIGIN });
+    expect(robots).toContain("User-agent: *\n");
+    expect(robots).toContain("Allow: /\n");
+    expect(robots).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
+    expect(robotsTxt({ ...testSite.config, origin: null })).not.toContain("Sitemap");
+  });
+
+  it("keeps crawlers off the compare pages in every language, ahead of the allow-all rule", () => {
+    expect(robotsTxt(testSite.config)).toContain(
+      "User-agent: *\nDisallow: /compare/\nDisallow: /de/compare/\nAllow: /\n",
+    );
   });
 });
