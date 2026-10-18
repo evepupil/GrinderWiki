@@ -229,6 +229,12 @@
     "press": "Presse",
     "review": "Testbericht"
   },
+  "ageGate": {
+    "title": "Nur für Erwachsene",
+    "body": "Diese Website zeigt technische Daten und Fotos von Erwachsenenprodukten und richtet sich nur an Personen ab 18 Jahren.",
+    "confirm": "Ich bin 18 oder älter",
+    "leave": "Verlassen"
+  },
   "compare": {
     "title": "{nounOther} vergleichen",
     "titleOne": "{name} vergleichen",

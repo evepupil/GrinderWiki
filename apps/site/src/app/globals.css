@@ -137,3 +137,15 @@
     outline-offset: 2px;
   }
 }
+
+/* 年龄确认（功能 16.10）：没确认过的访客，页面最前面的小脚本给 html 加 data-age-gate="ask"，遮罩才显示、页面不滚动；
+   没跑脚本时（搜索引擎读原始网页、访客关了脚本）遮罩一直藏着，内容照常读得到。见 components/site/age-gate.tsx。 */
+.age-gate {
+  display: none;
+}
+html[data-age-gate="ask"] .age-gate {
+  display: grid;
+}
+html[data-age-gate="ask"] body {
+  overflow: hidden;
+}

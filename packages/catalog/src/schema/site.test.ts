@@ -47,6 +47,12 @@ describe("parseSite", () => {
     expect(() => parseSite({ ...site, origin: "https://example.com/grinders" })).toThrow(InputError);
   });
 
+  it("takes an optional age check, off unless the site turns it on", () => {
+    expect(parseSite(site).ageGate).toBeUndefined();
+    expect(parseSite({ ...site, ageGate: true }).ageGate).toBe(true);
+    expect(() => parseSite({ ...site, ageGate: "yes" })).toThrow(InputError);
+  });
+
   it("takes an optional Cloudflare Worker name", () => {
     expect(parseSite({ ...site, workerName: "grinder-wiki" }).workerName).toBe("grinder-wiki");
     expect(parseSite(site)).not.toHaveProperty("workerName");

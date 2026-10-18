@@ -116,6 +116,8 @@ export interface SiteConfig {
   readonly locales: readonly SiteLocale[];
   /** 发布到 Cloudflare Workers 的名字，也是临时网址 <名字>.<账号子域>.workers.dev 的前缀；不发布的站不写。 */
   readonly workerName?: string;
+  /** 第一次打开时先确认已满 18 岁（功能 16.10）；不写算不要。 */
+  readonly ageGate?: boolean;
 }
 
 export interface ImageInput {

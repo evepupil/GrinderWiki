@@ -44,6 +44,8 @@ const siteSchema = z
         message: "名字只能用小写字母、数字和连字符，最长 63 个字符",
       })
       .optional(),
+    /** true：第一次打开时先确认已满 18 岁（功能 16.10，成人用品这类站用）。不写算不要。 */
+    ageGate: z.boolean().optional(),
   })
   .strict()
   .superRefine((site, context) => {
@@ -76,7 +78,7 @@ const siteSchema = z
 export function parseSite(input: unknown): SiteConfig {
   const parsed = siteSchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
-  const { locales, workerName, origin, ...base } = parsed.data;
+  const { locales, workerName, origin, ageGate, ...base } = parsed.data;
   return {
     ...base,
     // 正式域名统一不带结尾的斜杠，拼网址时直接接路径。
@@ -86,6 +88,7 @@ export function parseSite(input: unknown): SiteConfig {
       ...(published === undefined ? {} : { published }),
     })),
     ...(workerName === undefined ? {} : { workerName }),
+    ...(ageGate === undefined ? {} : { ageGate }),
   };
 }
 

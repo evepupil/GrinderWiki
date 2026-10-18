@@ -229,6 +229,12 @@
     "press": "Presse",
     "review": "Test"
   },
+  "ageGate": {
+    "title": "Réservé aux adultes",
+    "body": "Ce site présente les caractéristiques et les photos de produits pour adultes. Il est réservé aux personnes de 18 ans ou plus.",
+    "confirm": "J’ai 18 ans ou plus",
+    "leave": "Quitter"
+  },
   "compare": {
     "title": "Comparer {nounOther}",
     "titleOne": "Comparer {name}",
