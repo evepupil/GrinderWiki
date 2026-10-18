@@ -4,7 +4,7 @@ import type { CategoryDefinition } from "../types.js";
 
 // 一个站的品类数据结构文件 sites/<站点>/category.json：参数、单位、分组、上网站的最低要求和场景组合。
 
-const unitSchema = z.enum(["mm", "g", "W", "rpm", "g/s", "V", "Hz", "USD", "count", "year", "month"]).nullable();
+const unitSchema = z.enum(["mm", "g", "W", "rpm", "g/s", "V", "Hz", "USD", "JPY", "count", "year", "month"]).nullable();
 
 const parameterSchema = z
   .object({

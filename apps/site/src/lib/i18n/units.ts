@@ -70,18 +70,25 @@ export function formatNumeric(i18n: I18n, def: ParamDef, range: NumericRange): D
       return { text: withUnit(i18n, range, whole(i18n), "mm") };
     case "year":
       return { text: spanText(range, (value) => i18n.number(value, { useGrouping: false, maximumFractionDigits: 0 })) };
-    // 美元价格：按语言写货币符号，整数不带小数，带角分的保留两位。
-    case "currency":
+    // 标价（功能 13.10）：存储单位就是货币（USD、JPY），整数不带小数，带角分的保留两位。
+    // 中文里人民币也写 ¥，日元按名字写成「5,000 日元」，免得看成人民币；其他按语言写货币符号（$699、¥5,000）。
+    case "currency": {
+      const currency = def.unit ?? "USD";
+      if (currency === "JPY" && i18n.locale.tag.toLowerCase().startsWith("zh")) {
+        const name = new Intl.DisplayNames(i18n.locale.tag, { type: "currency" }).of(currency) ?? currency;
+        return { text: `${spanText(range, whole(i18n))} ${name}` };
+      }
       return {
         text: spanText(range, (value) =>
           i18n.number(value, {
             style: "currency",
-            currency: "USD",
+            currency,
             minimumFractionDigits: 0,
             maximumFractionDigits: 2,
           }),
         ),
       };
+    }
     // 时长（保修期限，存成月）：两端都是整年的写成年，其他写成月；单复数按语言的规则。
     case "duration": {
       const wholeYears = range.min % 12 === 0 && range.max % 12 === 0;
