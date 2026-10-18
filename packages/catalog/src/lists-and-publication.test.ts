@@ -157,6 +157,11 @@ describe("looksAnnotated", () => {
     expect(looksAnnotated("Weight 5 kg")).toBe(false);
     expect(looksAnnotated("コーヒー 24ｇ /2人用")).toBe(false);
     expect(looksAnnotated("研磨豆量：30-35g 容量會因為豆種與烘焙略有不同")).toBe(false);
+    // 日文、中文页面的原话：数字、单位、缩写后面跟着全角括号是原文，不是批注
+    expect(looksAnnotated("標準価格 | ￥5,000（税抜）")).toBe(false);
+    expect(looksAnnotated("全长 150mm（含入口）")).toBe(false);
+    expect(looksAnnotated("制品素材 TPE（热塑性弹性体）")).toBe(false);
+    expect(looksAnnotated("Weight: 640g（官网规格表）；Capacity：35g")).toBe(true);
   });
 });
 

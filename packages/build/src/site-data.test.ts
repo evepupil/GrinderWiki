@@ -40,6 +40,8 @@ describe("cleanQuote", () => {
     expect(cleanQuote("取扱説明書")).toBe("取扱説明書");
     expect(cleanQuote("ホッパーに入るコーヒー:\n15ｇ")).toBe("ホッパーに入るコーヒー: 15ｇ");
     expect(cleanQuote("研磨豆量：30-35g")).toBe("研磨豆量：30-35g");
+    expect(cleanQuote("標準価格 | ￥5,000（税抜）")).toBe("標準価格 | ￥5,000（税抜）");
+    expect(cleanQuote("制品素材 TPE（热塑性弹性体）")).toBe("制品素材 TPE（热塑性弹性体）");
   });
 });
 
