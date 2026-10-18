@@ -8,11 +8,12 @@ import { productJsonPath, productMarkdownPath } from "@/lib/publish/product-file
 import { shareImagePath } from "@/lib/publish/share-images";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
+import { slugParams } from "./static-params";
 
 // 每款产品一个静态页面（功能 12.1、12.2）；网址只认已生成的这些。
 
 export function productParams() {
-  return loadProducts().map((product) => ({ slug: product.slug }));
+  return slugParams(loadProducts().map((product) => product.slug));
 }
 
 export function productMetadata(locale: string | undefined, slug: string): Metadata {
