@@ -226,7 +226,8 @@
     "heading": "Fuente {number}",
     "checked": "Consultado el {date}",
     "retailer": "Tienda",
-    "press": "Prensa"
+    "press": "Prensa",
+    "review": "Reseña"
   },
   "compare": {
     "title": "Comparar {nounOther}",

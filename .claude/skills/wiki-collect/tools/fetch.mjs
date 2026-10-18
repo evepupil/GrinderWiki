@@ -418,7 +418,7 @@ async function fetchPage(options) {
     report.push("", `关键词命中（${options.find.join("、")}）：`, ...(hits.length > 0 ? hits : ["（没有命中）"]));
   report.push(
     "",
-    "来源写法（excerpt 换成页面原话，kind 按网站选 official / retailer / press）：",
+    "来源写法（excerpt 换成页面原话，kind 按网站选 official / retailer / press；收集说明名单里的测评站选 review）：",
     JSON.stringify({
       url: result.finalUrl,
       title: extras.title || shopify?.title || "",

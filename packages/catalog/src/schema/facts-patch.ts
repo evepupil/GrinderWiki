@@ -2,7 +2,7 @@ import { z } from "zod";
 import { InputError, issuesFromZod, type InputIssue } from "../issues.js";
 import type { CategoryDefinition, ProductFact } from "../types.js";
 import { slugSchema } from "./primitives.js";
-import { normalizeFact, rawFactSchema } from "./product.js";
+import { factSourceKinds, normalizeFact, rawFactSchema } from "./product.js";
 
 // 给已入库的产品补参数的文件（kind: "facts"）：品类定义新加了参数，或者某些款原来没找到的参数这次找到了，
 // 不用整份重交产品资料，只交要补的参数。每个参数的写法、单位换算、来源要求和产品资料里的 facts 完全一样。
@@ -27,6 +27,7 @@ export function parseFactsPatch(input: unknown, category: CategoryDefinition): F
   const parsed = rawPatchSchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
   const definitions = new Map(category.parameters.map((definition) => [definition.key, definition]));
+  const sourceKinds = factSourceKinds(category);
   const issues: InputIssue[] = [];
   const seen = new Set<string>();
   const patches = parsed.data.products.map((product, index) => {
@@ -41,7 +42,7 @@ export function parseFactsPatch(input: unknown, category: CategoryDefinition): F
         issues.push({ path: `${base}.facts.${key}`, message: "品类定义里没有这个参数" });
         continue;
       }
-      const normalized = normalizeFact(fact, definition, `${base}.facts.${key}`, issues);
+      const normalized = normalizeFact(fact, definition, `${base}.facts.${key}`, issues, sourceKinds);
       if (normalized !== null) facts[key] = normalized;
     }
     return { slug: product.slug, facts };

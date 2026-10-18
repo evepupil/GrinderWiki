@@ -226,7 +226,8 @@
     "heading": "来源 {number}",
     "checked": "核验日期：{date}",
     "retailer": "零售商",
-    "press": "新闻稿"
+    "press": "新闻稿",
+    "review": "测评"
   },
   "compare": {
     "title": "比较{nounOther}",

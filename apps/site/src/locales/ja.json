@@ -226,7 +226,8 @@
     "heading": "出典{number}",
     "checked": "{date}に確認",
     "retailer": "販売店",
-    "press": "報道"
+    "press": "報道",
+    "review": "レビュー"
   },
   "compare": {
     "title": "{nounOther}を比較",

@@ -47,14 +47,29 @@ export const slugSchema = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]{0,95}$/, { message: "只能用小写字母、数字和连字符，例如 baratza-encore-esp" });
 
+const sourceFields = {
+  url: httpUrlSchema,
+  title: nonBlankString,
+  retrievedAt: z.string().refine(isValidDateValue, { message: "必须是 ISO 日期，例如 2026-09-29" }),
+  excerpt: nonBlankString,
+};
+
+/** 品牌、型号目录、图片、在售和市场证明这些来源：只能是官方、零售商或新闻稿。 */
 export const sourceEvidenceSchema = z
   .object({
-    url: httpUrlSchema,
-    title: nonBlankString,
-    retrievedAt: z.string().refine(isValidDateValue, { message: "必须是 ISO 日期，例如 2026-09-29" }),
-    excerpt: nonBlankString,
+    ...sourceFields,
     kind: z.enum(["official", "retailer", "press"], {
       message: "只能是 official（官方）、retailer（零售商）或 press（新闻稿）",
+    }),
+  })
+  .strict();
+
+/** 参数值的来源：多一种 review（测评站），站点的品类定义开了才收（功能 1.5，检查在 normalizeFact）。 */
+export const factSourceSchema = z
+  .object({
+    ...sourceFields,
+    kind: z.enum(["official", "retailer", "press", "review"], {
+      message: "只能是 official（官方）、retailer（零售商）、press（新闻稿）或 review（测评站，站点开了才能用）",
     }),
   })
   .strict();

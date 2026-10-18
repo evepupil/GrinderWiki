@@ -225,7 +225,8 @@
     "heading": "Source {number}",
     "checked": "Checked {date}",
     "retailer": "Retailer",
-    "press": "Press"
+    "press": "Press",
+    "review": "Review"
   },
   "compare": {
     "title": "Compare {nounOther}",

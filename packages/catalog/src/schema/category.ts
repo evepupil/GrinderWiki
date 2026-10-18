@@ -65,6 +65,11 @@ const categorySchema = z
       .optional(),
     /** 不按市场筛商品的站写 false：每款不交「能买到」的证明，找品牌时不写美国市场（功能 1.6）。 */
     requireMarketEvidence: z.boolean().optional(),
+    /** 参数值能用哪些来源类别（功能 1.5）；不写是 official、retailer、press，要用测评站的加上 review。 */
+    sourceKinds: z
+      .array(z.enum(["official", "retailer", "press", "review"]))
+      .min(1)
+      .optional(),
   })
   .strict()
   .superRefine((category, context) => {
@@ -105,6 +110,11 @@ const categorySchema = z
       issue(["brandSegments"], "产品线重复");
     }
 
+    if (category.sourceKinds !== undefined) {
+      if (new Set(category.sourceKinds).size !== category.sourceKinds.length) issue(["sourceKinds"], "来源类别重复");
+      if (!category.sourceKinds.includes("official")) issue(["sourceKinds"], "官方来源（official）一定要收");
+    }
+
     for (const field of ["listFields", "requiredFields"] as const) {
       category[field].forEach((key, index) => {
         if (!definitions.has(key)) issue([field, index], "没有这个参数");
@@ -133,14 +143,23 @@ const categorySchema = z
 export function parseCategory(input: unknown): CategoryDefinition {
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
-  const { parameters, scenarios, productName, productNamePlural, brandSegments, requireMarketEvidence, ...base } =
-    parsed.data;
+  const {
+    parameters,
+    scenarios,
+    productName,
+    productNamePlural,
+    brandSegments,
+    requireMarketEvidence,
+    sourceKinds,
+    ...base
+  } = parsed.data;
   return {
     ...base,
     ...(productName === undefined ? {} : { productName }),
     ...(productNamePlural === undefined ? {} : { productNamePlural }),
     ...(brandSegments === undefined ? {} : { brandSegments }),
     ...(requireMarketEvidence === undefined ? {} : { requireMarketEvidence }),
+    ...(sourceKinds === undefined ? {} : { sourceKinds }),
     parameters: parameters.map(({ preferredDirection, format, ...definition }) => ({
       ...definition,
       ...(preferredDirection === undefined ? {} : { preferredDirection }),

@@ -167,6 +167,16 @@ describe("site category files", () => {
     existsSync(new URL(`${name}/category.json`, sitesDirectory)),
   );
 
+  it("keeps official sources among the kinds a category takes", () => {
+    const base: unknown = JSON.parse(readFileSync(new URL("example/category.json", sitesDirectory), "utf8"));
+    const withKinds = (sourceKinds: unknown) => ({ ...(base as Record<string, unknown>), sourceKinds });
+    expect(parseCategory(withKinds(["official", "review"])).sourceKinds).toEqual(["official", "review"]);
+    expect(parseCategory(base).sourceKinds).toBeUndefined();
+    expect(() => parseCategory(withKinds(["review"]))).toThrow(InputError);
+    expect(() => parseCategory(withKinds(["official", "official"]))).toThrow(InputError);
+    expect(() => parseCategory(withKinds(["official", "forum"]))).toThrow(InputError);
+  });
+
   it("parses every site's category definition", () => {
     expect(sites).toContain("example");
     for (const site of sites) {

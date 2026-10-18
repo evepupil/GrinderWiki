@@ -3,8 +3,11 @@
 /** 品类定义里的规范单位；苦工交来的原文单位入库前会换算成这些。 */
 export type Unit = "mm" | "g" | "W" | "rpm" | "g/s" | "V" | "Hz" | "USD" | "JPY" | "count" | "year" | "month" | null;
 export type Availability = "available" | "discontinued" | "unknown";
-/** 来源类别：official 厂商官网、官方商店、说明书；retailer 大零售商页面；press 官方新闻稿和发布报道。 */
-export type SourceKind = "official" | "retailer" | "press";
+/**
+ * 来源类别：official 厂商官网、官方商店、说明书；retailer 大零售商页面；press 官方新闻稿和发布报道；
+ * review 站点名单里的测评站（只用于参数值，品类定义开了才收，功能 1.5）。
+ */
+export type SourceKind = "official" | "retailer" | "press" | "review";
 export type ParameterValue = string | number | boolean | readonly string[] | NumericRange;
 
 export interface NumericRange {
@@ -80,6 +83,11 @@ export interface CategoryDefinition {
    * 不写算要（磨豆机站收美国市场的型号）；不按市场筛商品的站写 false。
    */
   readonly requireMarketEvidence?: boolean;
+  /**
+   * 参数值能用哪些来源类别（功能 1.5），必须有 official。不写是 official、retailer、press；
+   * 要用测评站补官网没写的参数的站加上 review。
+   */
+  readonly sourceKinds?: readonly SourceKind[];
 }
 
 /** 网站开的一种语言（功能 13.1、13.7）。 */

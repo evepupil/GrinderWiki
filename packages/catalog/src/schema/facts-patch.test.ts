@@ -58,6 +58,14 @@ describe("parseFactsPatch", () => {
     );
   });
 
+  it("takes review-site sources only when the category allows them", () => {
+    const facts = { weight: { value: 512, unit: "g", sources: [source({ kind: "review" })] } };
+    const input = patchFile([{ slug: "example-hand-grinder", facts }]);
+    expect(issuePaths(input)).toEqual(["products.0.facts.weight.sources.0.kind"]);
+    const reviews = { ...testCategory, sourceKinds: ["official", "review"] as const };
+    expect(parseFactsPatch(input, reviews)[0]?.facts["weight"]?.sources[0]?.kind).toBe("review");
+  });
+
   it("asks for a source on every value", () => {
     const paths = issuePaths(
       patchFile([{ slug: "example-hand-grinder", facts: { weight: { value: 100, unit: "g", sources: [] } } }]),
