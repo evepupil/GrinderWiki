@@ -129,6 +129,8 @@
     "clearAll": "Alle löschen",
     "showing": "{shown} von {total} angezeigt",
     "showMore": "Mehr anzeigen",
+    "directory": "Alle {nounOther}",
+    "directoryOther": "Weitere",
     "columns": "Spalten",
     "layout": "Ansicht",
     "cards": "Karten",
