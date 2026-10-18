@@ -2,12 +2,13 @@
 // 只取给定的这一页（Shopify 商店的产品页顺带取它自己的产品数据），不跟链接、不翻页、不循环。
 //
 // 用法：
-//   node fetch.mjs <网页网址> --out <这一路的文件夹> [--find weight,burr,hopper]
+//   node fetch.mjs <网页网址> --out <这一路的文件夹> [--find weight,burr,hopper] [--cookie agreement=true]
 //   node fetch.mjs <图片网址> --out <这一路的文件夹> --image [--name 1]
 //
 // 网页：原文存到 <文件夹>/evidence/，同名 .txt 是抽出的纯文字（PDF 也会抽文字）；
 // --find 按关键词（逗号分隔，不分大小写）打印命中的行，方便直接找参数。
 // 图片：存到 <文件夹>/images/，检查能不能打开、尺寸多大。
+// --cookie 给这次的每个请求带上 cookie（可以写多次），用来打开只认 cookie 的年龄确认页后面的页面。
 import { mkdirSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import sharp from "sharp";
@@ -18,13 +19,19 @@ const TIMEOUT_MS = 30_000;
 const RETRY_DELAYS_MS = [2_000, 5_000];
 
 function parseArgs(argv) {
-  const options = { url: undefined, out: undefined, image: false, name: undefined, find: [] };
+  const options = { url: undefined, out: undefined, image: false, name: undefined, find: [], cookies: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--image") options.image = true;
     else if (arg === "--out") options.out = argv[(index += 1)];
     else if (arg === "--name") options.name = argv[(index += 1)];
-    else if (arg === "--find")
+    else if (arg === "--cookie") {
+      const cookie = (argv[(index += 1)] ?? "").trim();
+      if (!/^[^=;\s]+=[^;]*(;\s*[^=;\s]+=[^;]*)*$/.test(cookie)) {
+        throw new Error("--cookie 写成 名字=值，例如 --cookie agreement=true");
+      }
+      options.cookies.push(cookie);
+    } else if (arg === "--find")
       options.find = (argv[(index += 1)] ?? "")
         .split(",")
         .map((word) => word.trim().toLowerCase())
@@ -33,19 +40,29 @@ function parseArgs(argv) {
     else throw new Error(`不认识的参数：${arg}`);
   }
   if (options.url === undefined || options.out === undefined) {
-    throw new Error("用法：node fetch.mjs <网址> --out <文件夹> [--image] [--name 名字] [--find 关键词,关键词]");
+    throw new Error(
+      "用法：node fetch.mjs <网址> --out <文件夹> [--image] [--name 名字] [--find 关键词,关键词] [--cookie 名字=值]",
+    );
   }
   return options;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** 这次运行每个请求都带的 cookie（--cookie）；没写就不带。 */
+let requestCookie = null;
+
 /** 取一个网址；网络错误、429、5xx 最多重试两次。返回最终网址、状态和内容。 */
 async function download(url, accept) {
   for (let attempt = 0; ; attempt += 1) {
     try {
       const response = await fetch(url, {
-        headers: { "user-agent": USER_AGENT, accept, "accept-language": "en-US,en;q=0.9" },
+        headers: {
+          "user-agent": USER_AGENT,
+          accept,
+          "accept-language": "en-US,en;q=0.9",
+          ...(requestCookie === null ? {} : { cookie: requestCookie }),
+        },
         redirect: "follow",
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
@@ -454,6 +471,7 @@ async function fetchImage(options) {
 
 try {
   const options = parseArgs(process.argv.slice(2));
+  requestCookie = options.cookies.length > 0 ? options.cookies.join("; ") : null;
   process.stdout.write(`${options.image ? await fetchImage(options) : await fetchPage(options)}\n`);
 } catch (error) {
   process.stderr.write(`${error.message}\n`);
