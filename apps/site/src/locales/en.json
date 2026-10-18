@@ -128,6 +128,8 @@
     "clearAll": "Clear all",
     "showing": "Showing {shown} of {total}",
     "showMore": "Show more",
+    "directory": "All {nounOther}",
+    "directoryOther": "Other",
     "columns": "Columns",
     "layout": "Layout",
     "cards": "Cards",

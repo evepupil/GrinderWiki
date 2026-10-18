@@ -129,6 +129,8 @@
     "clearAll": "Borrar todo",
     "showing": "Mostrando {shown} de {total}",
     "showMore": "Mostrar más",
+    "directory": "{nounTitle}: lista completa",
+    "directoryOther": "Otros",
     "columns": "Columnas",
     "layout": "Diseño",
     "cards": "Tarjetas",

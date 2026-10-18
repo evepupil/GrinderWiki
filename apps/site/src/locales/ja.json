@@ -129,6 +129,8 @@
     "clearAll": "すべて解除",
     "showing": "{total}件中{shown}件を表示",
     "showMore": "さらに表示",
+    "directory": "{nounTitle}一覧",
+    "directoryOther": "その他",
     "columns": "列",
     "layout": "レイアウト",
     "cards": "カード",

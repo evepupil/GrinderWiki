@@ -129,6 +129,8 @@
     "clearAll": "全部清除",
     "showing": "共 {total} 款，当前显示 {shown} 款",
     "showMore": "显示更多",
+    "directory": "全部{nounOther}",
+    "directoryOther": "其他",
     "columns": "列",
     "layout": "布局",
     "cards": "卡片",
