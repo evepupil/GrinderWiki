@@ -63,6 +63,8 @@ const categorySchema = z
       .array(z.string().regex(/^[a-z0-9][a-z0-9-]*$/))
       .min(1)
       .optional(),
+    /** 不按市场筛商品的站写 false：每款不交「能买到」的证明，找品牌时不写美国市场（功能 1.6）。 */
+    requireMarketEvidence: z.boolean().optional(),
   })
   .strict()
   .superRefine((category, context) => {
@@ -131,12 +133,14 @@ const categorySchema = z
 export function parseCategory(input: unknown): CategoryDefinition {
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
-  const { parameters, scenarios, productName, productNamePlural, brandSegments, ...base } = parsed.data;
+  const { parameters, scenarios, productName, productNamePlural, brandSegments, requireMarketEvidence, ...base } =
+    parsed.data;
   return {
     ...base,
     ...(productName === undefined ? {} : { productName }),
     ...(productNamePlural === undefined ? {} : { productNamePlural }),
     ...(brandSegments === undefined ? {} : { brandSegments }),
+    ...(requireMarketEvidence === undefined ? {} : { requireMarketEvidence }),
     parameters: parameters.map(({ preferredDirection, format, ...definition }) => ({
       ...definition,
       ...(preferredDirection === undefined ? {} : { preferredDirection }),

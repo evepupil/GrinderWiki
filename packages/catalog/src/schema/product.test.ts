@@ -43,6 +43,15 @@ describe("parseProduct", () => {
     expect(issuesOf(productFile({ facts }))).toEqual(["facts.grinder_type.sources.0.kind"]);
   });
 
+  it("asks for market evidence unless the category turns it off", () => {
+    expect(issuesOf(productFile({ marketEvidence: null }))).toEqual(["marketEvidence"]);
+    const open = { ...testCategory, requireMarketEvidence: false };
+    const withoutMarket = Object.fromEntries(Object.entries(productFile()).filter(([key]) => key !== "marketEvidence"));
+    expect(parseProduct(withoutMarket, open).marketEvidence).toBeNull();
+    expect(parseProduct(productFile({ marketEvidence: null }), open).marketEvidence).toBeNull();
+    expect(parseProduct(productFile(), open).marketEvidence?.url).toBeDefined();
+  });
+
   it("requires a source when availability is known", () => {
     expect(issuesOf(productFile({ availabilitySource: null }))).toEqual(["availabilitySource"]);
     expect(issuesOf(productFile({ availability: "unknown", availabilitySource: null }))).toEqual([]);

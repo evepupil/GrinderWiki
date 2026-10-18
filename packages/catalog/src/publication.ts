@@ -34,6 +34,9 @@ export function publicationIssues(
     issues.push(`有来源的参数只有 ${String(confirmed.size)} 个，至少要 ${String(category.minimumFacts)} 个`);
   }
   if (product.images.length === 0) issues.push("还没有产品图");
+  if (product.marketEvidence === null && category.requireMarketEvidence !== false) {
+    issues.push("还没有证明这款买得到的来源");
+  }
   if (!allowsEastAsianText(defaultLocale)) issues.push(...languageIssues(product, definitions));
   return issues;
 }

@@ -49,7 +49,8 @@ const rawProductSchema = z
     model: nonBlankString,
     aliases: z.array(nonBlankString),
     officialUrl: httpUrlSchema,
-    marketEvidence: sourceEvidenceSchema,
+    // 品类定义不要求市场证明的站可以写 null 或不写（功能 1.6）；要求的站在下面查。
+    marketEvidence: sourceEvidenceSchema.nullable().optional(),
     availability: z.enum(["available", "discontinued", "unknown"]),
     availabilitySource: sourceEvidenceSchema.nullable(),
     facts: z.record(z.string(), rawFactSchema),
@@ -154,6 +155,10 @@ export function parseProduct(input: unknown, category: CategoryDefinition): Prod
   if (raw.availability !== "unknown" && raw.availabilitySource === null) {
     issues.push({ path: "availabilitySource", message: "在售或停产要写来源；拿不准就把 availability 填 unknown" });
   }
+  const marketEvidence = raw.marketEvidence ?? null;
+  if (marketEvidence === null && category.requireMarketEvidence !== false) {
+    issues.push({ path: "marketEvidence", message: "这个站要写证明这款买得到的来源（见资料格式的 marketEvidence）" });
+  }
 
   const facts: Record<string, ProductFact> = {};
   for (const [key, fact] of Object.entries(raw.facts)) {
@@ -208,7 +213,7 @@ export function parseProduct(input: unknown, category: CategoryDefinition): Prod
     model: raw.model.trim(),
     aliases: raw.aliases.map((alias) => alias.trim()),
     officialUrl: raw.officialUrl,
-    marketEvidence: raw.marketEvidence,
+    marketEvidence,
     availability: raw.availability,
     availabilitySource: raw.availabilitySource,
     facts,

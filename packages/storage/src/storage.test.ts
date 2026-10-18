@@ -44,6 +44,20 @@ describe("catalog store", () => {
     }
   });
 
+  it("saves a product without market evidence when the category does not ask for it", async () => {
+    await writeImage();
+    const open = { ...testCategory, requireMarketEvidence: false };
+    const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
+    try {
+      await store.saveProduct(parseProduct(productFile({ marketEvidence: null }), open), open, directory);
+      expect(store.readProducts()[0]?.marketEvidence).toBeNull();
+      await store.saveProduct(parseProduct(productFile(), testCategory), testCategory, directory);
+      expect(store.readProducts()[0]?.marketEvidence?.kind).toBe("official");
+    } finally {
+      store.close();
+    }
+  });
+
   it("adds facts to a stored product without touching its images, sources or other facts", async () => {
     await writeImage();
     const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
@@ -383,7 +397,7 @@ describe("schema upgrade", () => {
 
     const store = openCatalog(path, "grinders");
     try {
-      expect(store.readProducts()[0]?.marketEvidence.kind).toBe("official");
+      expect(store.readProducts()[0]?.marketEvidence?.kind).toBe("official");
       expect(store.readBrands()[0]).toMatchObject({ name: "Baratza", website: null, productCount: 1 });
     } finally {
       store.close();

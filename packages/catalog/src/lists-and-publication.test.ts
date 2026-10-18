@@ -44,6 +44,16 @@ describe("brand and model lists", () => {
     ).toEqual(["brands.0.name", "brands.1.name"]);
   });
 
+  it("asks whether a brand sells in the US unless the category turns market evidence off", () => {
+    const withoutMarket = Object.fromEntries(Object.entries(brand).filter(([key]) => key !== "usMarket"));
+    expect(pathsOf(() => parseBrandList({ kind: "brands", brands: [withoutMarket] }, testCategory))).toEqual([
+      "brands.0.usMarket",
+    ]);
+    const open = { ...testCategory, requireMarketEvidence: false };
+    expect(parseBrandList({ kind: "brands", brands: [withoutMarket] }, open).brands[0]?.usMarket).toBeNull();
+    expect(parseBrandList({ kind: "brands", brands: [brand] }, open).brands[0]?.usMarket).toBe("yes");
+  });
+
   it("checks product lines against the category and allows any when it lists none", () => {
     const blade = { ...brand, segments: ["blade"] };
     expect(pathsOf(() => parseBrandList({ kind: "brands", brands: [blade] }, testCategory))).toEqual([
@@ -95,6 +105,14 @@ describe("publicationIssues", () => {
 
   it("passes a product with enough sourced facts, the required type and an image", () => {
     expect(publicationIssues(stored(), testCategory, "en")).toEqual([]);
+  });
+
+  it("holds back a product without market evidence only when the category asks for it", () => {
+    expect(publicationIssues(stored({ marketEvidence: null }), testCategory, "en")).toEqual([
+      "还没有证明这款买得到的来源",
+    ]);
+    const open = { ...testCategory, requireMarketEvidence: false };
+    expect(publicationIssues(stored({ marketEvidence: null }), open, "en")).toEqual([]);
   });
 
   it("explains what is missing before a product can go on the site", () => {

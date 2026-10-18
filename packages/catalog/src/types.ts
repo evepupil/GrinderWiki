@@ -75,6 +75,11 @@ export interface CategoryDefinition {
   readonly scenarios?: readonly CatalogScenario[];
   /** 找品牌时按哪几条产品线记品牌做什么（磨豆机是 electric、manual）；不写时随便写。 */
   readonly brandSegments?: readonly string[];
+  /**
+   * 每款要不要交「在目标市场能买到」的证明、找品牌时要不要写美国市场（功能 1.6）。
+   * 不写算要（磨豆机站收美国市场的型号）；不按市场筛商品的站写 false。
+   */
+  readonly requireMarketEvidence?: boolean;
 }
 
 /** 网站开的一种语言（功能 13.1、13.7）。 */
@@ -127,8 +132,8 @@ export interface ProductInput {
   readonly model: string;
   readonly aliases: readonly string[];
   readonly officialUrl: string;
-  /** 证明这款在美国市场卖过或在卖的来源。 */
-  readonly marketEvidence: SourceEvidence;
+  /** 证明这款在目标市场（磨豆机站是美国）卖过或在卖的来源；品类定义不要求时为空。 */
+  readonly marketEvidence: SourceEvidence | null;
   readonly availability: Availability;
   readonly availabilitySource: SourceEvidence | null;
   readonly facts: Readonly<Record<string, ProductFact>>;
@@ -181,7 +186,8 @@ export interface BrandListEntry extends BrandRecord {
   readonly catalogUrl: string | null;
   /** 品牌做哪几条产品线，取值来自品类定义的 brandSegments。 */
   readonly segments: readonly string[];
-  readonly usMarket: "yes" | "no" | "unknown";
+  /** 美国能不能买到；品类定义不要求市场证明时可以不写，为空。 */
+  readonly usMarket: "yes" | "no" | "unknown" | null;
   readonly notes: string | null;
   /** 横版标志（品牌名的正式写法）。 */
   readonly logo: BrandImageInput | null;
