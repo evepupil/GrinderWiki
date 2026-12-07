@@ -46,7 +46,7 @@
       "description": "Toutes les marques de {nounOne} répertoriées, regroupées selon le pays où se trouve le siège de chaque marque."
     },
     "brand": {
-      "title": "{nounOther} {brand}",
+      "title": "{nounTitle} {brand}",
       "description": "Caractéristiques de {count, plural, one {# {nounOne} {brand}} other {# {nounOther} {brand}}}{hasCountry, select, yes { {country}} other {}}, avec des liens vers les sources officielles."
     },
     "country": {
@@ -67,7 +67,7 @@
     },
     "rankings": {
       "title": "{nounTitleOne} : classements",
-      "description": "Les {nounTitle} classés selon leurs principales caractéristiques."
+      "description": "Les {nounOther} classés selon leurs principales caractéristiques."
     },
     "ranking": {
       "description": "{count} {title}, d’après les caractéristiques des fabricants{hasLeader, select, yes {. {leader} est en tête.} other {.}}"
@@ -211,7 +211,7 @@
     "sources": "Sources",
     "madeBy": "Fabriqué par <link>{brand}</link>",
     "brandCount": "{count, plural, one {# {nounOne}} other {# {nounOther}}} ici",
-    "similar": "{nounOther} similaires",
+    "similar": "{nounTitle} similaires",
     "compareWith": "Comparer avec {name}",
     "popularComparisons": "Comparaisons populaires",
     "discontinued": "Modèle arrêté",
@@ -288,7 +288,7 @@
     "overview": "{name} est {nounA} de la marque {brand}. Caractéristiques principales : {summary}."
   },
   "position": {
-    "every": "{phrase} tous les autres {nounOne}",
+    "every": "{phrase} tous les autres {nounOther}",
     "share": "{phrase} {percent} des {nounOther}",
     "average": "Dans la moyenne des {nounOther}"
   },

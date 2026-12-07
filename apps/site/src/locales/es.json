@@ -46,8 +46,8 @@
       "description": "Todas las marcas de {nounOne} que incluimos, agrupadas por el país donde tienen su sede."
     },
     "brand": {
-      "title": "{nounOther} de {brand}",
-      "description": "Especificaciones de {count} {brand} {count, plural, one {{nounOne}} other {{nounOther}}}{hasCountry, select, yes { de {country}} other {}}, con enlaces a fuentes oficiales."
+      "title": "{nounTitle} de {brand}",
+      "description": "Especificaciones de {brand}: {count} {count, plural, one {{nounOne}} other {{nounOther}}}{hasCountry, select, yes { de {country}} other {}}, con enlaces a fuentes oficiales."
     },
     "country": {
       "title": "{nounTitle} de {country}",
@@ -211,7 +211,7 @@
     "sources": "Fuentes",
     "madeBy": "Fabricado por <link>{brand}</link>",
     "brandCount": "{count, plural, one {# {nounOne}} other {# {nounOther}}} aquí",
-    "similar": "{nounOther} similares",
+    "similar": "{nounTitle} similares",
     "compareWith": "Comparar con {name}",
     "popularComparisons": "Comparativas populares",
     "discontinued": "Descatalogado",
@@ -244,7 +244,7 @@
     "slots": "{count} de {max}",
     "pickerDescription": "Busca {nounA} para añadirlo a la comparativa.",
     "added": "Añadido",
-    "noResults": "Ningún {nounOther} coincide con «{query}».",
+    "noResults": "Ningún {nounOne} coincide con «{query}».",
     "optionPair": "{name} {phrase}; {other} {otherPhrase}.",
     "optionOnly": "Solo {name} {phrase}.",
     "caption": "{a} frente a {b}"

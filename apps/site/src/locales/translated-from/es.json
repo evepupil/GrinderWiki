@@ -13,7 +13,14 @@
   "format": {
     "yes": "56c1126b4a",
     "no": "15f65b6af6",
-    "listSeparator": "2437decb71"
+    "listSeparator": "2437decb71",
+    "notPublished": "290044f3ea",
+    "notPublishedHint": "d93021172b",
+    "disputed": "6c74f030de",
+    "disputedHint": "ff364de71f",
+    "notApplicable": "bbd36b6ee9",
+    "years": "43f763589e",
+    "months": "b843857348"
   },
   "meta": {
     "titleTemplate": "7f2cc311ae",
@@ -62,6 +69,10 @@
     "about": {
       "title": "7dcc8ecb37",
       "description": "ee99751752"
+    },
+    "data": {
+      "title": "d39e050c99",
+      "description": "d64d3f20ef"
     }
   },
   "common": {
@@ -79,7 +90,8 @@
     "compare": "48c402986e",
     "mainMenu": "cf362340db",
     "language": "7936076a3f",
-    "about": "2bd1ce19cf"
+    "about": "2bd1ce19cf",
+    "data": "a3ae69a3c7"
   },
   "footer": {
     "notice": "4d96573c0d"
@@ -176,8 +188,13 @@
     "userManual": "42e85c98dd",
     "keySpecs": "bda09f621c",
     "viewPhoto": "5f64ee2bfc",
+    "viewPhotos": "b373d793df",
     "viewLarger": "a44850c4b3",
     "closePhoto": "f36831fe8d",
+    "previousPhoto": "70a64c742b",
+    "nextPhoto": "ff5efb3a04",
+    "showPhoto": "d5cd30a727",
+    "photoAlt": "26dd818017",
     "share": "824dab65e0",
     "linkCopied": "7b84052321",
     "specifications": "2ec68aa8a7",
@@ -191,7 +208,9 @@
     "discontinued": "62739fdd42",
     "availabilityUnknown": "254e7db2af",
     "imageAlt": "40e607a5ad",
-    "checked": "d7d4e21a3f"
+    "checked": "d7d4e21a3f",
+    "notPublishedList": "f622d95ff8",
+    "disputedList": "4d73446180"
   },
   "sources": {
     "mark": "546630be2d",
@@ -270,8 +289,24 @@
     "contactHeading": "a3ed45ba4e",
     "contact": "27d723d789",
     "dataHeading": "9bd307cb6b",
-    "data": "4bfa6e941c",
+    "data": "3c30ff834d",
     "updated": "60d84d244e"
+  },
+  "data": {
+    "heading": "0afd90ed96",
+    "intro": "57ef2c3a67",
+    "specsName": "4566763996",
+    "specsText": "c8123b3bd9",
+    "sourcesName": "090341e1fe",
+    "sourcesText": "6e8cb0406f",
+    "jsonName": "a168eb7dbc",
+    "jsonText": "688d5ea9d0",
+    "download": "8997e95014",
+    "readingHeading": "d709b98143",
+    "reading": "f72bd04519",
+    "termsHeading": "515d76bf0b",
+    "terms": "61f86ca5d5",
+    "columns": "68a2ac2ec4"
   },
   "llms": {
     "pages": "4835d282bf",
