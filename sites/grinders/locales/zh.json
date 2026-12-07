@@ -254,6 +254,60 @@
     "manual_url": {
       "name": "说明书",
       "description": "制造商产品说明书的链接。"
+    },
+    "colors": {
+      "name": "颜色",
+      "description": "制造商提供的色系。",
+      "options": {
+        "black": "黑色",
+        "white": "白色",
+        "gray": "灰色",
+        "silver": "银色",
+        "beige": "米色",
+        "brown": "棕色",
+        "wood": "木色",
+        "red": "红色",
+        "orange": "橙色",
+        "yellow": "黄色",
+        "green": "绿色",
+        "blue": "蓝色",
+        "purple": "紫色",
+        "pink": "粉色",
+        "gold": "金色",
+        "clear": "透明"
+      },
+      "guide": [
+        "颜色按色系归类，方便比较不同磨豆机。来源页面列有具体色号名称和库存情况。"
+      ]
+    },
+    "msrp": {
+      "name": "官方定价",
+      "description": "制造商官方美元定价。",
+      "guide": [
+        "这是我们在核验日期记录的制造商官方定价。零售商价格和促销活动变动频繁，因此不予显示。"
+      ],
+      "best": "最便宜"
+    },
+    "timed_dosing": {
+      "name": "定时定量",
+      "description": "按设定时间或预设粉量进行研磨。",
+      "guide": [
+        "定时或可编程定量功能可让磨豆机按设定时间或预设粉量运行，从而保证每次出品一致。"
+      ]
+    },
+    "antistatic": {
+      "name": "防静电",
+      "description": "配备减少静电的功能。",
+      "guide": [
+        "咖啡粉容易产生静电，导致粘附或飞粉。部分制造商会加入负离子发生器、涂层或特殊部件来减少静电。"
+      ]
+    },
+    "voltage": {
+      "name": "电压",
+      "description": "额定电源电压。",
+      "guide": [
+        "请确认磨豆机与当地市电电压相匹配。若品牌发售不同地区版本，本站显示美国版本。"
+      ]
     }
   },
   "scenes": {
@@ -428,6 +482,16 @@
         "short": "最慢",
         "label": "磨盘转速最慢"
       }
+    },
+    "price": {
+      "asc": {
+        "short": "最便宜",
+        "label": "价格最低"
+      },
+      "desc": {
+        "short": "最贵",
+        "label": "价格最高"
+      }
     }
   },
   "phrases": {
@@ -443,7 +507,7 @@
       "burr_diameter": "{burr_diameter} {burr_shape_option, select, flat {平刀} conical {锥刀} other {}}磨盘"
     },
     "comparison": "{a} 对比 {b} 的磨盘",
-    "overview": "{name} 是一台{grinder_type_option, select, manual {手摇磨豆机} electric {电动磨豆机} other {咖啡磨豆机}}{burr_shape_option, select, flat {，配备{has_burr_diameter, select, yes {{burr_diameter_short} } other {}}平刀磨盘} conical {，配备{has_burr_diameter, select, yes {{burr_diameter_short} } other {}}锥刀磨盘} other {{has_burr_diameter, select, yes {，配备 {burr_diameter_short} 磨盘} other {}}}}。{adjustment_option, select, stepped {研磨粗细采用分档调节。} stepless {研磨粗细采用无级调节。} other {}}{has_weight, select, yes {整机重量为 {weight}。} other {}}{has_capacity, select, yes {豆仓可装 {capacity} 咖啡豆。} other {}}"
+    "overview": "{name} 是一台{grinder_type_option, select, manual {手摇磨豆机} electric {电动磨豆机} other {咖啡磨豆机}}{burr_shape_option, select, flat {，配备{has_burr_diameter, select, yes { {burr_diameter_short} } other {}}平刀磨盘} conical {，配备{has_burr_diameter, select, yes { {burr_diameter_short} } other {}}锥刀磨盘} other {{has_burr_diameter, select, yes {，配备 {burr_diameter_short} 磨盘} other {}}}}。{adjustment_option, select, stepped {研磨粗细采用分档调节。} stepless {研磨粗细采用无级调节。} other {}}{has_weight, select, yes {整机重量为 {weight}。} other {}}{has_capacity, select, yes {豆仓可装 {capacity} 咖啡豆。} other {}}"
   },
   "highlights": {
     "burrs": {
@@ -574,6 +638,9 @@
     "burrSize": "按磨盘尺寸查看磨豆机",
     "weight": "按重量查看磨豆机",
     "capacity": "按豆仓容量查看磨豆机"
+  },
+  "about": {
+    "notHere": "没有联盟链接或评分。仅展示制造商的美元官方定价，并标注查阅日期。"
   },
   "values": {
     "0.015 mm per click": "每格 0.015 mm",

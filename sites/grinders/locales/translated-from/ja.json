@@ -206,6 +206,50 @@
     "manual_url": {
       "name": "6744173133",
       "description": "56e74529c3"
+    },
+    "colors": {
+      "name": "f81624d13d",
+      "description": "3a3a788ba8",
+      "options": {
+        "black": "8094b450f3",
+        "white": "b33d68b177",
+        "gray": "c5bbfc79b4",
+        "silver": "458c3a9f59",
+        "beige": "34608d62b5",
+        "brown": "25fc03d9ad",
+        "wood": "d7346511d9",
+        "red": "cd774c6763",
+        "orange": "50ad0e8d45",
+        "yellow": "6ca50646d7",
+        "green": "a22b1b2315",
+        "blue": "c42e7a7974",
+        "purple": "c4afb21624",
+        "pink": "d08bc852f9",
+        "gold": "7a013a7849",
+        "clear": "bc1fc47f8b"
+      },
+      "guide": "0199288397"
+    },
+    "msrp": {
+      "name": "b33fe61a4a",
+      "description": "e1cdd34cd3",
+      "guide": "9e9e70ad2b",
+      "best": "96ba505dda"
+    },
+    "timed_dosing": {
+      "name": "ab6653f11a",
+      "description": "b0957b1c38",
+      "guide": "2db5a2ff1c"
+    },
+    "antistatic": {
+      "name": "dfa5dc076f",
+      "description": "3994d93e47",
+      "guide": "9132af4f2f"
+    },
+    "voltage": {
+      "name": "732c85f980",
+      "description": "cf8874f751",
+      "guide": "aa7b7ae800"
     }
   },
   "scenes": {
@@ -380,6 +424,16 @@
         "short": "6f334fa650",
         "label": "dcd1fccd0e"
       }
+    },
+    "price": {
+      "asc": {
+        "short": "96ba505dda",
+        "label": "b3135c7174"
+      },
+      "desc": {
+        "short": "a69dd95cbe",
+        "label": "d735e0c5b9"
+      }
     }
   },
   "phrases": {
@@ -526,5 +580,8 @@
     "burrSize": "ec34dd219b",
     "weight": "783e853f36",
     "capacity": "d31d4ec589"
+  },
+  "about": {
+    "notHere": "cf60a5395f"
   }
 }

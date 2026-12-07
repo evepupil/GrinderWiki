@@ -254,6 +254,60 @@
     "manual_url": {
       "name": "Manual",
       "description": "Enlace al manual del producto del fabricante."
+    },
+    "colors": {
+      "name": "Colores",
+      "description": "Familias de colores que ofrece el fabricante.",
+      "options": {
+        "black": "Negro",
+        "white": "Blanco",
+        "gray": "Gris",
+        "silver": "Plateado",
+        "beige": "Beige",
+        "brown": "Marrón",
+        "wood": "Madera",
+        "red": "Rojo",
+        "orange": "Naranja",
+        "yellow": "Amarillo",
+        "green": "Verde",
+        "blue": "Azul",
+        "purple": "Morado",
+        "pink": "Rosa",
+        "gold": "Dorado",
+        "clear": "Transparente"
+      },
+      "guide": [
+        "Los colores se agrupan en familias para comparar los molinillos con facilidad. La página de origen muestra los nombres exactos de los tonos y cuáles están disponibles."
+      ]
+    },
+    "msrp": {
+      "name": "Precio de lista",
+      "description": "Precio del fabricante en dólares estadounidenses.",
+      "guide": [
+        "Es el precio de lista del fabricante en la fecha en que lo consultamos. Los precios de las tiendas y las ofertas cambian a menudo, por lo que no se muestran."
+      ],
+      "best": "El más barato"
+    },
+    "timed_dosing": {
+      "name": "Dosificación por tiempo",
+      "description": "Muele durante un tiempo fijado o una dosis guardada.",
+      "guide": [
+        "La dosificación por tiempo o programable permite que el molinillo funcione durante un tiempo fijado o una dosis guardada, para que cada extracción salga igual."
+      ]
+    },
+    "antistatic": {
+      "name": "Antiestático",
+      "description": "Tiene una función que reduce la electricidad estática.",
+      "guide": [
+        "El café molido puede cargarse de electricidad estática y quedarse pegado o dispersarse. Algunos fabricantes añaden ionizadores, recubrimientos o piezas especiales para reducirla."
+      ]
+    },
+    "voltage": {
+      "name": "Voltaje",
+      "description": "Voltaje nominal de red.",
+      "guide": [
+        "Comprueba que el molinillo sea compatible con la red eléctrica de tu país. Cuando una marca vende versiones regionales, mostramos la de Estados Unidos."
+      ]
     }
   },
   "scenes": {
@@ -428,6 +482,16 @@
         "short": "Muelas más lentas",
         "label": "Menor velocidad de las muelas"
       }
+    },
+    "price": {
+      "asc": {
+        "short": "Más baratos",
+        "label": "Precio más bajo"
+      },
+      "desc": {
+        "short": "Más caros",
+        "label": "Precio más alto"
+      }
     }
   },
   "phrases": {
@@ -574,6 +638,9 @@
     "burrSize": "Molinillos por tamaño de las muelas",
     "weight": "Molinillos por peso",
     "capacity": "Molinillos por capacidad de la tolva"
+  },
+  "about": {
+    "notHere": "Ni enlaces de afiliados ni valoraciones. El único precio es el precio de lista del fabricante en dólares estadounidenses, con la fecha en que lo consultamos."
   },
   "values": {
     "0.015 mm per click": "0.015 mm por clic",
