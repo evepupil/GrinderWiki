@@ -46,4 +46,4 @@ pnpm wiki export --site <站点>      # 从 sites/<站点>/catalog.sqlite 导出
 
 ## 站点仓库怎么跟模板同步
 
-每个站一个仓库（例如磨豆机站在 wiki-forge），把本模板加成远程 `template`，模板有更新时 `git pull template main` 合并。站点仓库只改 `sites/<站点>/` 下的东西，站点自己的路线图、数据进度和进度流水写在 `sites/<站点>/docs/`；通用的代码和文档在模板里改，改完再合并过去，两边不会冲突。
+每个站一个仓库（例如磨豆机站、onaho 站各自建独立仓库），把本模板（wiki-forge）加成远程 `template`，模板有更新时 `git pull template main` 合并。站点仓库只改 `sites/<站点>/` 下的东西，站点自己的路线图、数据进度和进度流水写在 `sites/<站点>/docs/`；通用的代码和文档在模板里改，改完再合并过去，两边不会冲突。
