@@ -1,49 +1,90 @@
-# Wiki Forge
+# GrinderWiki
 
-产品参数库网站的模板：一套网站代码加收数据工具，每个品类开一个站。站自己的东西（参数、网站怎么展示、各语言文字、站标、数据）放在 `sites/<站点>/`，自带一个样例站 `sites/example/`（厨刀）。需求、技术、架构和前端设计都在 [docs/](docs/)。
+English | [简体中文](README.zh-CN.md)
 
-## 本机运行
+**GrinderWiki** is the open-source codebase, site configuration, multi-language localization, and AI-assisted research pipeline behind **[Grinder Wiki (grinderwiki.com)](https://grinderwiki.com)** — an independent, source-cited coffee grinder specifications and comparison website.
 
-使用 Windows 上的 Node.js 24 和 pnpm 10：
+Under the hood, the repository runs on **Wiki Forge**, a reusable static catalog engine built to launch fast, neutral, spec-driven product databases for any hardware category from a single configuration bundle.
+
+- **Live Website:** <https://grinderwiki.com> (available in English, German, French, Spanish, Japanese, and Simplified Chinese)
+- **Open Data Downloads (CSV & JSON):** <https://grinderwiki.com/data/>
+- **LLM & Agent Indexes:** [`llms.txt`](https://grinderwiki.com/llms.txt) · [`llms-full.txt`](https://grinderwiki.com/llms-full.txt)
+- **Methodology & Sources:** <https://grinderwiki.com/about/>
+
+<p align="center">
+  <img src="docs/images/home.png" alt="Grinder Wiki home catalog view" width="100%" />
+</p>
+
+## Why Grinder Wiki
+
+Most hardware comparison sites mix scraped specs with affiliate links, subjective scores, or unverified numbers copied across blogs. Grinder Wiki focuses strictly on verifiable hardware facts:
+
+- **Every spec links to its source:** Each measurement stores its original webpage URL, source category (manufacturer product page, official store, or PDF manual first; major retailers or press releases only when the manufacturer omits a detail), and check date.
+- **Explicit missing-data labels:** Unlisted specs are never guessed. Pages distinguish between `Not published`, `Sources disagree` (kept off the table until resolved), and `Not applicable` (such as motor wattage on manual grinders).
+- **Zero affiliate links or ratings:** Only manufacturers' own US list prices (with check dates) appear alongside physical specifications.
+
+## Live Site Features
+
+- **Multi-facet filtering & sorting:** Filter by drive type (electric vs. manual), burr shape (flat vs. conical), burr diameter, adjustment mechanism, weight, built-in scale, brand, brand country, and availability. Switch seamlessly between card grid and customizable comparison table views with URL-persisted state.
+- **Side-by-side comparison:** Compare up to 4 grinders with automatic key-difference summaries, better-value highlights, and an **Only show differences** toggle.
+- **Derived benchmarks & discovery:** Category superlative badges (`Lightest`, `Largest burrs`), peer percentile position bars, similar grinder recommendations, 11 single-metric rankings, parameter glossary pages with distribution charts, and brand-country indexes.
+- **6-language localization & unit adaptation:** Live across `en`, `de`, `fr`, `es`, `ja`, and `zh`, automatically formatting US imperial + metric pairs on English pages and metric units elsewhere, with full `hreflang` metadata.
+- **Built for search engines & AI retrieval:** Pre-rendered static HTML, generated Open Graph share cards, JSON-LD structured data, per-model `.json` and `.md` endpoints (`/specs/<slug>.json`, `/specs/<slug>.md`), `llms.txt`, `llms-full.txt`, and Cloudflare Workers static deployment with IndexNow notifications.
+
+<p align="center">
+  <img src="docs/images/compare.png" alt="Side-by-side coffee grinder comparison on Grinder Wiki" width="49%" />
+  <img src="docs/images/product.png" alt="Grinder Wiki product specification page" width="49%" />
+</p>
+
+## Open Dataset (No Setup Required)
+
+If you only want the coffee grinder specification data for spreadsheets, research, or AI applications, you do not need to clone or run this repository — download the latest files directly from **[grinderwiki.com/data](https://grinderwiki.com/data/)**:
+
+- **Specs (`grinders.csv`)**: One row per grinder, one column per specification in metric units, with explicit `not_published` and `disputed` columns.
+- **Sources (`grinders-sources.csv`)**: One row per cited value with source URL, source category, and verification date.
+- **Full Bundle (`grinders.json`)**: Complete parameter schema, unit definitions, products, values, and citations in one JSON file.
+- **Plain-Text Catalog (`llms-full.txt`)**: Entire catalog formatted in Markdown for single-pass LLM context loading.
+
+Data is free to use with attribution — please credit **Grinder Wiki** and link back to the corresponding grinder page.
+
+## Repository Structure (`Wiki Forge`)
+
+This repository contains both the **Wiki Forge** template engine and the **Grinder Wiki** site pack:
+
+- `apps/site/` — Next.js static-export frontend, multi-language routing, client-side filtering/comparison, and post-build SEO/GEO asset generation (`sitemap.xml`, `robots.txt`, `llms.txt`, CSV/JSON datasets, OG share images).
+- `apps/cli/` — Local CLI (`pnpm wiki`) for data validation, SQLite ingestion, backup, translation dispatch/review, export, release checks, and Cloudflare Workers deployment.
+- `packages/catalog/` — Category schema validation, unit formatting, filtering, sorting, ranking, similarity, and URL state logic.
+- `packages/storage/` — Local SQLite storage, binary image management, migrations, and database backups.
+- `packages/build/` — Site bundle compiler, thumbnail/WebP image exporter, release health checks, smoke tests, and IndexNow client.
+- `sites/grinders/` — **Grinder Wiki** site pack (parameter schema, display rules, brand SVGs, 6-language UI/value translations, and site roadmap/logs).
+- `sites/example/` — **Knife Index** sample site pack and demo data used automatically when running locally without a private database.
+- `.claude/skills/` — AI agent workflows (`wiki-collect` and `wiki-translate`) for parallel spec gathering, cross-model review, and multi-language translation.
+- `docs/` — Architecture, requirements, UI specification, research notes, and module design documentation.
+
+> **Note on local databases:** The production grinder SQLite database (`sites/grinders/catalog.sqlite`) and raw research archives (`sites/*/inbox/`) are kept local and excluded from Git. Cloning this repo automatically builds from the included `sites/example/` sample catalog so you can preview and develop immediately.
+
+## Local Development
+
+Requires **Node.js >= 24** and **pnpm >= 10** (tested on Windows):
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm check                          # 格式、代码规范、类型检查、单元测试、构建
-pnpm --filter @wiki-forge/site dev  # 本机预览
-node scripts/screenshot.mjs         # 用本机 Edge 截各场景画面，存到 artifacts/screens/
+pnpm check                           # Format check, ESLint, TypeScript strict check, unit tests, and static build
+pnpm --filter @wiki-forge/site dev   # Start local preview (auto-seeds from sites/example on first run)
 ```
 
-网站读的数据由导出命令生成，不进 Git。一个站都没导出过时，dev 和 build 先用样例站的示例资料建库并导出一份；换成自己的站：
+Common CLI workflows:
 
 ```powershell
-pnpm wiki export --site <站点>      # 从 sites/<站点>/catalog.sqlite 导出网站数据和产品图
+pnpm wiki export --site <site>                  # Export SQLite catalog and optimized images to apps/site
+pnpm wiki check  --site <site> --dir <inbox>    # Validate incoming product specs without modifying SQLite
+pnpm wiki ingest --site <site> --dir <inbox>    # Validate and write products into SQLite
+pnpm wiki backup --site <site>                  # Create a SQLite database backup
+pnpm wiki translate gaps --site <site> --locale all
+pnpm wiki deploy --site <site> --dry-run        # Run full release checks without uploading
 ```
 
-构建结果是纯静态网站，在 `apps/site/out/`。
+## License & Attribution
 
-## 开一个新站
-
-1. 照着 `sites/example/` 建 `sites/<站点>/`：`site.json`（站名、主色、开哪几种语言）、`category.json`（参数）、`display.json`（网站怎么展示）、`locales/`（各语言文字）、`brand/`（站标），可选 `screens.mjs`（这个站自己的截图场景）。
-2. 收数据按 `.claude/skills/wiki-collect/` 里的 skill 走：主会话派 fleet 苦工收资料，再用命令检查、入库：
-
-   ```powershell
-   pnpm wiki check  --site <站点> --dir sites/<站点>/inbox   # 只检查，不写主库
-   pnpm wiki ingest --site <站点> --dir sites/<站点>/inbox   # 检查后写进主库
-   pnpm wiki backup --site <站点>                            # 备份主库
-   pnpm wiki status --site <站点>                            # 按品牌看主库现状
-   ```
-
-3. 翻译：模板界面文字在 `apps/site/src/locales/`（德语、法语、西班牙语、日语、简体中文已译好，各站共用），站点文字放 `sites/<站点>/locales/`。翻译、补译、复核按 `.claude/skills/wiki-translate/` 里的 skill 走：
-
-   ```powershell
-   pnpm wiki translate gaps     --site <站点> --locale all        # 各语言还缺哪些译文（句子、过期的句子、数据原话、国家写法）
-   pnpm wiki translate dispatch --site <站点> --locale all        # 缺的和过期的拆成三路，派苦工翻（all：站点开了的每种外语各派一遍）
-   pnpm wiki translate watch    --site <站点>                     # 等交稿，检查通过才并进译文文件
-   pnpm wiki translate review   --site <站点> --locale zh         # 换一家模型复核，意见再发回原来的苦工改
-   ```
-
-   外语还没上线时译文不跟着数据批次补，放出某种外语前一次补齐；`pnpm wiki export` 最后会列出各语言的译文欠账，已上线的语言有欠账时 `pnpm wiki deploy` 会停下。
-
-## 站点仓库怎么跟模板同步
-
-每个站一个仓库（例如磨豆机站在 wiki-forge），把本模板加成远程 `template`，模板有更新时 `git pull template main` 合并。站点仓库只改 `sites/<站点>/` 下的东西，站点自己的路线图、数据进度和进度流水写在 `sites/<站点>/docs/`；通用的代码和文档在模板里改，改完再合并过去，两边不会冲突。
+- **Source Code:** Licensed under the [MIT License](LICENSE).
+- **Product Names, Specs & Images:** Product names, trademarks, and official product images belong to their respective manufacturers and are shown strictly for factual hardware reference. To request a correction or image removal, contact `hello@grinderwiki.com`.
