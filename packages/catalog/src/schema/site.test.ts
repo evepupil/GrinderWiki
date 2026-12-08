@@ -59,4 +59,28 @@ describe("parseSite", () => {
     expect(() => parseSite({ ...site, workerName: "Grinder Wiki" })).toThrow(InputError);
     expect(() => parseSite({ ...site, workerName: "grinder-" })).toThrow(InputError);
   });
+
+  it("takes an optional GitHub repository in owner/repo form", () => {
+    expect(parseSite(site)).not.toHaveProperty("githubRepo");
+    expect(parseSite({ ...site, githubRepo: "evepupil/grinders-data" }).githubRepo).toBe("evepupil/grinders-data");
+    expect(parseSite({ ...site, githubRepo: "a/repo.v2_data-1" }).githubRepo).toBe("a/repo.v2_data-1");
+
+    for (const invalid of [
+      "",
+      "grinders",
+      "https://github.com/evepupil/grinders-data",
+      "evepupil/grinders/extra",
+      "evepupil/grinders data",
+      "-evepupil/grinders",
+      "evepupil-/grinders",
+      "evepupil/.",
+      "evepupil/..",
+      "evepupil/grinders.git",
+      "/grinders",
+      "evepupil/",
+      123,
+    ]) {
+      expect(() => parseSite({ ...site, githubRepo: invalid })).toThrow(InputError);
+    }
+  });
 });

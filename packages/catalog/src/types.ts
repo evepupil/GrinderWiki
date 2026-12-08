@@ -118,6 +118,8 @@ export interface SiteConfig {
   readonly workerName?: string;
   /** 第一次打开时先确认已满 18 岁（功能 16.10）；不写算不要。 */
   readonly ageGate?: boolean;
+  /** 数据集发布到的 GitHub 仓库（格式：用户名/仓库名）；不写时不触发数据集发布。 */
+  readonly githubRepo?: string;
 }
 
 export interface ImageInput {

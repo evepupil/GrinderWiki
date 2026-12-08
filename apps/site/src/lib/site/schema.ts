@@ -32,6 +32,8 @@ const siteConfigSchema = z.object({
   workerName: z.string().optional(),
   /** true：第一次打开时先确认已满 18 岁（功能 16.10）。 */
   ageGate: z.boolean().optional(),
+  /** 数据集发布到的 GitHub 仓库（用户名/仓库名）。 */
+  githubRepo: z.string().optional(),
 });
 
 /** 品类定义里的参数：类型、存储单位、可选值、格式要求（来自 category.json）。 */

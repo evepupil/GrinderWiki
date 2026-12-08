@@ -46,6 +46,16 @@ const siteSchema = z
       .optional(),
     /** true：第一次打开时先确认已满 18 岁（功能 16.10，成人用品这类站用）。不写算不要。 */
     ageGate: z.boolean().optional(),
+    /** 数据集发布到的 GitHub 仓库，格式为 用户名/仓库名；不写时不触发发布。 */
+    githubRepo: z
+      .string()
+      .regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/, {
+        message: "GitHub 仓库要写成 用户名/仓库名，例如 owner/repo",
+      })
+      .refine((value) => !value.endsWith(".git"), {
+        message: "GitHub 仓库不要带 .git 后缀，直接写 用户名/仓库名",
+      })
+      .optional(),
   })
   .strict()
   .superRefine((site, context) => {
@@ -78,7 +88,7 @@ const siteSchema = z
 export function parseSite(input: unknown): SiteConfig {
   const parsed = siteSchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
-  const { locales, workerName, origin, ageGate, ...base } = parsed.data;
+  const { locales, workerName, origin, ageGate, githubRepo, ...base } = parsed.data;
   return {
     ...base,
     // 正式域名统一不带结尾的斜杠，拼网址时直接接路径。
@@ -89,6 +99,7 @@ export function parseSite(input: unknown): SiteConfig {
     })),
     ...(workerName === undefined ? {} : { workerName }),
     ...(ageGate === undefined ? {} : { ageGate }),
+    ...(githubRepo === undefined ? {} : { githubRepo }),
   };
 }
 

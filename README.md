@@ -44,6 +44,13 @@ pnpm wiki export --site <站点>      # 从 sites/<站点>/catalog.sqlite 导出
 
    外语还没上线时译文不跟着数据批次补，放出某种外语前一次补齐；`pnpm wiki export` 最后会列出各语言的译文欠账，已上线的语言有欠账时 `pnpm wiki deploy` 会停下。
 
+4. 发布网站与数据集：
+
+   ```powershell
+   pnpm wiki deploy --site <站点> [--preview] [--dry-run] [--skip-data-release]     # 发布网站；正式发版抽查通过后自动打包数据集到 GitHub Release（需在 site.json 配 githubRepo）
+   pnpm wiki release-data --site <站点> [--dry-run] [--tag <标签>] [--force]          # 单独打包发布构建产物里的数据与 AI 索引到 GitHub Release
+   ```
+
 ## 站点仓库怎么跟模板同步
 
 每个站一个仓库（例如磨豆机站、onaho 站各自建独立仓库），把本模板（wiki-forge）加成远程 `template`，模板有更新时 `git pull template main` 合并。站点仓库只改 `sites/<站点>/` 下的东西，站点自己的路线图、数据进度和进度流水写在 `sites/<站点>/docs/`；通用的代码和文档在模板里改，改完再合并过去，两边不会冲突。
