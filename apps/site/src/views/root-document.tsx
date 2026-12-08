@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import type { CSSProperties, ReactNode } from "react";
+import { AGE_GATE_SCRIPT, AgeGate } from "@/components/site/age-gate";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import type { SearchItem } from "@/components/site/search-pill";
@@ -49,9 +50,29 @@ export function RootDocument({ locale, children }: { locale?: string; children: 
   // 站点主色写在 html 上，globals.css 里的 --brand 取它（深色主题取深色那个）。
   const accent = { "--site-accent": config.accentColor, "--site-accent-dark": config.accentColorDark } as CSSProperties;
 
+  // 年龄确认（功能 16.10）：小脚本会在 <html> 上加 data-age-gate，开了的站让 React 接管时不计较这一处不同。
+  const ageGate = config.ageGate === true;
+
   return (
-    <html lang={i18n.locale.code} className={`${figtree.variable} antialiased`} style={accent}>
+    <html
+      lang={i18n.locale.code}
+      className={`${figtree.variable} antialiased`}
+      style={accent}
+      suppressHydrationWarning={ageGate}
+    >
       <body className="flex min-h-dvh flex-col">
+        {ageGate ? (
+          <>
+            {/* 先判断要不要问，再放遮罩，最后才是页面：没确认过的访客第一帧就被盖住。 */}
+            <script dangerouslySetInnerHTML={{ __html: AGE_GATE_SCRIPT }} />
+            <AgeGate
+              title={i18n.t("ageGate.title")}
+              body={i18n.t("ageGate.body")}
+              confirm={i18n.t("ageGate.confirm")}
+              leave={i18n.t("ageGate.leave")}
+            />
+          </>
+        ) : null}
         <SiteProvider {...clientSiteProps(i18n.locale.code)}>
           <TooltipProvider delayDuration={300}>
             <SiteHeader i18n={i18n} searchItems={searchItems} />

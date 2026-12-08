@@ -38,12 +38,13 @@
 
 ## 开放数据（无需克隆代码即可使用）
 
-如果你只需要磨豆机参数数据来做电子表格整理、研究或接入 AI 应用，直接前往 **[grinderwiki.com/data](https://grinderwiki.com/data/)** 即可免费下载最新数据文件：
+如果你只需要磨豆机参数数据来做电子表格整理、研究或接入 AI 应用，可以直接前往 **[grinderwiki.com/data](https://grinderwiki.com/data/)** 下载最新数据文件，也可以在 **[GitHub Releases](https://github.com/evepupil/GrinderWiki/releases/latest)** 获取每次发布的数据集归档快照：
 
+- **全量压缩包（`grinders-dataset.zip` 与 `SHA256SUMS.txt`）**：打包以下全部 5 个公开文件并附带 SHA-256 校验清单，方便一次性下载与核对完整性。
 - **参数总表（`grinders.csv`）**：一款一行、每个参数一列（统一采用公制单位），并明确标出未公布与存疑字段。
 - **来源明细表（`grinders-sources.csv`）**：每条参数值对应的出处网址、来源类别与核对日期。
 - **完整数据包（`grinders.json`）**：包含参数定义、单位规则、全部机型与来源信息的完整结构化文件。
-- **纯文字全集（`llms-full.txt`）**：方便大模型一次性读取的全部产品纯文本档案。
+- **纯文字全集与索引（`llms-full.txt` & `llms.txt`）**：方便大模型一次性读取的全部产品纯文本档案及站点 AI 目录。
 
 数据免费开放使用，使用时请注明源自 **Grinder Wiki** 并回链至对应产品页面。
 
@@ -79,7 +80,8 @@ pnpm wiki check  --site <站点> --dir <目录>   # 仅检查待入库资料，�
 pnpm wiki ingest --site <站点> --dir <目录>   # 检查并写入主库
 pnpm wiki backup --site <站点>                # 备份 SQLite 主库
 pnpm wiki translate gaps --site <站点> --locale all
-pnpm wiki deploy --site <站点> --dry-run      # 执行完整发布前体检（不上传）
+pnpm wiki deploy --site <站点> --dry-run                      # 执行完整发布前体检（不上传）
+pnpm wiki release-data --site <站点> [--dry-run] [--tag <标签>] # 打包数据集与 AI 索引并发布到 GitHub Release
 ```
 
 ## 开源协议与版权说明

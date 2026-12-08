@@ -217,7 +217,14 @@
     "heading": "56827b00ff",
     "checked": "a81f6648cb",
     "retailer": "0d63b27356",
-    "press": "d1726de4e5"
+    "press": "d1726de4e5",
+    "review": "9b14d04d7a"
+  },
+  "ageGate": {
+    "title": "d3b36127d9",
+    "body": "c35cd2174c",
+    "confirm": "075517c3c9",
+    "leave": "ed96420591"
   },
   "compare": {
     "title": "1303b3f14b",

@@ -83,6 +83,8 @@ describe("numberSources", () => {
     expect(sourceHost("https://www.baratza.com/en-us/product/x")).toBe("baratza.com");
     expect(sourceMeta(en, product.sources[1]!)).toBe("example.com · Retailer · Checked Sep 25, 2026");
     expect(sourceMeta(de, product.sources[0]!)).toBe("example.com · Checked 26. Sept. 2026");
+    const review = { ...product.sources[1]!, url: "https://review.example.org/x", kind: "review" as const };
+    expect(sourceMeta(en, review)).toBe("review.example.org · Review · Checked Sep 25, 2026");
   });
 });
 

@@ -20,3 +20,30 @@ export { changedUrls, hashPages, INDEXNOW_ENDPOINT, indexNowKey, indexNowKeyPath
 export type { IndexNowPoster, IndexNowResult, PageHashes } from "./indexnow.js";
 export { MISSING_PATH, smokeTest } from "./smoke.js";
 export type { FetchedResponse, Fetcher, SmokeCheck, SmokeOptions } from "./smoke.js";
+export { createZipArchive } from "./zip.js";
+export type { ZipEntry } from "./zip.js";
+export {
+  buildDatasetPackage,
+  buildDatasetReleaseNotes,
+  buildDatasetReleaseTitle,
+  CHECKSUM_MANIFEST_NAME,
+  computeDatasetFingerprint,
+  datasetArchiveName,
+  datasetSourceSpecs,
+  formatByteSize,
+  formatDateTag,
+  formatSha256Sums,
+  nextDateTag,
+  readDatasetSources,
+  sha256Hex,
+  validateReleaseTag,
+  writeDatasetStaging,
+} from "./dataset-release.js";
+export type {
+  DatasetAsset,
+  DatasetPackage,
+  DatasetSourceFile,
+  DatasetSourceSpec,
+  DatasetStats,
+  ReleaseNotesInput,
+} from "./dataset-release.js";

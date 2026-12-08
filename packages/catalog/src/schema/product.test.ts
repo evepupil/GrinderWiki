@@ -43,6 +43,28 @@ describe("parseProduct", () => {
     expect(issuesOf(productFile({ facts }))).toEqual(["facts.grinder_type.sources.0.kind"]);
   });
 
+  it("takes review-site sources for facts only when the category allows them, and never for images", () => {
+    const review = source({ kind: "review", url: "https://review.example.com/x" });
+    const facts = { weight: { value: 512, unit: "g", sources: [review] } };
+    expect(issuesOf(productFile({ facts }))).toEqual(["facts.weight.sources.0.kind"]);
+    const reviews = { ...testCategory, sourceKinds: ["official", "retailer", "press", "review"] as const };
+    expect(parseProduct(productFile({ facts }), reviews).facts["weight"]?.sources[0]?.kind).toBe("review");
+    const images = [{ path: "images/1.png", alt: "Example grinder", source: review }];
+    expect(() => parseProduct(productFile({ facts, images }), reviews)).toThrow(InputError);
+    // 只收官方来源的品类，零售商的值也拦住
+    const officialOnly = { ...testCategory, sourceKinds: ["official"] as const };
+    expect(() => parseProduct(productFile(), officialOnly)).toThrow("只能用 official");
+  });
+
+  it("asks for market evidence unless the category turns it off", () => {
+    expect(issuesOf(productFile({ marketEvidence: null }))).toEqual(["marketEvidence"]);
+    const open = { ...testCategory, requireMarketEvidence: false };
+    const withoutMarket = Object.fromEntries(Object.entries(productFile()).filter(([key]) => key !== "marketEvidence"));
+    expect(parseProduct(withoutMarket, open).marketEvidence).toBeNull();
+    expect(parseProduct(productFile({ marketEvidence: null }), open).marketEvidence).toBeNull();
+    expect(parseProduct(productFile(), open).marketEvidence?.url).toBeDefined();
+  });
+
   it("requires a source when availability is known", () => {
     expect(issuesOf(productFile({ availabilitySource: null }))).toEqual(["availabilitySource"]);
     expect(issuesOf(productFile({ availability: "unknown", availabilitySource: null }))).toEqual([]);

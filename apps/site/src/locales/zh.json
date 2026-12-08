@@ -226,7 +226,14 @@
     "heading": "来源 {number}",
     "checked": "核验日期：{date}",
     "retailer": "零售商",
-    "press": "新闻稿"
+    "press": "新闻稿",
+    "review": "测评"
+  },
+  "ageGate": {
+    "title": "仅限成年人浏览",
+    "body": "本站收录成人用品的参数和图片，只供年满 18 周岁的人浏览。",
+    "confirm": "已满 18 岁，进入",
+    "leave": "离开"
   },
   "compare": {
     "title": "比较{nounOther}",

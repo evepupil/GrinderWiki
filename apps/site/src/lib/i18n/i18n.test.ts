@@ -6,9 +6,11 @@ import frMessages from "@/locales/fr.json";
 import jaMessages from "@/locales/ja.json";
 import zhMessages from "@/locales/zh.json";
 import type { ParamDef } from "@/lib/site/model";
+import type { MessageTree } from "@/lib/site/schema";
 import { testI18n, testSite as site } from "@/lib/site/test-site";
 import { clientMessages, lookupText, mergeMessages } from "./messages";
 import { languageAlternates, localizePath, splitLocalePath } from "./paths";
+import { createI18n } from "./translator";
 import { formatNumeric } from "./units";
 
 describe("mergeMessages", () => {
@@ -113,6 +115,30 @@ describe("translator", () => {
     expect(formatNumeric(en, warranty, { min: 18, max: 18 }).text).toBe("18 months");
     expect(formatNumeric(en, warranty, { min: 1, max: 1 }).text).toBe("1 month");
     expect(formatNumeric(en, warranty, { min: 12, max: 24 }).text).toBe("1–2 years");
+  });
+
+  it("writes yen prices with the language's yen sign, and as 日元 in Chinese so they are not read as yuan", () => {
+    const price: ParamDef = {
+      key: "list_price",
+      type: "number",
+      unit: "JPY",
+      options: [],
+      display: "currency",
+      better: undefined,
+      position: false,
+      inapplicableWhen: [],
+    };
+    const inLocale = (code: string, tag: string, messages: MessageTree) =>
+      createI18n({ site, locale: { code, tag, label: code, units: "metric" }, messages });
+    const zh = inLocale("zh", "zh-CN", zhMessages as MessageTree);
+    expect(formatNumeric(en, price, { min: 5000, max: 5000 }).text).toBe("¥5,000");
+    expect(formatNumeric(zh, price, { min: 5000, max: 5000 }).text).toBe("5,000 日元");
+    expect(formatNumeric(zh, price, { min: 3980, max: 4980 }).text).toBe("3,980–4,980 日元");
+    expect(
+      formatNumeric(inLocale("ja", "ja-JP", jaMessages as MessageTree), price, { min: 5000, max: 5000 }).text,
+    ).toBe("￥5,000");
+    // 中文页的美元照旧写货币符号
+    expect(formatNumeric(zh, { ...price, unit: "USD" }, { min: 699, max: 699 }).text).toBe("US$699");
   });
 
   it("splits sentences with tags so pages can turn them into links", () => {

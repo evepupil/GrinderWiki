@@ -226,7 +226,14 @@
     "heading": "Fuente {number}",
     "checked": "Consultado el {date}",
     "retailer": "Tienda",
-    "press": "Prensa"
+    "press": "Prensa",
+    "review": "Reseña"
+  },
+  "ageGate": {
+    "title": "Solo para adultos",
+    "body": "Este sitio muestra especificaciones y fotos de productos para adultos y es solo para mayores de 18 años.",
+    "confirm": "Tengo 18 años o más",
+    "leave": "Salir"
   },
   "compare": {
     "title": "Comparar {nounOther}",

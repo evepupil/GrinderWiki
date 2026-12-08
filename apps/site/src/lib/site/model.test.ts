@@ -16,6 +16,21 @@ describe("site model", () => {
     expect(site.params.map((def) => def.key)).not.toContain("manual_url");
   });
 
+  it("shows dollar and yen parameters as prices and rejects a price stored in another unit", () => {
+    const parameters = [
+      ...testSpec.parameters,
+      { key: "list_price", type: "number" as const, unit: "JPY", options: [] },
+    ];
+    expect(createSiteModel({ ...testSpec, parameters }).paramByKey.get("list_price")?.display).toBe("currency");
+    const display = {
+      ...testSpec.display,
+      parameters: { ...testSpec.display.parameters, weight: { display: "currency" as const } },
+    };
+    expect(() => createSiteModel({ ...testSpec, display })).toThrow(
+      "parameters.weight：按标价显示的参数，存储单位要是 USD 或 JPY",
+    );
+  });
+
   it("lists every broken reference in the display config at once", () => {
     const display = {
       ...testSpec.display,

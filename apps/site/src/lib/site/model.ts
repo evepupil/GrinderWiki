@@ -40,6 +40,9 @@ export interface SiteModel {
   paramByKey: ReadonlyMap<string, ParamDef>;
 }
 
+/** 标价参数能用的存储单位（功能 13.10）。 */
+const CURRENCIES: ReadonlySet<string> = new Set(["USD", "JPY"]);
+
 function defaultDisplay(parameter: SiteSpec["parameters"][number]): DisplayKind {
   switch (parameter.type) {
     case "enum":
@@ -54,6 +57,7 @@ function defaultDisplay(parameter: SiteSpec["parameters"][number]): DisplayKind 
       if (parameter.unit === "year") return "year";
       if (parameter.unit === "g") return "mass";
       if (parameter.unit === "mm") return "length";
+      if (parameter.unit !== null && CURRENCIES.has(parameter.unit)) return "currency";
       return "number";
   }
 }
@@ -183,6 +187,11 @@ function checkReferences(site: SiteModel): string[] {
     need("parameters", key);
     if (shown.hideWhen) conditionKeys(`parameters.${key}.hideWhen`, shown.hideWhen);
   });
+  for (const def of site.paramByKey.values()) {
+    if (def.display === "currency" && (def.unit === null || !CURRENCIES.has(def.unit))) {
+      problems.push(`parameters.${def.key}：按标价显示的参数，存储单位要是 USD 或 JPY`);
+    }
+  }
   display.specGroups.forEach((group) => {
     group.parameters.forEach((key) => need(`specGroups.${group.id}`, key));
     if (group.hideWhen) conditionKeys(`specGroups.${group.id}.hideWhen`, group.hideWhen);

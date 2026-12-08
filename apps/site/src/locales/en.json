@@ -225,7 +225,14 @@
     "heading": "Source {number}",
     "checked": "Checked {date}",
     "retailer": "Retailer",
-    "press": "Press"
+    "press": "Press",
+    "review": "Review"
+  },
+  "ageGate": {
+    "title": "Adults only",
+    "body": "This site lists specs and photos of adult products and is only for people aged 18 or older.",
+    "confirm": "I'm 18 or older",
+    "leave": "Leave"
   },
   "compare": {
     "title": "Compare {nounOther}",

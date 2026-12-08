@@ -38,12 +38,13 @@ Most hardware comparison sites mix scraped specs with affiliate links, subjectiv
 
 ## Open Dataset (No Setup Required)
 
-If you only want the coffee grinder specification data for spreadsheets, research, or AI applications, you do not need to clone or run this repository — download the latest files directly from **[grinderwiki.com/data](https://grinderwiki.com/data/)**:
+If you only want the coffee grinder specification data for spreadsheets, research, or AI applications, you do not need to clone or run this repository — download the latest files directly from **[grinderwiki.com/data](https://grinderwiki.com/data/)** or grab a versioned snapshot archive from **[GitHub Releases](https://github.com/evepupil/GrinderWiki/releases/latest)**:
 
+- **Archive Bundle (`grinders-dataset.zip` & `SHA256SUMS.txt`)**: Versioned ZIP snapshot of all five public files below with SHA-256 checksums on [GitHub Releases](https://github.com/evepupil/GrinderWiki/releases/latest).
 - **Specs (`grinders.csv`)**: One row per grinder, one column per specification in metric units, with explicit `not_published` and `disputed` columns.
 - **Sources (`grinders-sources.csv`)**: One row per cited value with source URL, source category, and verification date.
 - **Full Bundle (`grinders.json`)**: Complete parameter schema, unit definitions, products, values, and citations in one JSON file.
-- **Plain-Text Catalog (`llms-full.txt`)**: Entire catalog formatted in Markdown for single-pass LLM context loading.
+- **Plain-Text Catalog (`llms-full.txt` & `llms.txt`)**: Concise AI catalog index and complete catalog formatted in Markdown for single-pass LLM context loading.
 
 Data is free to use with attribution — please credit **Grinder Wiki** and link back to the corresponding grinder page.
 
@@ -81,7 +82,8 @@ pnpm wiki check  --site <site> --dir <inbox>    # Validate incoming product spec
 pnpm wiki ingest --site <site> --dir <inbox>    # Validate and write products into SQLite
 pnpm wiki backup --site <site>                  # Create a SQLite database backup
 pnpm wiki translate gaps --site <site> --locale all
-pnpm wiki deploy --site <site> --dry-run        # Run full release checks without uploading
+pnpm wiki deploy --site <site> --dry-run                       # Run full release checks without uploading
+pnpm wiki release-data --site <site> [--dry-run] [--tag <tag>] # Package dataset & AI index files to GitHub Releases
 ```
 
 ## License & Attribution

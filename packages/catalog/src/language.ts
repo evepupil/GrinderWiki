@@ -6,7 +6,9 @@ const KANA = /[\u3040-\u30ff]/;
 const HAN = /[\u3400-\u9fff]/g;
 const LATIN = /[A-Za-z]/g;
 const FULL_WIDTH_MARKS = /[（）；：，]/;
-const ENGLISH_THEN_NOTE = /[A-Za-z0-9][^（]*（[^）]*[\u3400-\u9fff][^）]*）/;
+// 从开头起没有汉字、先出现一个完整的英文单词，再跟着装了汉字的全角括号，例如「Weight 5 kg（官网规格表）」。
+// 中文、日文页面的原话以汉字开头，数字、单位、缩写后面跟括号（「￥5,000（税抜）」「TPE（热塑性弹性体）」）都不算。
+const ENGLISH_THEN_NOTE = /^[^\u3400-\u9fff]*[A-Za-z]{3,}[^（\u3400-\u9fff]*（[^）]*[\u3400-\u9fff][^）]*）/;
 
 /** 默认语言本身就用汉字、假名或韩文写的语言。 */
 const EAST_ASIAN_LANGUAGES = new Set(["ja", "zh", "ko"]);

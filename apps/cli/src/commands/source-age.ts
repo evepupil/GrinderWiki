@@ -1,6 +1,6 @@
 import type { StoredProduct } from "@wiki-forge/catalog";
 
-// 发布前看一眼：会随时间变的参数（现在只有按美元写的标价）的来源是多久以前取的。
+// 发布前看一眼：会随时间变的参数（现在只有标价，美元或日元）的来源是多久以前取的。
 // 只提醒，不拦发布：来源太旧，页面上的标价就可能和官方商店对不上。
 
 /** 来源比这更旧（天）就提醒重取。 */
@@ -21,7 +21,7 @@ export interface SourceAge {
   readonly stale: number;
 }
 
-/** 展示配置里按美元写的参数（display 是 currency）：这类值会随时间变，要定期重取。 */
+/** 展示配置里按标价显示的参数（display 是 currency）：这类值会随时间变，要定期重取。 */
 export function currencyParameterKeys(display: unknown): string[] {
   if (typeof display !== "object" || display === null) return [];
   const parameters = (display as { parameters?: unknown }).parameters;

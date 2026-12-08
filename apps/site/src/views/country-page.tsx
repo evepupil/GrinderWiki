@@ -11,9 +11,10 @@ import type { I18n } from "@/lib/i18n/translator";
 import { breadcrumbList, itemList } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
+import { slugParams } from "./static-params";
 
 export function countryParams() {
-  return countriesWithPages(getI18n(), loadBrands()).map((country) => ({ slug: country.slug }));
+  return slugParams(countriesWithPages(getI18n(), loadBrands()).map((country) => country.slug));
 }
 
 function findCountry(i18n: I18n, slug: string) {

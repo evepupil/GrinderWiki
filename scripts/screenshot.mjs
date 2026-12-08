@@ -120,6 +120,10 @@ function genericScenes(bundle) {
   single("term-mobile", "glossary", mobile, true);
   single("ranking-desktop", "rankings", desktop, true);
   single("ranking-mobile", "rankings", mobile);
+  if (bundle.site.ageGate === true) {
+    scenes["age-gate-desktop"] = { context: desktop, path: "/", ageGate: true };
+    scenes["age-gate-mobile"] = { context: mobile, path: "/", ageGate: true };
+  }
   return scenes;
 }
 
@@ -151,6 +155,11 @@ try {
     const scene = SCENES[name];
     if (!scene) throw new Error(`unknown scene: ${name}`);
     const context = await browser.newContext({ ...scene.context, reducedMotion: "reduce" });
+    // 开了年龄确认的站（功能 16.10）：截图默认当作已经确认过，不然每张都被遮罩盖住；ageGate 场景专门截遮罩。
+    // 记在浏览器存储里的键和 apps/site/src/components/site/age-gate.tsx 一致。
+    if (scene.ageGate !== true) {
+      await context.addInitScript(() => window.localStorage.setItem("wiki:age-confirmed", "1"));
+    }
     await context.route(`${ORIGIN}/**`, (route) => {
       const url = new URL(route.request().url());
       const file = resolveFile(url.pathname);

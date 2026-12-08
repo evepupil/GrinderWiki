@@ -22,7 +22,8 @@ const brandListSchema = z
             source: sourceEvidenceSchema,
             catalogUrl: httpUrlSchema.nullable(),
             segments: z.array(nonBlankString).min(1, { message: "至少写一条产品线" }),
-            usMarket: z.enum(["yes", "no", "unknown"]),
+            // 品类定义不要求市场证明的站可以不写（功能 1.6）；要求的站在下面查。
+            usMarket: z.enum(["yes", "no", "unknown"]).optional(),
             notes: nonBlankString.nullable(),
             logo: brandImageSchema.nullable().optional(),
             icon: brandImageSchema.nullable().optional(),
@@ -74,6 +75,9 @@ export function parseBrandList(input: unknown, category: CategoryDefinition): Br
     if (repeated.has(brand.name.trim().toLowerCase())) {
       issues.push({ path: `brands.${String(index)}.name`, message: "品牌重复出现" });
     }
+    if (brand.usMarket === undefined && category.requireMarketEvidence !== false) {
+      issues.push({ path: `brands.${String(index)}.usMarket`, message: "要写美国能不能买到：yes、no 或 unknown" });
+    }
     brand.segments.forEach((segment, segmentIndex) => {
       if (allowed !== undefined && !allowed.includes(segment)) {
         issues.push({
@@ -89,6 +93,7 @@ export function parseBrandList(input: unknown, category: CategoryDefinition): Br
     brands: parsed.data.brands.map((brand) => ({
       ...brand,
       name: brand.name.trim(),
+      usMarket: brand.usMarket ?? null,
       logo: brand.logo ?? null,
       icon: brand.icon ?? null,
     })),

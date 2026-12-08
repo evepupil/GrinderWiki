@@ -13,9 +13,10 @@ import { shareImagePath } from "@/lib/publish/share-images";
 import { breadcrumbList, ldUrl } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
+import { slugParams } from "./static-params";
 
 export function brandParams() {
-  return loadBrands().map((brand) => ({ slug: brand.slug }));
+  return slugParams(loadBrands().map((brand) => brand.slug));
 }
 
 function findBrand(slug: string) {

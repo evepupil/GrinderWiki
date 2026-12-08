@@ -20,9 +20,10 @@ import { isNumeric } from "@/lib/site/model";
 import { getI18n } from "@/lib/site/load";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "./page-metadata";
+import { slugParams } from "./static-params";
 
 export function termParams() {
-  return glossaryTerms(getI18n()).map((term) => ({ slug: term.slug }));
+  return slugParams(glossaryTerms(getI18n()).map((term) => term.slug));
 }
 
 export function termMetadata(locale: string | undefined, slug: string): Metadata {

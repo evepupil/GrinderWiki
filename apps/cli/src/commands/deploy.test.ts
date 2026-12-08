@@ -1,8 +1,11 @@
-import { writeFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-import { loadSiteContext } from "../site-config.js";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { indexNowKey, indexNowKeyPath, MISSING_PATH } from "@wiki-forge/build";
+import { findProjectRoot, loadSiteContext } from "../site-config.js";
 import { argAfter, exampleProject, fakeRunner, type ExtraLocale } from "../translate/test-support.js";
-import { checkTranslations, type DeployOptions } from "./deploy.js";
+import { checkTranslations, runDeploy, type DeployDeps, type DeployOptions } from "./deploy.js";
 
 const OPTIONS: DeployOptions = { preview: false, dryRun: false, allowUntranslated: false };
 
@@ -82,5 +85,211 @@ describe("checkTranslations before a release", () => {
     expect(() => {
       checkTranslations(context, OPTIONS, () => undefined, run);
     }).toThrow("翻译体检没有跑出结果");
+  });
+});
+
+describe("runDeploy dataset release integration", () => {
+  const roots: string[] = [];
+
+  afterEach(() => {
+    while (roots.length > 0) {
+      const dir = roots.pop();
+      if (dir !== undefined) rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  function setupSite(overrides: { workerName?: string; githubRepo?: string } = {}) {
+    const realRoot = findProjectRoot();
+    const root = mkdtempSync(path.join(tmpdir(), "wiki-deploy-test-"));
+    roots.push(root);
+    mkdirSync(path.join(root, "sites", "example"), { recursive: true });
+    const site = JSON.parse(readFileSync(path.join(realRoot, "sites", "example", "site.json"), "utf8")) as Record<
+      string,
+      unknown
+    >;
+    site["workerName"] = overrides.workerName ?? "example-wiki";
+    if (overrides.githubRepo !== undefined) site["githubRepo"] = overrides.githubRepo;
+    writeFileSync(path.join(root, "sites", "example", "site.json"), JSON.stringify(site));
+    writeFileSync(
+      path.join(root, "sites", "example", "category.json"),
+      readFileSync(path.join(realRoot, "sites", "example", "category.json"), "utf8"),
+    );
+    return loadSiteContext("example", root);
+  }
+
+  function writeValidOut(outDir: string, origin: string): void {
+    const write = (rel: string, content: string) => {
+      const target = path.join(outDir, ...rel.split("/"));
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, content, "utf8");
+    };
+    const page = (title: string, urlPath: string) =>
+      `<!DOCTYPE html><html lang="en"><head><title>${title}</title><meta name="description" content="Desc ${title}"/><link rel="canonical" href="${origin}${urlPath}"/><meta property="og:image" content="${origin}/share/site.png"/></head><body>ok</body></html>`;
+    write("index.html", page("Home", "/"));
+    write("404.html", page("404", "/404.html"));
+    write("_headers", "/*\n");
+    write("robots.txt", "User-agent: *\nAllow: /\n");
+    write("llms.txt", "# Knife Index\n");
+    write("llms-full.txt", "# Knife Index\n");
+    write("share/site.png", "png");
+    write("sitemap.xml", `<urlset><url><loc>${origin}/</loc></url></urlset>`);
+    write("data/example.csv", "\uFEFFslug\na\n");
+    write("data/example-sources.csv", "\uFEFFslug\na\n");
+    write("data/example.json", JSON.stringify({ site: "Knife Index", products: [{ slug: "a", brand: "Alpha" }] }));
+  }
+
+  function baseDeps(
+    siteOutDirectory: string,
+    origin: string,
+    overrides: Partial<DeployDeps> = {},
+  ): { deps: DeployDeps; releaseCalls: number } {
+    const keyPath = indexNowKeyPath(origin);
+    const state = { releaseCalls: 0 };
+    const deps: DeployDeps = {
+      exportSite: () =>
+        Promise.resolve({ exported: 1, skipped: [], hiddenImages: 0, imageProblems: [], sourceAges: [] }),
+      checkTranslations: () => undefined,
+      buildRelease: () => {
+        writeValidOut(siteOutDirectory, origin);
+      },
+      domainOnCloudflare: () => Promise.resolve(false),
+      writeWorkerConfig: () => undefined,
+      deployWorker: () =>
+        Promise.resolve({
+          checkUrl: "https://example-wiki.test.workers.dev",
+          stableUrl: "https://example-wiki.test.workers.dev",
+        }),
+      uploadPreviewVersion: () =>
+        Promise.resolve({
+          checkUrl: "https://preview-example-wiki.test.workers.dev",
+          stableUrl: "https://preview-example-wiki.test.workers.dev",
+        }),
+      originIsLive: () => Promise.resolve(false),
+      smokeWait: () => Promise.resolve(),
+      fetcher: (url) => {
+        if (url.endsWith(MISSING_PATH)) {
+          return Promise.resolve({ status: 404, headers: { get: () => null } });
+        }
+        const isPage = url.endsWith("/");
+        const headers = new Map<string, string>();
+        if (isPage) headers.set("content-type", "text/html; charset=utf-8");
+        if (url.includes(".workers.dev")) headers.set("x-robots-tag", "noindex");
+        if (url.endsWith(keyPath)) {
+          return Promise.resolve({
+            status: 200,
+            headers: { get: (name) => headers.get(name.toLowerCase()) ?? indexNowKey(origin) },
+          });
+        }
+        return Promise.resolve({ status: 200, headers: { get: (name) => headers.get(name.toLowerCase()) ?? null } });
+      },
+      postIndexNow: () => Promise.resolve({ status: 200 }),
+      releaseData: () => {
+        state.releaseCalls += 1;
+        return Promise.resolve({
+          status: "published",
+          tag: "data-2026.12.08",
+          url: "https://github.com/evepupil/wiki/releases/tag/data-2026.12.08",
+          contentHash: "abc123",
+          productCount: 1,
+          brandCount: 1,
+        });
+      },
+      ...overrides,
+    };
+    return {
+      deps,
+      get releaseCalls() {
+        return state.releaseCalls;
+      },
+    };
+  }
+
+  it("does nothing extra when githubRepo is not configured", async () => {
+    const site = setupSite();
+    let called = 0;
+    const { deps } = baseDeps(site.siteOutDirectory, site.site.origin ?? "", {
+      releaseData: () => {
+        called += 1;
+        throw new Error("should not be called");
+      },
+    });
+    const result = await runDeploy(site, OPTIONS, () => undefined, deps);
+    expect(called).toBe(0);
+    expect(result.datasetRelease).toBeNull();
+  });
+
+  it("skips dataset release in preview, dry-run, skip-data-release, or when smoke fails", async () => {
+    const site = setupSite({ githubRepo: "evepupil/wiki" });
+    let called = 0;
+    const countRelease: DeployDeps["releaseData"] = () => {
+      called += 1;
+      throw new Error("should not run");
+    };
+
+    const preview = await runDeploy(
+      site,
+      { ...OPTIONS, preview: true },
+      () => undefined,
+      baseDeps(site.siteOutDirectory, site.site.origin ?? "", { releaseData: countRelease }).deps,
+    );
+    expect(preview.datasetRelease).toBeNull();
+
+    const dryRun = await runDeploy(
+      site,
+      { ...OPTIONS, dryRun: true },
+      () => undefined,
+      baseDeps(site.siteOutDirectory, site.site.origin ?? "", { releaseData: countRelease }).deps,
+    );
+    expect(dryRun.datasetRelease).toBeNull();
+
+    const skipped = await runDeploy(
+      site,
+      { ...OPTIONS, skipDataRelease: true },
+      () => undefined,
+      baseDeps(site.siteOutDirectory, site.site.origin ?? "", { releaseData: countRelease }).deps,
+    );
+    expect(skipped.datasetRelease).toBeNull();
+    expect(skipped.notes).toContain("已跳过数据集发布（--skip-data-release）");
+
+    const smokeFailed = await runDeploy(
+      site,
+      OPTIONS,
+      () => undefined,
+      baseDeps(site.siteOutDirectory, site.site.origin ?? "", {
+        fetcher: () => Promise.resolve({ status: 500, headers: { get: () => null } }),
+        releaseData: countRelease,
+      }).deps,
+    );
+    expect(smokeFailed.datasetRelease).toBeNull();
+    expect(smokeFailed.notes.join("\n")).toContain("线上抽查没通过");
+    expect(called).toBe(0);
+  });
+
+  it("triggers dataset release after a live deploy passes smoke checks, and surfaces gh failures clearly", async () => {
+    const site = setupSite({ githubRepo: "evepupil/wiki" });
+    const okDeps = baseDeps(site.siteOutDirectory, site.site.origin ?? "");
+    const published = await runDeploy(site, OPTIONS, () => undefined, okDeps.deps);
+    expect(published.datasetRelease).toMatchObject({
+      status: "published",
+      ok: true,
+      tag: "data-2026.12.08",
+    });
+
+    const failing = await runDeploy(
+      site,
+      OPTIONS,
+      () => undefined,
+      baseDeps(site.siteOutDirectory, site.site.origin ?? "", {
+        releaseData: () => Promise.reject(new Error("还没登录 GitHub CLI：请先运行 gh auth login")),
+      }).deps,
+    );
+    expect(failing.deploymentUrl).toBe("https://example-wiki.test.workers.dev");
+    expect(failing.smoke.every((check) => check.ok)).toBe(true);
+    expect(failing.datasetRelease).toMatchObject({
+      status: "failed",
+      ok: false,
+    });
+    expect(failing.datasetRelease?.detail).toContain("gh auth login");
+    expect(failing.datasetRelease?.detail).toContain("pnpm wiki release-data --site example");
   });
 });

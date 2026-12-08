@@ -12,6 +12,7 @@ import { shareImagePath } from "@/lib/publish/share-images";
 import { breadcrumbList, itemList } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
 import { pageMetadata } from "./page-metadata";
+import { slugParams } from "./static-params";
 
 function allRankings() {
   return buildRankings(
@@ -21,7 +22,7 @@ function allRankings() {
 }
 
 export function rankingParams() {
-  return allRankings().map((ranking) => ({ slug: ranking.slug }));
+  return slugParams(allRankings().map((ranking) => ranking.slug));
 }
 
 export function rankingMetadata(locale: string | undefined, slug: string): Metadata {

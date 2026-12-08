@@ -24,6 +24,7 @@ const CONVERSIONS: Readonly<Record<string, readonly Conversion[]>> = {
   v: [{ to: "V", factor: 1 }],
   hz: [{ to: "Hz", factor: 1 }],
   usd: [{ to: "USD", factor: 1 }],
+  jpy: [{ to: "JPY", factor: 1 }],
   // 「year」有两种用法：上市年份（日历年，规范单位 year）和保修期限（时长，规范单位 month，1 年 = 12 个月）。
   year: [
     { to: "year", factor: 1 },
@@ -57,6 +58,9 @@ const ALIASES: Readonly<Record<string, string>> = {
   hertz: "hz",
   $: "usd",
   us$: "usd",
+  // 「¥」「￥」人民币也用，不认；日元写 JPY、円 或 yen。
+  円: "jpy",
+  yen: "jpy",
   years: "year",
   yr: "year",
   yrs: "year",

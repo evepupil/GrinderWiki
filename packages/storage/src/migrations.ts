@@ -7,10 +7,11 @@ type Database = DatabaseConstructor.Database;
 // 3 给来源加上类别（官方、零售商、新闻稿），给品牌加上官网、国家和来源；
 // 4 品牌国家从英文国家名改成两位国家代码（例如 Italy → IT），认不出来的清空等重收；
 // 5 加品牌标志图（横版标志和方形小图标）；
-// 6 给各表引用来源的列加索引：每次入库都要清一遍没人用的来源，没有索引时要逐行读图片表，主库一大就很慢。
+// 6 给各表引用来源的列加索引：每次入库都要清一遍没人用的来源，没有索引时要逐行读图片表，主库一大就很慢；
+// 7 来源类别多一种测评（review，功能 1.5）：SQLite 改不了检查约束，来源表整表重建，编号原样保留。
 // 旧库打开写入时按顺序升级，升级前由调用方先做一份升级备份。
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 export const APPLICATION_ID = 1_464_225_073;
 
 const PRODUCT_METADATA_SQL = `
@@ -65,7 +66,7 @@ const SCHEMA_SQL = `
     title TEXT NOT NULL,
     retrieved_at TEXT NOT NULL,
     excerpt TEXT NOT NULL,
-    kind TEXT NOT NULL DEFAULT 'official' CHECK (kind IN ('official', 'retailer', 'press'))
+    kind TEXT NOT NULL DEFAULT 'official' CHECK (kind IN ('official', 'retailer', 'press', 'review'))
   );
 
   CREATE TABLE brands (
@@ -164,6 +165,25 @@ export function convertBrandCountries(database: Database): void {
   for (const row of rows) update.run(countryCodeFromName(row.country), row.id);
 }
 
+/**
+ * 版本 7：来源类别多一种测评（review）。检查约束只能整表重建：建新表、原样搬数据（编号不变，
+ * 引用来源的各表不用动）、删旧表、新表改名。删旧表时外键检查要关着，由 upgradeSchema 关和开。
+ */
+const SOURCES_WITH_REVIEW_SQL = `
+  CREATE TABLE sources_rebuilt (
+    id INTEGER PRIMARY KEY,
+    url TEXT NOT NULL,
+    title TEXT NOT NULL,
+    retrieved_at TEXT NOT NULL,
+    excerpt TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'official' CHECK (kind IN ('official', 'retailer', 'press', 'review'))
+  );
+  INSERT INTO sources_rebuilt (id, url, title, retrieved_at, excerpt, kind)
+    SELECT id, url, title, retrieved_at, excerpt, kind FROM sources;
+  DROP TABLE sources;
+  ALTER TABLE sources_rebuilt RENAME TO sources;
+`;
+
 /** 每个版本升级要做的事，键是升级到的版本：一段 SQL，或一段要读数据再改的程序。 */
 const UPGRADES: Readonly<Record<number, string | ((database: Database) => void)>> = {
   2: PRODUCT_METADATA_SQL,
@@ -177,6 +197,7 @@ const UPGRADES: Readonly<Record<number, string | ((database: Database) => void)>
   4: convertBrandCountries,
   5: BRAND_IMAGES_SQL,
   6: SOURCE_INDEXES_SQL,
+  7: SOURCES_WITH_REVIEW_SQL,
 };
 
 /** 各版本必须有的表和列：版本 1 的基础上，后面的版本逐步加。 */
@@ -344,6 +365,14 @@ export function upgradeSchema(database: Database, siteId: string, beforeMigratio
     database.pragma(`user_version = ${String(SCHEMA_VERSION)}`);
   });
 
-  migrate.immediate();
+  // 整表重建的升级（版本 7 的来源表）删旧表时外键检查要关着；关只能在事务外面做。
+  // 升级完恢复原来的设置，verifySchema 再核对一遍外键都对得上。
+  const foreignKeys = database.pragma("foreign_keys", { simple: true }) === 1;
+  database.pragma("foreign_keys = OFF");
+  try {
+    migrate.immediate();
+  } finally {
+    database.pragma(`foreign_keys = ${foreignKeys ? "ON" : "OFF"}`);
+  }
   verifySchema(database, siteId);
 }

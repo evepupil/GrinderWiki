@@ -8,6 +8,7 @@
   "adsEnabled": false,
   "defaultLocale": "en",
   "workerName": "grinderwiki",
+  "githubRepo": "evepupil/GrinderWiki",
   "locales": [
     {
       "code": "en",

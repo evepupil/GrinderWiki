@@ -9,9 +9,17 @@ import type {
   ParameterValue,
   ProductFact,
   ProductInput,
+  SourceKind,
   UnresolvedFact,
 } from "../types.js";
-import { httpUrlSchema, isValidHttpUrl, nonBlankString, slugSchema, sourceEvidenceSchema } from "./primitives.js";
+import {
+  factSourceSchema,
+  httpUrlSchema,
+  isValidHttpUrl,
+  nonBlankString,
+  slugSchema,
+  sourceEvidenceSchema,
+} from "./primitives.js";
 
 // 一款产品的资料文件（kind: "product"）：先查结构，再按品类定义逐个参数查类型、选项和单位，
 // 数值参数把原文单位换算成规范单位。出错时一次列出全部问题。
@@ -19,13 +27,21 @@ import { httpUrlSchema, isValidHttpUrl, nonBlankString, slugSchema, sourceEviden
 /** 一款最多收几张官方产品图。 */
 export const MAX_IMAGES = 6;
 
+/** 品类定义没写 sourceKinds 时参数值能用的来源类别；测评站要站点自己开（功能 1.5）。 */
+export const DEFAULT_SOURCE_KINDS: readonly SourceKind[] = ["official", "retailer", "press"];
+
+/** 这个品类的参数值能用哪些来源类别。 */
+export function factSourceKinds(category: CategoryDefinition): ReadonlySet<SourceKind> {
+  return new Set(category.sourceKinds ?? DEFAULT_SOURCE_KINDS);
+}
+
 const rangeSchema = z.object({ min: z.number(), max: z.number() }).strict();
 
 export const rawFactSchema = z
   .object({
     value: z.union([z.number(), z.string(), z.boolean(), z.array(z.string()), rangeSchema]),
     unit: z.string().nullable(),
-    sources: z.array(sourceEvidenceSchema).min(1, { message: "至少要有一条来源" }),
+    sources: z.array(factSourceSchema).min(1, { message: "至少要有一条来源" }),
   })
   .strict();
 
@@ -49,7 +65,8 @@ const rawProductSchema = z
     model: nonBlankString,
     aliases: z.array(nonBlankString),
     officialUrl: httpUrlSchema,
-    marketEvidence: sourceEvidenceSchema,
+    // 品类定义不要求市场证明的站可以写 null 或不写（功能 1.6）；要求的站在下面查。
+    marketEvidence: sourceEvidenceSchema.nullable().optional(),
     availability: z.enum(["available", "discontinued", "unknown"]),
     availabilitySource: sourceEvidenceSchema.nullable(),
     facts: z.record(z.string(), rawFactSchema),
@@ -76,17 +93,29 @@ function isFiniteNonNegative(value: number): boolean {
   return Number.isFinite(value) && value >= 0;
 }
 
-/** 查一个参数值是否符合定义，数值参数顺带换算单位；有问题记进 issues 并返回 null。 */
+/**
+ * 查一个参数值是否符合定义，数值参数顺带换算单位；有问题记进 issues 并返回 null。
+ * sourceKinds 是这个品类的参数值能用的来源类别，用了别的类别（例如没开测评的站用了 review）也记进 issues。
+ */
 export function normalizeFact(
   raw: RawFact,
   definition: ParameterDefinition,
   path: string,
   issues: InputIssue[],
+  sourceKinds: ReadonlySet<SourceKind>,
 ): ProductFact | null {
   const fail = (field: string, message: string): null => {
     issues.push({ path: `${path}.${field}`, message });
     return null;
   };
+  raw.sources.forEach((source, index) => {
+    if (!sourceKinds.has(source.kind)) {
+      issues.push({
+        path: `${path}.sources.${String(index)}.kind`,
+        message: `这个站的参数不收 ${source.kind} 来源，只能用 ${[...sourceKinds].join("、")}`,
+      });
+    }
+  });
   const { value } = raw;
 
   if (definition.type === "number") {
@@ -150,9 +179,14 @@ export function parseProduct(input: unknown, category: CategoryDefinition): Prod
   const raw = parsed.data;
   const issues: InputIssue[] = [];
   const definitions = new Map(category.parameters.map((definition) => [definition.key, definition]));
+  const sourceKinds = factSourceKinds(category);
 
   if (raw.availability !== "unknown" && raw.availabilitySource === null) {
     issues.push({ path: "availabilitySource", message: "在售或停产要写来源；拿不准就把 availability 填 unknown" });
+  }
+  const marketEvidence = raw.marketEvidence ?? null;
+  if (marketEvidence === null && category.requireMarketEvidence !== false) {
+    issues.push({ path: "marketEvidence", message: "这个站要写证明这款买得到的来源（见资料格式的 marketEvidence）" });
   }
 
   const facts: Record<string, ProductFact> = {};
@@ -162,7 +196,7 @@ export function parseProduct(input: unknown, category: CategoryDefinition): Prod
       issues.push({ path: `facts.${key}`, message: "品类定义里没有这个参数" });
       continue;
     }
-    const normalized = normalizeFact(fact, definition, `facts.${key}`, issues);
+    const normalized = normalizeFact(fact, definition, `facts.${key}`, issues, sourceKinds);
     if (normalized !== null) facts[key] = normalized;
   }
 
@@ -181,7 +215,13 @@ export function parseProduct(input: unknown, category: CategoryDefinition): Prod
       return;
     }
     const candidates = unresolved.candidates.flatMap((candidate, candidateIndex) => {
-      const normalized = normalizeFact(candidate, definition, `${path}.candidates.${String(candidateIndex)}`, issues);
+      const normalized = normalizeFact(
+        candidate,
+        definition,
+        `${path}.candidates.${String(candidateIndex)}`,
+        issues,
+        sourceKinds,
+      );
       return normalized === null ? [] : [normalized];
     });
     unresolvedFacts.push({ key: unresolved.key, candidates });
@@ -208,7 +248,7 @@ export function parseProduct(input: unknown, category: CategoryDefinition): Prod
     model: raw.model.trim(),
     aliases: raw.aliases.map((alias) => alias.trim()),
     officialUrl: raw.officialUrl,
-    marketEvidence: raw.marketEvidence,
+    marketEvidence,
     availability: raw.availability,
     availabilitySource: raw.availabilitySource,
     facts,
@@ -218,8 +258,12 @@ export function parseProduct(input: unknown, category: CategoryDefinition): Prod
   };
 }
 
-/** 已入库（已是规范单位）的参数值还符不符合品类定义；上网站前的检查用。 */
-export function storedFactIssues(fact: ProductFact, definition: ParameterDefinition): string[] {
+/** 已入库（已是规范单位）的参数值还符不符合品类定义，来源类别还在不在这个品类允许的范围里；上网站前的检查用。 */
+export function storedFactIssues(
+  fact: ProductFact,
+  definition: ParameterDefinition,
+  sourceKinds: ReadonlySet<SourceKind>,
+): string[] {
   if (fact.unit !== definition.unit) return [`单位应是 ${definition.unit ?? "空"}`];
   const issues: InputIssue[] = [];
   normalizeFact(
@@ -227,6 +271,7 @@ export function storedFactIssues(fact: ProductFact, definition: ParameterDefinit
     definition,
     "",
     issues,
+    sourceKinds,
   );
   return issues.map((issue) => issue.message);
 }

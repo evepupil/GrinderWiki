@@ -44,6 +44,36 @@ describe("catalog store", () => {
     }
   });
 
+  it("saves a fact from a review site when the category takes review sources", async () => {
+    await writeImage();
+    const reviews = { ...testCategory, sourceKinds: ["official", "review"] as const };
+    const facts = {
+      grinder_type: { value: "manual", unit: null, sources: [source()] },
+      weight: { value: 512, unit: "g", sources: [source({ kind: "review", url: "https://review.example.com/x" })] },
+    };
+    const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
+    try {
+      await store.saveProduct(parseProduct(productFile({ facts }), reviews), reviews, directory);
+      expect(store.readProducts()[0]?.facts["weight"]?.sources[0]?.kind).toBe("review");
+    } finally {
+      store.close();
+    }
+  });
+
+  it("saves a product without market evidence when the category does not ask for it", async () => {
+    await writeImage();
+    const open = { ...testCategory, requireMarketEvidence: false };
+    const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
+    try {
+      await store.saveProduct(parseProduct(productFile({ marketEvidence: null }), open), open, directory);
+      expect(store.readProducts()[0]?.marketEvidence).toBeNull();
+      await store.saveProduct(parseProduct(productFile(), testCategory), testCategory, directory);
+      expect(store.readProducts()[0]?.marketEvidence?.kind).toBe("official");
+    } finally {
+      store.close();
+    }
+  });
+
   it("adds facts to a stored product without touching its images, sources or other facts", async () => {
     await writeImage();
     const store = openCatalog(join(directory, "catalog.sqlite"), "grinders");
@@ -383,7 +413,7 @@ describe("schema upgrade", () => {
 
     const store = openCatalog(path, "grinders");
     try {
-      expect(store.readProducts()[0]?.marketEvidence.kind).toBe("official");
+      expect(store.readProducts()[0]?.marketEvidence?.kind).toBe("official");
       expect(store.readBrands()[0]).toMatchObject({ name: "Baratza", website: null, productCount: 1 });
     } finally {
       store.close();
@@ -396,6 +426,33 @@ describe("schema upgrade", () => {
       .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'product_images_source'")
       .get();
     expect(index).toEqual({ name: "product_images_source" });
+    database.close();
+  });
+
+  it("rebuilds the sources table so an upgraded database takes review sources, keeping every link", async () => {
+    const path = join(directory, "catalog.sqlite");
+    createVersionOneDatabase(path);
+    await writeImage();
+    const reviews = { ...testCategory, sourceKinds: ["official", "retailer", "review"] as const };
+    const facts = {
+      weight: { value: 512, unit: "g", sources: [source({ kind: "review", url: "https://review.example.com/x" })] },
+    };
+    const store = openCatalog(path, "grinders");
+    try {
+      // 升级前的产品和它的市场证明还连着原来的来源
+      expect(store.readProducts()[0]?.marketEvidence?.url).toBe("https://www.baratza.com/encore");
+      await store.saveProduct(parseProduct(productFile({ facts }), reviews), reviews, directory);
+      const saved = store.readProducts().find((product) => product.slug === "example-hand-grinder");
+      expect(saved?.facts["weight"]?.sources[0]?.kind).toBe("review");
+    } finally {
+      store.close();
+    }
+    const database = new Database(path, { readonly: true });
+    expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+    const table = database.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'sources'").get() as {
+      readonly sql: string;
+    };
+    expect(table.sql).toContain("'review'");
     database.close();
   });
 

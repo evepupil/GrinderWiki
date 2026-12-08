@@ -10,14 +10,14 @@ import { currencyParameterKeys, sourceAgeLines, sourceAges, type SourceAge } fro
 // 从主库导出网站数据文件和网页图片，再把站点包（配置、展示方式、各语言文字、站标）交给网站；
 // 之后重新构建网站即可。站点包先读，写错了不动网站现有的数据。
 // 站点包里有 images.json 时，里面写的产品图导出时跳过（主库里的图不动）。
-// 导出时顺带量一下会变的参数（按美元写的标价）的来源有多旧，发布前提醒。
+// 导出时顺带量一下会变的参数（标价）的来源有多旧，发布前提醒。
 
 export interface CliExportResult extends ExportResult {
   /** images.json 藏起了几张图。 */
   readonly hiddenImages: number;
   /** images.json 里对不上的条目，只提醒。 */
   readonly imageProblems: readonly string[];
-  /** 会变的参数（按美元写的标价）的来源有多旧；站点没有这类参数时为空。 */
+  /** 会变的参数（标价）的来源有多旧；站点没有这类参数时为空。 */
   readonly sourceAges: readonly SourceAge[];
 }
 

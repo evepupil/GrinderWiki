@@ -1,5 +1,5 @@
 import { allowsEastAsianText, hasEastAsianText } from "./language.js";
-import { storedFactIssues } from "./schema/product.js";
+import { factSourceKinds, storedFactIssues } from "./schema/product.js";
 import type { CategoryDefinition, ParameterDefinition, StoredProduct } from "./types.js";
 
 // 上网站前的数据检查（功能 18.3）：必填参数、有来源的参数够不够多、有没有图，
@@ -13,6 +13,7 @@ export function publicationIssues(
 ): string[] {
   const issues: string[] = [];
   const definitions = new Map(category.parameters.map((definition) => [definition.key, definition]));
+  const sourceKinds = factSourceKinds(category);
   const unresolved = new Set(product.unresolvedFacts.map((fact) => fact.key));
   const confirmed = new Set<string>();
 
@@ -22,7 +23,7 @@ export function publicationIssues(
       issues.push(`${key}：品类定义里已经没有这个参数`);
       continue;
     }
-    const factIssues = storedFactIssues(fact, definition);
+    const factIssues = storedFactIssues(fact, definition, sourceKinds);
     issues.push(...factIssues.map((message) => `${key}：${message}`));
     if (factIssues.length === 0 && fact.sources.length > 0 && !unresolved.has(key)) confirmed.add(key);
   }
@@ -34,6 +35,9 @@ export function publicationIssues(
     issues.push(`有来源的参数只有 ${String(confirmed.size)} 个，至少要 ${String(category.minimumFacts)} 个`);
   }
   if (product.images.length === 0) issues.push("还没有产品图");
+  if (product.marketEvidence === null && category.requireMarketEvidence !== false) {
+    issues.push("还没有证明这款买得到的来源");
+  }
   if (!allowsEastAsianText(defaultLocale)) issues.push(...languageIssues(product, definitions));
   return issues;
 }

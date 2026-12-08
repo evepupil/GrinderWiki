@@ -44,6 +44,16 @@ describe("brand and model lists", () => {
     ).toEqual(["brands.0.name", "brands.1.name"]);
   });
 
+  it("asks whether a brand sells in the US unless the category turns market evidence off", () => {
+    const withoutMarket = Object.fromEntries(Object.entries(brand).filter(([key]) => key !== "usMarket"));
+    expect(pathsOf(() => parseBrandList({ kind: "brands", brands: [withoutMarket] }, testCategory))).toEqual([
+      "brands.0.usMarket",
+    ]);
+    const open = { ...testCategory, requireMarketEvidence: false };
+    expect(parseBrandList({ kind: "brands", brands: [withoutMarket] }, open).brands[0]?.usMarket).toBeNull();
+    expect(parseBrandList({ kind: "brands", brands: [brand] }, open).brands[0]?.usMarket).toBe("yes");
+  });
+
   it("checks product lines against the category and allows any when it lists none", () => {
     const blade = { ...brand, segments: ["blade"] };
     expect(pathsOf(() => parseBrandList({ kind: "brands", brands: [blade] }, testCategory))).toEqual([
@@ -97,6 +107,14 @@ describe("publicationIssues", () => {
     expect(publicationIssues(stored(), testCategory, "en")).toEqual([]);
   });
 
+  it("holds back a product without market evidence only when the category asks for it", () => {
+    expect(publicationIssues(stored({ marketEvidence: null }), testCategory, "en")).toEqual([
+      "还没有证明这款买得到的来源",
+    ]);
+    const open = { ...testCategory, requireMarketEvidence: false };
+    expect(publicationIssues(stored({ marketEvidence: null }), open, "en")).toEqual([]);
+  });
+
   it("explains what is missing before a product can go on the site", () => {
     const product = stored();
     const rest = Object.fromEntries(
@@ -139,6 +157,11 @@ describe("looksAnnotated", () => {
     expect(looksAnnotated("Weight 5 kg")).toBe(false);
     expect(looksAnnotated("コーヒー 24ｇ /2人用")).toBe(false);
     expect(looksAnnotated("研磨豆量：30-35g 容量會因為豆種與烘焙略有不同")).toBe(false);
+    // 日文、中文页面的原话：数字、单位、缩写后面跟着全角括号是原文，不是批注
+    expect(looksAnnotated("標準価格 | ￥5,000（税抜）")).toBe(false);
+    expect(looksAnnotated("全长 150mm（含入口）")).toBe(false);
+    expect(looksAnnotated("制品素材 TPE（热塑性弹性体）")).toBe(false);
+    expect(looksAnnotated("Weight: 640g（官网规格表）；Capacity：35g")).toBe(true);
   });
 });
 
@@ -148,6 +171,16 @@ describe("site category files", () => {
   const sites = readdirSync(sitesDirectory).filter((name) =>
     existsSync(new URL(`${name}/category.json`, sitesDirectory)),
   );
+
+  it("keeps official sources among the kinds a category takes", () => {
+    const base: unknown = JSON.parse(readFileSync(new URL("example/category.json", sitesDirectory), "utf8"));
+    const withKinds = (sourceKinds: unknown) => ({ ...(base as Record<string, unknown>), sourceKinds });
+    expect(parseCategory(withKinds(["official", "review"])).sourceKinds).toEqual(["official", "review"]);
+    expect(parseCategory(base).sourceKinds).toBeUndefined();
+    expect(() => parseCategory(withKinds(["review"]))).toThrow(InputError);
+    expect(() => parseCategory(withKinds(["official", "official"]))).toThrow(InputError);
+    expect(() => parseCategory(withKinds(["official", "forum"]))).toThrow(InputError);
+  });
 
   it("parses every site's category definition", () => {
     expect(sites).toContain("example");

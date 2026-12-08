@@ -226,7 +226,14 @@
     "heading": "出典{number}",
     "checked": "{date}に確認",
     "retailer": "販売店",
-    "press": "報道"
+    "press": "報道",
+    "review": "レビュー"
+  },
+  "ageGate": {
+    "title": "成人向けサイト",
+    "body": "このサイトはアダルトグッズの仕様と画像を掲載しています。18歳以上の方のみご覧いただけます。",
+    "confirm": "18歳以上です",
+    "leave": "戻る"
   },
   "compare": {
     "title": "{nounOther}を比較",

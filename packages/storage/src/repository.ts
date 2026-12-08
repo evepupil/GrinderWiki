@@ -360,7 +360,9 @@ export class CatalogRepository {
       const insertProductSource = this.database.prepare(
         "INSERT INTO product_sources (product_slug, role, source_id) VALUES (?, ?, ?)",
       );
-      insertProductSource.run(product.slug, "market", insertSource(this.database, product.marketEvidence));
+      if (product.marketEvidence !== null) {
+        insertProductSource.run(product.slug, "market", insertSource(this.database, product.marketEvidence));
+      }
       if (product.availabilitySource !== null) {
         insertProductSource.run(product.slug, "availability", insertSource(this.database, product.availabilitySource));
       }
@@ -532,9 +534,7 @@ export class CatalogRepository {
         const linkedSources = productSources.all(product.slug) as ProductSourceRow[];
         const marketEvidence = linkedSources.find((source) => source.role === "market");
         const availabilityEvidence = linkedSources.find((source) => source.role === "availability");
-        if (marketEvidence === undefined) {
-          throw new Error(`Product ${product.slug} is missing market evidence`);
-        }
+        // 不要求市场证明的站（功能 1.6）没有这一条；要求的站入库时已查过，上网站前的检查还会再拦一次。
 
         const facts: Record<string, ProductFact> = {};
         for (const row of parameterRows.all(product.slug) as ParameterRow[]) {
@@ -572,7 +572,7 @@ export class CatalogRepository {
           model: product.model,
           aliases: decodeJson(product.aliases_json) as readonly string[],
           officialUrl: product.official_url,
-          marketEvidence: toSourceEvidence(marketEvidence),
+          marketEvidence: marketEvidence === undefined ? null : toSourceEvidence(marketEvidence),
           availability: product.availability,
           availabilitySource: availabilityEvidence === undefined ? null : toSourceEvidence(availabilityEvidence),
           facts,

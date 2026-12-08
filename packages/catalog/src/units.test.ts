@@ -38,6 +38,11 @@ describe("convertValue", () => {
     expect(convertValue(24, "months", "month")).toEqual({ ok: true, value: 24 });
     expect(convertValue(2021, "year", "year")).toEqual({ ok: true, value: 2021 });
     expect(convertValue(2, "month", "year").ok).toBe(false);
+    // 日元标价照抄数字；「円」「yen」都认，美元不能当日元填
+    expect(convertValue(5000, "JPY", "JPY")).toEqual({ ok: true, value: 5000 });
+    expect(convertValue(5000, "円", "JPY")).toEqual({ ok: true, value: 5000 });
+    expect(convertValue(5000, "Yen", "JPY")).toEqual({ ok: true, value: 5000 });
+    expect(convertValue(50, "USD", "JPY").ok).toBe(false);
     expect(convertValue(5, "V", "Hz").ok).toBe(false);
   });
 

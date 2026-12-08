@@ -31,9 +31,12 @@ export function countryName(i18n: I18n, code: string): string {
   return i18n.maybe(["countryNames", code]) ?? regionName(i18n.locale.tag, code);
 }
 
-/** 国家页网址片段，按默认语言的国家名取，各语言共用，例如 US → united-states。 */
+/**
+ * 国家页网址片段，按默认语言的国家名取，各语言共用，例如 US → united-states。
+ * 默认语言的国家名没有拉丁字母（例如中文「日本」）时取不出片段，改用小写的国家代码（jp）。
+ */
 export function countrySlug(site: SiteModel, code: string): string {
-  return slugify(regionName(defaultLocaleOf(site.config).tag, code));
+  return slugify(regionName(defaultLocaleOf(site.config).tag, code)) || code.toLowerCase();
 }
 
 /** 放进句子里的国家名：英语里有的国家要加 the，例如 Grinders from the United States。 */

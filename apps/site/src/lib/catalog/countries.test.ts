@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { testI18n } from "@/lib/site/test-site";
+import { createSiteModel } from "@/lib/site/model";
+import { testI18n, testSpec } from "@/lib/site/test-site";
 import { brandsOf } from "./brands";
 import {
   countriesOf,
@@ -56,6 +57,19 @@ describe("country names and links", () => {
     expect(countryHref(de, "GB")).toBe("/de/countries/united-kingdom/");
     expect(countryInSentence(en, "US")).toBe("the United States");
     expect(countryInSentence(en, "IT")).toBe("Italy");
+  });
+
+  it("falls back to the country code when the default language writes country names without Latin letters", () => {
+    const zhSite = createSiteModel({
+      ...testSpec,
+      site: {
+        ...testSpec.site,
+        defaultLocale: "zh",
+        locales: [{ code: "zh", tag: "zh-CN", label: "简体中文", units: "metric" }],
+      },
+    });
+    expect(countrySlug(zhSite, "JP")).toBe("jp");
+    expect(countrySlug(zhSite, "US")).toBe("us");
   });
 
   it("lets a language rewrite the system's name for a country, and only that country", () => {

@@ -36,12 +36,15 @@ const imageSchema = z.object({
     .nullable(),
 });
 
-/** 一个来源网页；同一网址只记一次（功能 6.4、18.2）。kind：official 官方、retailer 零售商、press 新闻稿。 */
+/**
+ * 一个来源网页；同一网址只记一次（功能 6.4、18.2）。
+ * kind：official 官方、retailer 零售商、press 新闻稿、review 站点名单里的测评站（功能 1.5）。
+ */
 const sourceSchema = z.object({
   url: z.url(),
   title: z.string().min(1),
   retrievedAt: z.iso.date(),
-  kind: z.enum(["official", "retailer", "press"]).default("official"),
+  kind: z.enum(["official", "retailer", "press", "review"]).default("official"),
 });
 
 /** 某个参数引用了哪个来源，以及来源原文的摘录。 */
