@@ -81,6 +81,14 @@
     "data": {
       "title": "Download the {site} data",
       "description": "Download every {nounOne} spec and the page it came from, as CSV or JSON."
+    },
+    "contact": {
+      "title": "Contact {site}",
+      "description": "How to report a wrong {nounOne} spec, suggest a missing {nounOne} or ask for a product image to be taken down."
+    },
+    "privacy": {
+      "title": "{site} privacy policy",
+      "description": "{site} has no accounts and sets no cookies. What its host, Cloudflare, handles to serve the pages, and what we can see."
     }
   },
   "common": {
@@ -99,7 +107,9 @@
     "mainMenu": "Main menu",
     "language": "Language",
     "about": "About",
-    "data": "Data"
+    "data": "Data",
+    "contact": "Contact",
+    "privacy": "Privacy"
   },
   "footer": {
     "notice": "© {year} {site} · Product names and images belong to their manufacturers · <link>Request removal</link>"
@@ -343,6 +353,28 @@
     "termsHeading": "Using the data",
     "terms": "Free to use. Please credit {site} and link to the {nounOne}'s page. The values come from the manufacturers' public pages, so check the source link before you rely on one.",
     "columns": "All columns"
+  },
+  "contact": {
+    "heading": "Contact",
+    "intro": "Write to <link>{email}</link>.",
+    "correction": "A wrong value: send the page, and the official source that shows the right value if you have it.",
+    "missing": "A missing {nounOne}: tell us the brand and the model.",
+    "removal": "A product image or name you want taken down: tell us which page.",
+    "reuse": "Using the data: no need to ask. Credit {site} and link to the {nounOne}'s page."
+  },
+  "privacy": {
+    "heading": "Privacy",
+    "intro": "{site} is a catalog you read: there are no accounts, forms or comments, and we don't sell or share anything about you.",
+    "browserHeading": "What stays in your browser",
+    "browser": "Search, filters and comparisons run in your browser, and your choices are kept only in the page address. {site} sets no cookies.",
+    "ageGate": "Your answer to the age check is saved in your browser so you aren't asked again. It never leaves your device.",
+    "hostingHeading": "Hosting and visit counts",
+    "hosting": "The site is served by Cloudflare. To deliver and protect the pages, Cloudflare handles technical data such as your IP address and browser type, and may set a strictly necessary security cookie if it has to check for automated traffic. We only see totals from Cloudflare, such as how many times a page was viewed, never who viewed it. See <link>Cloudflare's privacy policy</link>.",
+    "linksHeading": "Links to other sites",
+    "links": "Every value links to the page it came from, usually the manufacturer's. Those sites have their own privacy policies.",
+    "emailHeading": "Email",
+    "email": "If you write to <link>{email}</link>, your address and message are used only to reply and to fix what you point out.",
+    "updated": "Last updated {date}"
   },
   "llms": {
     "pages": "Pages",

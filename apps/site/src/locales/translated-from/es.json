@@ -73,6 +73,14 @@
     "data": {
       "title": "d39e050c99",
       "description": "d64d3f20ef"
+    },
+    "contact": {
+      "title": "9e0456371f",
+      "description": "99b0be464a"
+    },
+    "privacy": {
+      "title": "dcbf43ba6a",
+      "description": "35e51f6dd8"
     }
   },
   "common": {
@@ -91,7 +99,9 @@
     "mainMenu": "cf362340db",
     "language": "7936076a3f",
     "about": "2bd1ce19cf",
-    "data": "a3ae69a3c7"
+    "data": "a3ae69a3c7",
+    "contact": "223f4cc200",
+    "privacy": "2a514e682e"
   },
   "footer": {
     "notice": "4d96573c0d"
@@ -314,6 +324,28 @@
     "termsHeading": "515d76bf0b",
     "terms": "61f86ca5d5",
     "columns": "68a2ac2ec4"
+  },
+  "contact": {
+    "heading": "223f4cc200",
+    "intro": "dee033975b",
+    "correction": "aa9acc378d",
+    "missing": "1a9e35cf32",
+    "removal": "aa57cb964c",
+    "reuse": "83b52df960"
+  },
+  "privacy": {
+    "heading": "2a514e682e",
+    "intro": "0416fa387c",
+    "browserHeading": "655a20b846",
+    "browser": "d3b099c3b4",
+    "ageGate": "7cafd0c3aa",
+    "hostingHeading": "3d69069f53",
+    "hosting": "0f7dca7fb0",
+    "linksHeading": "fd7698ebe9",
+    "links": "eb2c4933e5",
+    "emailHeading": "02841d3990",
+    "email": "af126e5b42",
+    "updated": "08346f1520"
   },
   "llms": {
     "pages": "4835d282bf",

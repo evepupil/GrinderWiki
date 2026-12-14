@@ -82,6 +82,14 @@
     "data": {
       "title": "Télécharger les données de {site}",
       "description": "Téléchargez les caractéristiques de chaque {nounOne} ainsi que la page source, au format CSV ou JSON."
+    },
+    "contact": {
+      "title": "Contacter {site}",
+      "description": "Comment signaler une caractéristique erronée, suggérer un modèle manquant ou demander le retrait d’une image de produit."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité de {site}",
+      "description": "{site} n’a ni comptes ni cookies. Ce que son hébergeur, Cloudflare, traite pour servir les pages, et ce que nous pouvons voir."
     }
   },
   "common": {
@@ -100,7 +108,9 @@
     "mainMenu": "Menu principal",
     "language": "Langue",
     "about": "À propos",
-    "data": "Données"
+    "data": "Données",
+    "contact": "Contact",
+    "privacy": "Confidentialité"
   },
   "footer": {
     "notice": "© {year} {site} · Les noms et images des produits appartiennent à leurs fabricants · <link>Demander le retrait</link>"
@@ -347,6 +357,28 @@
     "termsHeading": "Utilisation des données",
     "terms": "Utilisation libre. Merci de créditer {site} et de créer un lien vers la page de {nounOne}. Les valeurs proviennent des pages publiques des fabricants : consultez la source avant de vous y fier.",
     "columns": "Toutes les colonnes"
+  },
+  "contact": {
+    "heading": "Contact",
+    "intro": "Écrivez à <link>{email}</link>.",
+    "correction": "Une valeur erronée : indiquez la page et, si vous l’avez, la source officielle qui donne la bonne valeur.",
+    "missing": "Il manque {nounA} : indiquez-nous la marque et le modèle.",
+    "removal": "Une image ou un nom de produit à retirer : indiquez-nous la page concernée.",
+    "reuse": "Utilisation des données : inutile de demander. Créditez {site} et créez un lien vers la page de {nounOne}."
+  },
+  "privacy": {
+    "heading": "Confidentialité",
+    "intro": "{site} est un catalogue que l’on consulte : il n’y a ni comptes, ni formulaires, ni commentaires, et nous ne vendons ni ne partageons aucune information vous concernant.",
+    "browserHeading": "Ce qui reste dans votre navigateur",
+    "browser": "La recherche, les filtres et les comparaisons s’exécutent dans votre navigateur, et vos choix sont conservés uniquement dans l’adresse de la page. {site} ne dépose aucun cookie.",
+    "ageGate": "Votre réponse à la vérification d’âge est enregistrée dans votre navigateur pour que la question ne vous soit pas reposée. Elle ne quitte jamais votre appareil.",
+    "hostingHeading": "Hébergement et nombre de visites",
+    "hosting": "Le site est servi par Cloudflare. Pour livrer et protéger les pages, Cloudflare traite des données techniques telles que votre adresse IP et le type de navigateur, et peut déposer un cookie de sécurité strictement nécessaire s’il doit vérifier la présence de trafic automatisé. Nous ne voyons de Cloudflare que des totaux, par exemple le nombre de fois qu’une page a été consultée, jamais qui l’a consultée. Voir la <link>politique de confidentialité de Cloudflare</link>.",
+    "linksHeading": "Liens vers d’autres sites",
+    "links": "Chaque valeur renvoie vers la page d’où elle provient, en général celle du fabricant. Ces sites ont leurs propres politiques de confidentialité.",
+    "emailHeading": "E-mail",
+    "email": "Si vous écrivez à <link>{email}</link>, votre adresse et votre message servent uniquement à vous répondre et à corriger ce que vous signalez.",
+    "updated": "Dernière mise à jour : {date}"
   },
   "llms": {
     "pages": "Pages",
