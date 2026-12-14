@@ -90,13 +90,15 @@ weapons:
     evidence: "型号页 JSON-LD：ItemPage、Product、Brand、PropertyValue、BreadcrumbList、FAQPage"
     note: "FAQPage 2026-05-07 起不再出富结果，留着无害"
   onpage/url-and-canonical:
-    status: doing
+    status: done
     date: 2026-12-14
-    evidence: "canonical 抽样 8 页全部指向自己"
-    note: "三处待修：① http:// 首页返回 200（CF always_use_https=off）② 不带尾斜杠的网址 307 跳转（Workers 静态资源默认行为）③ www.grinderwiki.com 没有 DNS 记录，打不开"
+    evidence: "canonical 抽样 8 页全部指向自己；CF always_use_https=on 后 http://grinderwiki.com/ → 301 https；新增 www AAAA 100::（proxied）+ 跳转规则，https://www.grinderwiki.com/specs/baratza-encore/?x=1 → 301 主域名且保留查询串；尾斜杠规则后 /specs/baratza-encore → 301 /specs/baratza-encore/；robots.txt、sitemap.xml、llms.txt、IndexNow key、分享图、产品 JSON 仍 200"
+    note: "两条规则在 zone 的 http_request_dynamic_redirect 阶段：① www → 主域名 ② 路径不以 / 结尾且不含 . 的补 /；都是 301、保留查询串"
   onpage/eeat-trust-pages:
-    status: todo
-    note: "/about 有；/contact、/privacy、/terms 都是 404。AdSense 审核前提"
+    status: done
+    date: 2026-12-14
+    evidence: "线上版本 611cd497：/contact/、/privacy/ 六种语言全部 200，页脚有 About · Data · Contact · Privacy，sitemap 1266 → 1278；联系页 ContactPage、隐私页 WebPage 结构化数据；手机 390px 无横向溢出"
+    note: "/terms 没做：站点不收用户内容、不卖东西，数据使用条款已写在 /data/。开广告（M7）时隐私页要补广告与 cookie 段落并加 Cookie 同意弹窗"
   onpage/titles-meta-ctr:
     status: todo
     note: "Bing 近 28 天 871 次展示、23 次点击（CTR 2.6%），型号页平均排名 4～7；要等 GSC 数据按页面改写"
@@ -185,13 +187,15 @@ weapons:
     note: "站点定位零返利（关于页与 README 写明）"
   monetize/adsense:
     status: todo
-    note: "模板 M7 广告位未开始；先补信任页"
+    note: "模板 M7 广告位未开始；信任页（关于、联系、隐私）已齐"
 
 metrics:
   as_of: 2026-12-14
-  gsc_clicks_28d: 15 # 用户 12-07 截图：11-08～12-05
-  gsc_impressions_28d: 2661 # 同上，平均排名 19.4
-  gsc_indexed_pages: 68 # 同上；已发现未编入 139、已抓取未编入 6
+  gsc_clicks_28d: 28 # 用户 12-14 截图，约 11-14～12-12；上一张（11-08～12-05）是 15
+  gsc_impressions_28d: 4005 # 上一张 2661；日展示 12-07 约 120 → 12-10 约 245 → 12-12 约 520
+  gsc_ctr_28d: 0.007
+  gsc_avg_position_28d: 21.8 # 上一张 19.4；外语新页刚进来排名靠后，拉低了平均
+  gsc_indexed_pages: 68 # 12-07 截图；12-14 没有新的收录截图
   bing_impressions_28d: 871 # 11-14～12-12
   bing_clicks_28d: 23
   bing_indexed_pages: 1198 # GetCrawlStats InIndex，2026-12-13
