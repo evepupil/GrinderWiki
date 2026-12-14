@@ -56,3 +56,6 @@ apps/site/src/data/
 apps/site/public/products/
 apps/site/public/brand-marks/
 apps/site/public/icon.svg
+
+# 增长记录在 GrowthPipe 的 sites/<域名>/，这里只是本机链接，不进仓库
+/growth
