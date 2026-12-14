@@ -1,0 +1,210 @@
+{
+  "host": "grinderwiki.com",
+  "sitemap_urls": 1266,
+  "counts": {
+    "严重": 0,
+    "警告": 5,
+    "提示": 8
+  },
+  "issues": [
+    {
+      "severity": "警告",
+      "area": "https",
+      "message": "http:// 首页返回 200，应 301/308 到 https",
+      "detail": "",
+      "group": ""
+    },
+    {
+      "severity": "提示",
+      "area": "IndexNow",
+      "message": "没有 key，跳过 key 文件检查",
+      "detail": "",
+      "group": ""
+    },
+    {
+      "severity": "提示",
+      "area": "结构化数据",
+      "message": "FAQPage 自 2026-05-07 起不再出富结果，留着无害但没有收益",
+      "detail": "https://grinderwiki.com/de/specs/comandante-x25-trailmaster-tigershark/",
+      "group": ""
+    },
+    {
+      "severity": "提示",
+      "area": "结构化数据",
+      "message": "FAQPage 自 2026-05-07 起不再出富结果，留着无害但没有收益",
+      "detail": "https://grinderwiki.com/fr/specs/eureka-mignon-stark-w/",
+      "group": ""
+    },
+    {
+      "severity": "提示",
+      "area": "结构化数据",
+      "message": "FAQPage 自 2026-05-07 起不再出富结果，留着无害但没有收益",
+      "detail": "https://grinderwiki.com/es/specs/mahlkonig-x54/",
+      "group": ""
+    },
+    {
+      "severity": "提示",
+      "area": "结构化数据",
+      "message": "FAQPage 自 2026-05-07 起不再出富结果，留着无害但没有收益",
+      "detail": "https://grinderwiki.com/es/specs/timemore-whirly-01s/",
+      "group": ""
+    },
+    {
+      "severity": "提示",
+      "area": "RSS",
+      "message": "没找到 RSS / Atom",
+      "detail": "",
+      "group": ""
+    },
+    {
+      "severity": "警告",
+      "area": "信任页",
+      "message": "没找到「联系」页（试了 /contact、/contact-us）",
+      "detail": "",
+      "group": ""
+    },
+    {
+      "severity": "警告",
+      "area": "信任页",
+      "message": "没找到「隐私」页（试了 /privacy、/privacy-policy）",
+      "detail": "",
+      "group": ""
+    },
+    {
+      "severity": "警告",
+      "area": "信任页",
+      "message": "没找到「条款」页（试了 /terms、/terms-of-service、/terms-and-conditions）",
+      "detail": "",
+      "group": ""
+    },
+    {
+      "severity": "警告",
+      "area": "跳转",
+      "message": "7 个抽样页面：末尾斜杠另一种写法返回 307（307 是临时跳转，应改成 301 或 308）",
+      "detail": "https://grinderwiki.com/de/、https://grinderwiki.com/de/specs/comandante-x25-trailmaster-tigershark/、https://grinderwiki.com/fr/specs/eureka-mignon-stark-w/ 等 7 处",
+      "group": ""
+    },
+    {
+      "severity": "提示",
+      "area": "描述",
+      "message": "3 个抽样页面：description 长度不在 70-160 个字符内",
+      "detail": "https://grinderwiki.com/de/、https://grinderwiki.com/ja/brands/kitchenaid/、https://grinderwiki.com/zh/rankings/fastest-electric/",
+      "group": ""
+    },
+    {
+      "severity": "提示",
+      "area": "标题",
+      "message": "1 个抽样页面：title 长度不在 10-60 个字符内",
+      "detail": "https://grinderwiki.com/de/specs/comandante-x25-trailmaster-tigershark/",
+      "group": ""
+    }
+  ],
+  "facts": {
+    "robots.txt": {
+      "状态码": "200",
+      "Sitemap 行数": "1",
+      "被 robots 挡住的 AI 爬虫": "无",
+      "未被挡的 AI 爬虫": "GPTBot、ClaudeBot、PerplexityBot、OAI-SearchBot、Claude-SearchBot、ChatGPT-User、Google-Extended、CCBot、Applebot-Extended、Bytespider"
+    },
+    "站点地图": {
+      "地图文件": "https://grinderwiki.com/sitemap.xml",
+      "URL 数": "1266",
+      "lastmod 不同取值数": "4"
+    },
+    "AI 友好文件": {
+      "llms.txt": "200",
+      "llms-full.txt": "200"
+    },
+    "IndexNow": {
+      "key": "没给 key（growth.yaml 的 identity.indexnow_key 或 --indexnow-key），未检查"
+    },
+    "首页": {
+      "统计脚本": "Cloudflare Web Analytics",
+      "Google 验证 meta": "无（DNS 验证查不出来）",
+      "Bing 验证 meta": "无（CNAME 验证或 GSC 导入查不出来）"
+    },
+    "RSS": {
+      "地址": "没找到"
+    },
+    "信任页": {
+      "关于": "/about",
+      "联系": "没找到",
+      "隐私": "没找到",
+      "条款": "没找到"
+    },
+    "AI 爬虫 UA 对比（仅供参考）": {
+      "普通浏览器 UA": "200",
+      "GPTBot": "200",
+      "ClaudeBot": "200",
+      "PerplexityBot": "200",
+      "OAI-SearchBot": "200",
+      "Claude-SearchBot": "200"
+    }
+  },
+  "pages": [
+    {
+      "url": "https://grinderwiki.com/",
+      "status": 200,
+      "variant_url": null,
+      "variant_status": null,
+      "title": "Grinder Wiki · Coffee grinder specs",
+      "canonical": "https://grinderwiki.com/"
+    },
+    {
+      "url": "https://grinderwiki.com/de/",
+      "status": 200,
+      "variant_url": "https://grinderwiki.com/de",
+      "variant_status": 307,
+      "title": "Grinder Wiki · Technische Daten zu Kaffeemühlen",
+      "canonical": "https://grinderwiki.com/de/"
+    },
+    {
+      "url": "https://grinderwiki.com/de/specs/comandante-x25-trailmaster-tigershark/",
+      "status": 200,
+      "variant_url": "https://grinderwiki.com/de/specs/comandante-x25-trailmaster-tigershark",
+      "variant_status": 307,
+      "title": "Comandante X25 Trailmaster Forest: technische Daten · Grinder Wiki",
+      "canonical": "https://grinderwiki.com/de/specs/comandante-x25-trailmaster-tigershark/"
+    },
+    {
+      "url": "https://grinderwiki.com/fr/specs/eureka-mignon-stark-w/",
+      "status": 200,
+      "variant_url": "https://grinderwiki.com/fr/specs/eureka-mignon-stark-w",
+      "variant_status": 307,
+      "title": "Eureka Mignon Stark W : caractéristiques · Grinder Wiki",
+      "canonical": "https://grinderwiki.com/fr/specs/eureka-mignon-stark-w/"
+    },
+    {
+      "url": "https://grinderwiki.com/es/specs/mahlkonig-x54/",
+      "status": 200,
+      "variant_url": "https://grinderwiki.com/es/specs/mahlkonig-x54",
+      "variant_status": 307,
+      "title": "Mahlkönig X54: especificaciones · Grinder Wiki",
+      "canonical": "https://grinderwiki.com/es/specs/mahlkonig-x54/"
+    },
+    {
+      "url": "https://grinderwiki.com/es/specs/timemore-whirly-01s/",
+      "status": 200,
+      "variant_url": "https://grinderwiki.com/es/specs/timemore-whirly-01s",
+      "variant_status": 307,
+      "title": "Timemore Whirly 01S: especificaciones · Grinder Wiki",
+      "canonical": "https://grinderwiki.com/es/specs/timemore-whirly-01s/"
+    },
+    {
+      "url": "https://grinderwiki.com/ja/brands/kitchenaid/",
+      "status": 200,
+      "variant_url": "https://grinderwiki.com/ja/brands/kitchenaid",
+      "variant_status": 307,
+      "title": "KitchenAidのコーヒーグラインダー · Grinder Wiki",
+      "canonical": "https://grinderwiki.com/ja/brands/kitchenaid/"
+    },
+    {
+      "url": "https://grinderwiki.com/zh/rankings/fastest-electric/",
+      "status": 200,
+      "variant_url": "https://grinderwiki.com/zh/rankings/fastest-electric",
+      "variant_status": 307,
+      "title": "研磨速度最快的电动磨豆机 · Grinder Wiki",
+      "canonical": "https://grinderwiki.com/zh/rankings/fastest-electric/"
+    }
+  ]
+}

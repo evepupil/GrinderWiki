@@ -1,6 +1,7 @@
 node_modules
 pnpm-lock.yaml
 docs
+growth
 artifacts
 backups
 sites

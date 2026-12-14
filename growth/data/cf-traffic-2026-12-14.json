@@ -1,0 +1,186 @@
+{
+  "domain": "grinderwiki.com",
+  "auth": "CLOUDFLARE_API_TOKEN",
+  "rows": [
+    {
+      "date": "2026-11-15",
+      "requests": 3597,
+      "page_views": 1243,
+      "uniques": 1397
+    },
+    {
+      "date": "2026-11-16",
+      "requests": 4948,
+      "page_views": 1427,
+      "uniques": 1619
+    },
+    {
+      "date": "2026-11-17",
+      "requests": 3834,
+      "page_views": 1180,
+      "uniques": 656
+    },
+    {
+      "date": "2026-11-18",
+      "requests": 2852,
+      "page_views": 1275,
+      "uniques": 1219
+    },
+    {
+      "date": "2026-11-19",
+      "requests": 2677,
+      "page_views": 811,
+      "uniques": 931
+    },
+    {
+      "date": "2026-11-20",
+      "requests": 4107,
+      "page_views": 1124,
+      "uniques": 925
+    },
+    {
+      "date": "2026-11-21",
+      "requests": 3528,
+      "page_views": 1192,
+      "uniques": 1154
+    },
+    {
+      "date": "2026-11-22",
+      "requests": 4117,
+      "page_views": 1219,
+      "uniques": 1023
+    },
+    {
+      "date": "2026-11-23",
+      "requests": 3710,
+      "page_views": 1172,
+      "uniques": 1048
+    },
+    {
+      "date": "2026-11-24",
+      "requests": 2521,
+      "page_views": 594,
+      "uniques": 701
+    },
+    {
+      "date": "2026-11-25",
+      "requests": 3351,
+      "page_views": 919,
+      "uniques": 848
+    },
+    {
+      "date": "2026-11-26",
+      "requests": 4697,
+      "page_views": 1680,
+      "uniques": 1128
+    },
+    {
+      "date": "2026-11-27",
+      "requests": 3437,
+      "page_views": 1213,
+      "uniques": 1085
+    },
+    {
+      "date": "2026-11-28",
+      "requests": 8855,
+      "page_views": 2159,
+      "uniques": 1385
+    },
+    {
+      "date": "2026-11-29",
+      "requests": 5567,
+      "page_views": 3072,
+      "uniques": 1039
+    },
+    {
+      "date": "2026-11-30",
+      "requests": 5168,
+      "page_views": 1294,
+      "uniques": 969
+    },
+    {
+      "date": "2026-12-01",
+      "requests": 3552,
+      "page_views": 702,
+      "uniques": 763
+    },
+    {
+      "date": "2026-12-02",
+      "requests": 2623,
+      "page_views": 1080,
+      "uniques": 810
+    },
+    {
+      "date": "2026-12-03",
+      "requests": 2142,
+      "page_views": 747,
+      "uniques": 819
+    },
+    {
+      "date": "2026-12-04",
+      "requests": 2485,
+      "page_views": 805,
+      "uniques": 805
+    },
+    {
+      "date": "2026-12-05",
+      "requests": 6112,
+      "page_views": 1145,
+      "uniques": 978
+    },
+    {
+      "date": "2026-12-06",
+      "requests": 4172,
+      "page_views": 1201,
+      "uniques": 963
+    },
+    {
+      "date": "2026-12-07",
+      "requests": 13757,
+      "page_views": 11005,
+      "uniques": 1010
+    },
+    {
+      "date": "2026-12-08",
+      "requests": 11214,
+      "page_views": 2745,
+      "uniques": 1767
+    },
+    {
+      "date": "2026-12-09",
+      "requests": 8082,
+      "page_views": 1410,
+      "uniques": 804
+    },
+    {
+      "date": "2026-12-10",
+      "requests": 8663,
+      "page_views": 3635,
+      "uniques": 965
+    },
+    {
+      "date": "2026-12-11",
+      "requests": 5301,
+      "page_views": 2722,
+      "uniques": 1280
+    },
+    {
+      "date": "2026-12-12",
+      "requests": 8341,
+      "page_views": 5934,
+      "uniques": 2065
+    },
+    {
+      "date": "2026-12-13",
+      "requests": 6996,
+      "page_views": 4138,
+      "uniques": 3095
+    },
+    {
+      "date": "2026-12-14",
+      "requests": 1363,
+      "page_views": 1013,
+      "uniques": 941
+    }
+  ]
+}
