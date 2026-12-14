@@ -1302,9 +1302,14 @@ export function testI18n(code = "en", extra?: MessageTree): I18n {
   return createI18n({ site: testSite, locale: localeByCode(testSite.config, code), messages });
 }
 
-/** 定了正式域名的样例站点：完整网址、站点地图、数据文件的测试用。 */
-export function testI18nAt(origin: string, code = "en"): I18n {
-  const site = createSiteModel(withTermSlugs({ ...testSpec, site: { ...testSpec.site, origin } }));
+/** 改了站点配置里几项的样例站点（例如填了联系邮箱、开了年龄确认）。 */
+export function testI18nWithSite(overrides: Partial<SiteSpec["site"]>, code = "en"): I18n {
+  const site = createSiteModel(withTermSlugs({ ...testSpec, site: { ...testSpec.site, ...overrides } }));
   const messages = mergeMessages(templateMessages as MessageTree, testSiteMessages);
   return createI18n({ site, locale: localeByCode(site.config, code), messages });
+}
+
+/** 定了正式域名的样例站点：完整网址、站点地图、数据文件的测试用。 */
+export function testI18nAt(origin: string, code = "en"): I18n {
+  return testI18nWithSite({ origin }, code);
 }

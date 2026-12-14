@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { JsonLd } from "@/components/site/json-ld";
+import { ProseFootnote, ProsePage, ProseSection, proseLinkClass } from "@/components/site/prose-page";
 import { loadBrands, loadProducts } from "@/lib/catalog/data";
 import { paramName } from "@/lib/catalog/parameters";
 import { absoluteUrl } from "@/lib/i18n/paths";
@@ -22,19 +22,6 @@ export function aboutMetadata(locale?: string): Metadata {
     description: i18n.t("meta.about.description"),
     path: "/about/",
   });
-}
-
-const linkClass = "underline underline-offset-2 hover:text-foreground";
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="mt-10">
-      <h2 id={id} className="text-xl font-semibold tracking-[-0.01em] md:text-[22px]">
-        {title}
-      </h2>
-      <p className="mt-3 leading-relaxed">{children}</p>
-    </section>
-  );
 }
 
 function AboutStructuredData({ i18n, intro, updated }: { i18n: I18n; intro: string; updated: string | null }) {
@@ -98,64 +85,59 @@ export function AboutPage({ locale }: { locale?: string }) {
   const email = i18n.site.config.contactEmail;
   const intro = i18n.t("about.intro", { products: products.length, brands: brands.length });
   return (
-    <div className="mx-auto max-w-[1168px] px-5 pt-6 pb-16 md:px-6">
+    <ProsePage heading={i18n.t("about.heading")}>
       <AboutStructuredData i18n={i18n} intro={intro} updated={updated} />
-      <div className="max-w-2xl">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em]">{i18n.t("about.heading")}</h1>
-        <p className="mt-4 text-lg leading-relaxed">{intro}</p>
-        <Section id="about-sources" title={i18n.t("about.sourcesHeading")}>
-          {i18n.t("about.sources")}
-        </Section>
-        <Section id="about-checking" title={i18n.t("about.checkingHeading")}>
-          {i18n.t("about.checking")}
-        </Section>
-        <Section id="about-not-here" title={i18n.t("about.notHereHeading")}>
-          {i18n.t("about.notHere")}
-        </Section>
-        {email === null ? null : (
-          <Section id="about-contact" title={i18n.t("about.contactHeading")}>
-            {rich(
-              i18n,
-              "about.contact",
-              { email },
-              {
-                link: (content) => (
-                  <a href={`mailto:${email}`} className={linkClass}>
-                    {content}
-                  </a>
-                ),
-              },
-            )}
-          </Section>
-        )}
-        <Section id="about-data" title={i18n.t("about.dataHeading")}>
+      <p className="mt-4 text-lg leading-relaxed">{intro}</p>
+      <ProseSection id="about-sources" title={i18n.t("about.sourcesHeading")}>
+        {i18n.t("about.sources")}
+      </ProseSection>
+      <ProseSection id="about-checking" title={i18n.t("about.checkingHeading")}>
+        {i18n.t("about.checking")}
+      </ProseSection>
+      <ProseSection id="about-not-here" title={i18n.t("about.notHereHeading")}>
+        {i18n.t("about.notHere")}
+      </ProseSection>
+      {email === null ? null : (
+        <ProseSection id="about-contact" title={i18n.t("about.contactHeading")}>
           {rich(
             i18n,
-            "about.data",
-            {},
+            "about.contact",
+            { email },
             {
-              full: (content) => (
-                <a href="/llms-full.txt" className={linkClass}>
-                  {content}
-                </a>
-              ),
-              summary: (content) => (
-                <a href="/llms.txt" className={linkClass}>
-                  {content}
-                </a>
-              ),
-              download: (content) => (
-                <a href={i18n.path("/data/")} className={linkClass}>
+              link: (content) => (
+                <a href={`mailto:${email}`} className={proseLinkClass}>
                   {content}
                 </a>
               ),
             },
           )}
-        </Section>
-        {updated === null ? null : (
-          <p className="mt-10 text-sm text-muted-foreground">{i18n.t("about.updated", { date: i18n.date(updated) })}</p>
+        </ProseSection>
+      )}
+      <ProseSection id="about-data" title={i18n.t("about.dataHeading")}>
+        {rich(
+          i18n,
+          "about.data",
+          {},
+          {
+            full: (content) => (
+              <a href="/llms-full.txt" className={proseLinkClass}>
+                {content}
+              </a>
+            ),
+            summary: (content) => (
+              <a href="/llms.txt" className={proseLinkClass}>
+                {content}
+              </a>
+            ),
+            download: (content) => (
+              <a href={i18n.path("/data/")} className={proseLinkClass}>
+                {content}
+              </a>
+            ),
+          },
         )}
-      </div>
-    </div>
+      </ProseSection>
+      {updated === null ? null : <ProseFootnote>{i18n.t("about.updated", { date: i18n.date(updated) })}</ProseFootnote>}
+    </ProsePage>
   );
 }

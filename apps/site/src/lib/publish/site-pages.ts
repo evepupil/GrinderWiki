@@ -5,13 +5,27 @@ import { buildRankings } from "@/lib/catalog/rankings";
 import { productCheckedAt } from "@/lib/catalog/sources";
 import type { Product } from "@/lib/catalog/types";
 import type { I18n } from "@/lib/i18n/translator";
+import { PRIVACY_UPDATED } from "@/lib/site/privacy";
 
 // 全站要给搜索引擎的页面：路径（不带语言前缀）和这一页内容最近核对的日期。站点地图、IndexNow 用它。
 // 页面清单和各页面的 generateStaticParams 同一套算法（产品、品牌、国家、排行、术语）；两边对不上时，
 // 发布前体检会查出站点地图里有打不开的网址、或者有网页没进站点地图。对比页只在浏览器里按网址出内容，不收录。
+// 联系页只在站点填了联系邮箱时才有内容，没填就不列（页面本身显示 404）。
 
 export type PageKind =
-  "home" | "product" | "brands" | "brand" | "country" | "rankings" | "ranking" | "glossary" | "term" | "about" | "data";
+  | "home"
+  | "product"
+  | "brands"
+  | "brand"
+  | "country"
+  | "rankings"
+  | "ranking"
+  | "glossary"
+  | "term"
+  | "about"
+  | "data"
+  | "contact"
+  | "privacy";
 
 export interface SitePage {
   /** 默认语言的网址路径，例如 /specs/baratza-encore/。 */
@@ -51,5 +65,7 @@ export function sitePages(i18n: I18n, products: readonly Product[], brands: read
     ...glossaryTerms(i18n).map((term) => page(`/glossary/${term.slug}/`, "term")),
     page("/about/", "about"),
     page("/data/", "data"),
+    ...(i18n.site.config.contactEmail === null ? [] : [page("/contact/", "contact", null)]),
+    page("/privacy/", "privacy", PRIVACY_UPDATED),
   ];
 }

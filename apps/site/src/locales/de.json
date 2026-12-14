@@ -82,6 +82,14 @@
     "data": {
       "title": "Daten von {site} herunterladen",
       "description": "Alle technischen Daten je {nounOne} samt Quellseite als CSV oder JSON herunterladen."
+    },
+    "contact": {
+      "title": "{site} kontaktieren",
+      "description": "So melden Sie falsche technische Daten, schlagen fehlende Modelle vor oder bitten um die Entfernung eines Produktbilds."
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung von {site}",
+      "description": "{site} hat keine Konten und setzt keine Cookies. Was der Hoster Cloudflare zur Auslieferung der Seiten verarbeitet und was wir einsehen können."
     }
   },
   "common": {
@@ -100,7 +108,9 @@
     "mainMenu": "Hauptmenü",
     "language": "Sprache",
     "about": "Über uns",
-    "data": "Daten"
+    "data": "Daten",
+    "contact": "Kontakt",
+    "privacy": "Datenschutz"
   },
   "footer": {
     "notice": "© {year} {site} · Produktnamen und Bilder sind Eigentum der jeweiligen Hersteller · <link>Entfernung beantragen</link>"
@@ -361,6 +371,28 @@
     "termsHeading": "Datennutzung",
     "terms": "Kostenlos nutzbar. Bitte {site} als Quelle nennen und auf die jeweilige {nounOne}-Seite verlinken. Die Werte stammen von öffentlichen Herstellerseiten. Prüfen Sie daher den Quelllink, bevor Sie sich darauf verlassen.",
     "columns": "Alle Spalten"
+  },
+  "contact": {
+    "heading": "Kontakt",
+    "intro": "Schreiben Sie an <link>{email}</link>.",
+    "correction": "Falscher Wert: Senden Sie uns die Seite und, falls vorhanden, die offizielle Quelle mit dem richtigen Wert.",
+    "missing": "Es fehlt {nounA}: Nennen Sie uns Marke und Modell.",
+    "removal": "Produktbild oder Name soll entfernt werden: Teilen Sie uns mit, um welche Seite es geht.",
+    "reuse": "Nutzung der Daten: Eine Anfrage ist nicht nötig. Nennen Sie {site} als Quelle und verlinken Sie die jeweilige {nounOne}-Seite."
+  },
+  "privacy": {
+    "heading": "Datenschutz",
+    "intro": "{site} ist ein Katalog zum Nachschlagen: Es gibt keine Konten, Formulare oder Kommentare, und wir verkaufen oder teilen keine Informationen über Sie.",
+    "browserHeading": "Was in Ihrem Browser bleibt",
+    "browser": "Suche, Filter und Vergleiche laufen in Ihrem Browser, und Ihre Auswahl wird nur in der Seitenadresse gespeichert. {site} setzt keine Cookies.",
+    "ageGate": "Ihre Antwort auf die Altersabfrage wird in Ihrem Browser gespeichert, damit Sie nicht erneut gefragt werden. Sie verlässt Ihr Gerät niemals.",
+    "hostingHeading": "Hosting und Besuchszahlen",
+    "hosting": "Die Website wird von Cloudflare ausgeliefert. Um die Seiten bereitzustellen und zu schützen, verarbeitet Cloudflare technische Daten wie Ihre IP-Adresse und Ihren Browsertyp und setzt gegebenenfalls ein unbedingt erforderliches Sicherheits-Cookie, wenn es automatisierten Datenverkehr prüfen muss. Von Cloudflare sehen wir nur Gesamtzahlen, etwa wie oft eine Seite aufgerufen wurde, nie aber, wer sie aufgerufen hat. Siehe die <link>Datenschutzerklärung von Cloudflare</link>.",
+    "linksHeading": "Links zu anderen Websites",
+    "links": "Jeder Wert verlinkt auf die Seite, von der er stammt, meist die des Herstellers. Diese Websites haben eigene Datenschutzerklärungen.",
+    "emailHeading": "E-Mail",
+    "email": "Wenn Sie an <link>{email}</link> schreiben, werden Ihre Adresse und Ihre Nachricht nur verwendet, um zu antworten und das von Ihnen Gemeldete zu korrigieren.",
+    "updated": "Zuletzt aktualisiert am {date}"
   },
   "llms": {
     "pages": "Seiten",
