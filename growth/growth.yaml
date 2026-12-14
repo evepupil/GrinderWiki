@@ -145,10 +145,9 @@ weapons:
 
   # ===== 外链 =====
   links/dataset-publishing:
-    status: doing
-    date: 2026-12-09
-    evidence: "GitHub Release data-2026.12.09，7 个资产文件"
-    note: "Kaggle、Hugging Face 未发：缺 HF_TOKEN、KAGGLE_USERNAME/KAGGLE_KEY"
+    status: done
+    date: 2026-12-14
+    evidence: "GitHub Release data-2026.12.09；另一路发布（记录在 growth/data/dataset-state.json、dataset-publish-2026-12-14.md）已上线 https://github.com/evepupil/coffee-grinder-specs、https://huggingface.co/datasets/evepupil/coffee-grinder-specs、https://www.kaggle.com/datasets/yeton92479/coffee-grinder-specs，三处 200，HF 说明页链回 grinderwiki.com/data/ 和型号页"
   links/awesome-lists:
     status: todo
     note: "候选：psanders/awesome-coffee（78★，2026-07 仍有提交）"
