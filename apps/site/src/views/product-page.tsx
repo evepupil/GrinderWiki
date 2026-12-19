@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ProductView } from "@/features/product/product-view";
 import { loadBrands, loadCountryPageCodes, loadProducts } from "@/lib/catalog/data";
 import { productName } from "@/lib/catalog/specs";
-import { productSubtitle, summaryLine } from "@/lib/catalog/summary";
+import { productSubtitle, productVars, summaryLine } from "@/lib/catalog/summary";
 import { productJsonPath, productMarkdownPath } from "@/lib/publish/product-files";
 import { shareImagePath } from "@/lib/publish/share-images";
 import { getI18n } from "@/lib/site/load";
@@ -22,7 +22,7 @@ export function productMetadata(locale: string | undefined, slug: string): Metad
   if (product === undefined) return {};
   // 搜索结果里的标题和一句摘要，都由参数生成（功能 12.6）。
   return pageMetadata(i18n, {
-    title: i18n.t("meta.product.title", { name: productName(product) }),
+    title: i18n.t("meta.product.title", productVars(i18n, product)),
     description: i18n.t("meta.product.description", {
       subtitle: productSubtitle(i18n, product),
       summary: summaryLine(i18n, product),
