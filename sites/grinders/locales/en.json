@@ -12,14 +12,21 @@
       "description": "Compare coffee grinder specs — burr size, weight, capacity and adjustment — with links to official sources."
     },
     "brands": {
-      "description": "Every coffee grinder brand we list, grouped by the country the brand is based in."
+      "title": "Coffee grinder brands by country & specs",
+      "description": "Every coffee grinder brand we list, grouped by country — official specs, burr sizes and links to manufacturer sources."
+    },
+    "product": {
+      "title": "{name} specs{has_burr_diameter, select, yes { ({burr_diameter_short} burrs)} other {}}"
     },
     "brand": {
       "description": "Specs for {count} {brand} coffee {count, plural, one {grinder} other {grinders}}{hasCountry, select, yes { from {country}} other {}}, with links to official sources."
     },
     "country": {
-      "title": "Coffee grinders from {country}",
-      "description": "Specs for {count} coffee grinders from brands based in {country}: {brands}."
+      "title": "Coffee grinders & brands from {country}",
+      "description": "Compare {count} coffee grinders from brands based in {country}: {brands}. Official burr sizes, weights and source links."
+    },
+    "about": {
+      "title": "About — sources & methodology"
     },
     "compare": {
       "description": "Compare coffee grinder specs side by side, with links to official sources."
@@ -37,6 +44,12 @@
   },
   "catalog": {
     "heading": "Coffee grinder specifications"
+  },
+  "brands": {
+    "heading": "Coffee grinder brands"
+  },
+  "country": {
+    "heading": "Coffee grinders & brands from {country}"
   },
   "groups": {
     "basics": "Basics",

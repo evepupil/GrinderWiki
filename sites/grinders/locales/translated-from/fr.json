@@ -12,14 +12,15 @@
       "description": "6c9e97d2e1"
     },
     "brands": {
-      "description": "99db9af788"
+      "description": "4f8cae19fb",
+      "title": "b538f969b2"
     },
     "brand": {
       "description": "922af1bb4f"
     },
     "country": {
-      "title": "6701c989bb",
-      "description": "e1b452f192"
+      "title": "0e8e7cffa9",
+      "description": "61fd096d29"
     },
     "compare": {
       "description": "e90cf1abde"
@@ -33,6 +34,12 @@
     },
     "rankings": {
       "description": "e78854f70b"
+    },
+    "product": {
+      "title": "54483cbb01"
+    },
+    "about": {
+      "title": "435da8ad22"
     }
   },
   "catalog": {
@@ -583,5 +590,11 @@
   },
   "about": {
     "notHere": "cf60a5395f"
+  },
+  "brands": {
+    "heading": "4b7d3835d2"
+  },
+  "country": {
+    "heading": "0e8e7cffa9"
   }
 }
