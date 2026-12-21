@@ -83,4 +83,13 @@ describe("parseSite", () => {
       expect(() => parseSite({ ...site, githubRepo: invalid })).toThrow(InputError);
     }
   });
+
+  it("takes an optional GA4 measurement ID", () => {
+    expect(parseSite(site)).not.toHaveProperty("gaMeasurementId");
+    expect(parseSite({ ...site, gaMeasurementId: "G-XXHHCDLNK5" }).gaMeasurementId).toBe("G-XXHHCDLNK5");
+
+    for (const invalid of ["", "UA-123456-1", "g-xxhhcdlnk5", "G-123", "G-XXHH CDLN", "GTM-XXXXXXX", 123]) {
+      expect(() => parseSite({ ...site, gaMeasurementId: invalid })).toThrow(InputError);
+    }
+  });
 });

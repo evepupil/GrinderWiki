@@ -56,6 +56,13 @@ const siteSchema = z
         message: "GitHub 仓库不要带 .git 后缀，直接写 用户名/仓库名",
       })
       .optional(),
+    /** Google Analytics 4 衡量 ID，格式为 G-XXXXXXXXXX；不写时不加载统计脚本。 */
+    gaMeasurementId: z
+      .string()
+      .regex(/^G-[A-Z0-9]{6,20}$/, {
+        message: "GA4 衡量 ID 要写成 G- 开头加 6～20 位大写字母或数字，例如 G-XXXXXXXXXX",
+      })
+      .optional(),
   })
   .strict()
   .superRefine((site, context) => {
@@ -88,7 +95,7 @@ const siteSchema = z
 export function parseSite(input: unknown): SiteConfig {
   const parsed = siteSchema.safeParse(input);
   if (!parsed.success) throw new InputError(issuesFromZod(parsed.error));
-  const { locales, workerName, origin, ageGate, githubRepo, ...base } = parsed.data;
+  const { locales, workerName, origin, ageGate, githubRepo, gaMeasurementId, ...base } = parsed.data;
   return {
     ...base,
     // 正式域名统一不带结尾的斜杠，拼网址时直接接路径。
@@ -100,6 +107,7 @@ export function parseSite(input: unknown): SiteConfig {
     ...(workerName === undefined ? {} : { workerName }),
     ...(ageGate === undefined ? {} : { ageGate }),
     ...(githubRepo === undefined ? {} : { githubRepo }),
+    ...(gaMeasurementId === undefined ? {} : { gaMeasurementId }),
   };
 }
 
