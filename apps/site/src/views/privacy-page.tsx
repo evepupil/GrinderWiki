@@ -5,7 +5,7 @@ import { rich } from "@/lib/i18n/rich";
 import type { I18n } from "@/lib/i18n/translator";
 import { ldUrl, organizationId, websiteId } from "@/lib/publish/structured-data";
 import { getI18n } from "@/lib/site/load";
-import { CLOUDFLARE_PRIVACY_URL, PRIVACY_UPDATED } from "@/lib/site/privacy";
+import { CLOUDFLARE_PRIVACY_URL, GOOGLE_PRIVACY_URL, PRIVACY_UPDATED } from "@/lib/site/privacy";
 import { pageMetadata } from "./page-metadata";
 
 // 隐私页（/privacy/，页面清单 15，功能 20 的隐私政策部分）：照网站实际做的事写——没有账号、表单和评论，
@@ -44,27 +44,46 @@ export function PrivacyPage({ locale }: { locale?: string }) {
   const i18n = getI18n(locale);
   const config = i18n.site.config;
   const email = config.contactEmail;
+  const hasAnalytics = config.gaMeasurementId !== undefined;
   return (
     <ProsePage heading={i18n.t("privacy.heading")}>
       <PrivacyStructuredData i18n={i18n} />
       <p className="mt-4 text-lg leading-relaxed">{i18n.t("privacy.intro")}</p>
       <ProseSection id="privacy-browser" title={i18n.t("privacy.browserHeading")} as="div">
-        <p>{i18n.t("privacy.browser")}</p>
+        <p>{i18n.t(hasAnalytics ? "privacy.browserAnalytics" : "privacy.browser")}</p>
         {config.ageGate === true ? <p className="mt-3">{i18n.t("privacy.ageGate")}</p> : null}
       </ProseSection>
-      <ProseSection id="privacy-hosting" title={i18n.t("privacy.hostingHeading")}>
-        {rich(
-          i18n,
-          "privacy.hosting",
-          {},
-          {
-            link: (content) => (
-              <a href={CLOUDFLARE_PRIVACY_URL} className={proseLinkClass} rel="noopener">
-                {content}
-              </a>
-            ),
-          },
-        )}
+      <ProseSection id="privacy-hosting" title={i18n.t("privacy.hostingHeading")} as="div">
+        <p>
+          {rich(
+            i18n,
+            "privacy.hosting",
+            {},
+            {
+              link: (content) => (
+                <a href={CLOUDFLARE_PRIVACY_URL} className={proseLinkClass} rel="noopener">
+                  {content}
+                </a>
+              ),
+            },
+          )}
+        </p>
+        {hasAnalytics ? (
+          <p className="mt-3">
+            {rich(
+              i18n,
+              "privacy.analytics",
+              {},
+              {
+                link: (content) => (
+                  <a href={GOOGLE_PRIVACY_URL} className={proseLinkClass} rel="noopener">
+                    {content}
+                  </a>
+                ),
+              },
+            )}
+          </p>
+        ) : null}
       </ProseSection>
       <ProseSection id="privacy-links" title={i18n.t("privacy.linksHeading")}>
         {i18n.t("privacy.links")}

@@ -34,6 +34,11 @@ const siteConfigSchema = z.object({
   ageGate: z.boolean().optional(),
   /** 数据集发布到的 GitHub 仓库（用户名/仓库名）。 */
   githubRepo: z.string().optional(),
+  /** Google Analytics 4 衡量 ID（G-XXXXXXXXXX）；不写时不加载。 */
+  gaMeasurementId: z
+    .string()
+    .regex(/^G-[A-Z0-9]{6,20}$/)
+    .optional(),
 });
 
 /** 品类定义里的参数：类型、存储单位、可选值、格式要求（来自 category.json）。 */

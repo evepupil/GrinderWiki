@@ -8,6 +8,7 @@ import type { SearchItem } from "@/components/site/search-pill";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { loadProducts } from "@/lib/catalog/data";
 import { SiteProvider } from "@/lib/i18n/provider";
+import { gaInitScript, gaScriptUrl } from "@/lib/site/analytics";
 import { clientSiteProps, getI18n } from "@/lib/site/load";
 import "@/app/globals.css";
 
@@ -52,6 +53,7 @@ export function RootDocument({ locale, children }: { locale?: string; children: 
 
   // 年龄确认（功能 16.10）：小脚本会在 <html> 上加 data-age-gate，开了的站让 React 接管时不计较这一处不同。
   const ageGate = config.ageGate === true;
+  const gaMeasurementId = config.gaMeasurementId;
 
   return (
     <html
@@ -60,6 +62,13 @@ export function RootDocument({ locale, children }: { locale?: string; children: 
       style={accent}
       suppressHydrationWarning={ageGate}
     >
+      {gaMeasurementId === undefined ? null : (
+        // eslint-disable-next-line @next/next/no-head-element -- App Router 根文档由两套 layout 共用，不能用 Pages Router 的 next/head。
+        <head>
+          <script async src={gaScriptUrl(gaMeasurementId)} />
+          <script dangerouslySetInnerHTML={{ __html: gaInitScript(gaMeasurementId, config.origin) }} />
+        </head>
+      )}
       <body className="flex min-h-dvh flex-col">
         {ageGate ? (
           <>

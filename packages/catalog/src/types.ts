@@ -120,6 +120,8 @@ export interface SiteConfig {
   readonly ageGate?: boolean;
   /** 数据集发布到的 GitHub 仓库（格式：用户名/仓库名）；不写时不触发数据集发布。 */
   readonly githubRepo?: string;
+  /** Google Analytics 4 衡量 ID（格式：G-XXXXXXXXXX）；不写时不加载 GA4。 */
+  readonly gaMeasurementId?: string;
 }
 
 export interface ImageInput {
