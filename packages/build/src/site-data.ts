@@ -34,6 +34,13 @@ export interface SiteImage {
   readonly background: string | null;
 }
 
+export interface SiteRelations {
+  readonly series: string | null;
+  readonly family: string | null;
+  readonly previousSlug: string | null;
+  readonly variantSlugs: readonly string[];
+}
+
 export interface SiteProduct {
   readonly slug: string;
   readonly brand: string;
@@ -50,6 +57,8 @@ export interface SiteProduct {
   readonly citations: Readonly<Record<string, readonly SiteCitation[]>>;
   /** 来源说法不一、先不上网站的参数键（只带键，不带候选值），页面上写「来源说法不一」。 */
   readonly disputed: readonly string[];
+  /** 同系列、上一代、同型号其他版本；没录入时为空。 */
+  readonly relations: SiteRelations | null;
 }
 
 /**
@@ -141,5 +150,14 @@ export function toSiteProduct(
     sources,
     citations,
     disputed: product.unresolvedFacts.map((fact) => fact.key).sort(),
+    relations:
+      product.relations === null
+        ? null
+        : {
+            series: product.relations.series,
+            family: product.relations.family,
+            previousSlug: product.relations.previousSlug,
+            variantSlugs: [...product.relations.variantSlugs],
+          },
   };
 }

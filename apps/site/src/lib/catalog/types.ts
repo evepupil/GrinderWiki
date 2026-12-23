@@ -53,6 +53,13 @@ const citationSchema = z.object({
   quote: z.string(),
 });
 
+const relationsSchema = z.object({
+  series: z.string().min(1).nullable().default(null),
+  family: z.string().min(1).nullable().default(null),
+  previousSlug: z.string().min(1).nullable().default(null),
+  variantSlugs: z.array(z.string().min(1)).default([]),
+});
+
 export const productSchema = z
   .object({
     slug: z.string().min(1),
@@ -69,6 +76,8 @@ export const productSchema = z
     citations: z.record(z.string(), z.array(citationSchema)),
     /** 几个来源说法不一、暂时不显示的参数键；页面上这些参数写「来源说法不一」，其余没有值的才写「未公开」。 */
     disputed: z.array(z.string()).default([]),
+    /** 同系列、上一代、同型号其他版本；旧数据文件里没有这一项时为空。 */
+    relations: relationsSchema.nullable().default(null),
   })
   .refine(
     (p) => Object.values(p.citations).every((list) => list.every((c) => c.source < p.sources.length)),

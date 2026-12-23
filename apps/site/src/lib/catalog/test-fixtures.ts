@@ -15,6 +15,7 @@ export function makeProduct(fields: Partial<Product> & { slug: string }): Produc
     sources: [],
     citations: {},
     disputed: [],
+    relations: null,
     brandCountry: null,
     ...fields,
   };

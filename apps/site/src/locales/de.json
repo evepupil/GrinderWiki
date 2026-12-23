@@ -229,7 +229,10 @@
     "imageAlt": "{name}, Produktfoto",
     "checked": "Daten am {date} mit {count, plural, one {# Quelle} other {# Quellen}} abgeglichen.",
     "notPublishedList": "Vom Hersteller nicht veröffentlicht",
-    "disputedList": "Bei abweichenden Quellen nicht angezeigt"
+    "disputedList": "Bei abweichenden Quellen nicht angezeigt",
+    "sameSeries": "Gleiche Serie",
+    "previousGen": "Vorgängergeneration",
+    "nextGen": "Neuere Generation"
   },
   "sources": {
     "mark": "Quelle {number}: {title}",
@@ -309,6 +312,7 @@
       "JP": "Japan",
       "KR": "Südkorea",
       "LI": "Liechtenstein",
+      "NO": "Norwegen",
       "NZ": "Neuseeland",
       "SE": "Schweden",
       "TW": "Taiwan",

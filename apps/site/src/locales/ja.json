@@ -229,7 +229,10 @@
     "imageAlt": "{name}の製品写真",
     "checked": "{date}に{count, plural, other {#件}}の出典と照合済み。",
     "notPublishedList": "メーカー未公表",
-    "disputedList": "情報源に相違あり、非表示"
+    "disputedList": "情報源に相違あり、非表示",
+    "sameSeries": "同じシリーズ",
+    "previousGen": "前世代",
+    "nextGen": "後継モデル"
   },
   "sources": {
     "mark": "出典{number}：{title}",
@@ -295,6 +298,7 @@
       "JP": "日本",
       "KR": "韓国",
       "LI": "リヒテンシュタイン",
+      "NO": "ノルウェー",
       "NZ": "ニュージーランド",
       "SE": "スウェーデン",
       "TW": "台湾",

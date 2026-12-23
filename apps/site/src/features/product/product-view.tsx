@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { BrandInfo } from "@/lib/catalog/brands";
 import { displayOrder } from "@/lib/catalog/parameters";
 import { productQuestions } from "@/lib/catalog/questions";
+import { hasLineage, lineageOf } from "@/lib/catalog/relations";
 import { comparisonPartners, similarProducts } from "@/lib/catalog/similar";
 import { numberSources } from "@/lib/catalog/sources";
 import { productName } from "@/lib/catalog/specs";
@@ -13,6 +14,7 @@ import { KeyFactsBar, KeyFactsCard } from "./key-facts";
 import { ProductGallery } from "./product-gallery";
 import { ProductHeader } from "./product-header";
 import { ProductOverview } from "./product-overview";
+import { ProductRelations } from "./product-relations";
 import { BrandRow, ProductHighlights, SuperlativeBox } from "./product-highlights";
 import { PopularComparisons, SimilarProducts } from "./related-products";
 import { ProductAnswers, SourceList, SpecSections } from "./spec-sections";
@@ -49,6 +51,7 @@ export function ProductView({
   const numbering = numberSources(product, displayOrder(site));
   const answers = productQuestions(i18n, product);
   const highlights = highlightsOf(i18n, product, listed);
+  const lineage = lineageOf(product, products);
   const similar = similarProducts(site, product, listed, 10);
   const pairs = comparisonPartners(site, product, listed, 3).map((partner) => [product, partner] as const);
   // 和品牌列表、品牌页默认列出的款数一致：只算在售的。
@@ -80,6 +83,11 @@ export function ProductView({
             <Block>
               <ProductOverview i18n={i18n} product={product} />
             </Block>
+            {hasLineage(lineage) ? (
+              <Block>
+                <ProductRelations i18n={i18n} product={product} lineage={lineage} />
+              </Block>
+            ) : null}
             <Block>
               <SpecSections i18n={i18n} product={product} numbering={numbering} population={listed} />
             </Block>

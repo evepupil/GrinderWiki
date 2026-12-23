@@ -104,6 +104,26 @@ describe("toSiteProduct", () => {
   it("has an empty list when no parameter is disputed", () => {
     expect(toSiteProduct({ ...product, unresolvedFacts: [] }, new Map(), []).disputed).toEqual([]);
   });
+
+  it("exports series and lineage relations without internal source notes", () => {
+    expect(toSiteProduct(product, new Map(), []).relations).toBeNull();
+    const withRelations: StoredProduct = {
+      ...product,
+      relations: {
+        series: "Sculptor",
+        family: null,
+        previousSlug: "acme-zero",
+        variantSlugs: ["acme-one-pro"],
+        source: evidence,
+      },
+    };
+    expect(toSiteProduct(withRelations, new Map(), []).relations).toEqual({
+      series: "Sculptor",
+      family: null,
+      previousSlug: "acme-zero",
+      variantSlugs: ["acme-one-pro"],
+    });
+  });
 });
 
 describe("toSiteProduct images", () => {

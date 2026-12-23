@@ -220,7 +220,10 @@
     "imageAlt": "40e607a5ad",
     "checked": "d7d4e21a3f",
     "notPublishedList": "f622d95ff8",
-    "disputedList": "4d73446180"
+    "disputedList": "4d73446180",
+    "sameSeries": "bdd83f9053",
+    "previousGen": "8fff567179",
+    "nextGen": "64ccb0c85c"
   },
   "sources": {
     "mark": "546630be2d",

@@ -229,7 +229,10 @@
     "imageAlt": "{name} 产品图",
     "checked": "已于 {date}对照 {count, plural, other {# 个来源}}核验参数。",
     "notPublishedList": "制造商未公布",
-    "disputedList": "来源存在分歧，未显示"
+    "disputedList": "来源存在分歧，未显示",
+    "sameSeries": "同系列",
+    "previousGen": "上一代",
+    "nextGen": "新一代"
   },
   "sources": {
     "mark": "来源 {number}：{title}",

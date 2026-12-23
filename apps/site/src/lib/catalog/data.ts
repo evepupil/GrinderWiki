@@ -26,7 +26,7 @@ export function loadProducts(): Product[] {
  * 产品页、对比页、排行照常用 loadProducts。
  */
 export function loadListingProducts(): Product[] {
-  return loadProducts().map((product) => ({ ...product, sources: [], citations: {}, gallery: [] }));
+  return loadProducts().map((product) => ({ ...product, sources: [], citations: {}, gallery: [], relations: null }));
 }
 
 /** 品牌资料：官网、国家、标志图。只有产品上了网站的品牌才会导出。 */

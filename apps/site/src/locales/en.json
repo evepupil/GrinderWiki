@@ -228,7 +228,10 @@
     "imageAlt": "{name}, product photo",
     "checked": "Specs checked {date} against {count, plural, one {# source} other {# sources}}.",
     "notPublishedList": "Not published by the manufacturer",
-    "disputedList": "Sources disagree, not shown"
+    "disputedList": "Sources disagree, not shown",
+    "sameSeries": "Same series",
+    "previousGen": "Previous generation",
+    "nextGen": "Newer generation"
   },
   "sources": {
     "mark": "Source {number}: {title}",

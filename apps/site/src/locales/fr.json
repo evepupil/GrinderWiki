@@ -229,7 +229,10 @@
     "imageAlt": "{name}, photo du produit",
     "checked": "Caractéristiques vérifiées le {date} auprès de {count, plural, one {# source} other {# sources}}.",
     "notPublishedList": "Non indiqué par le fabricant",
-    "disputedList": "Sources divergentes, valeur non affichée"
+    "disputedList": "Sources divergentes, valeur non affichée",
+    "sameSeries": "Même série",
+    "previousGen": "Génération précédente",
+    "nextGen": "Nouvelle génération"
   },
   "sources": {
     "mark": "Source {number} : {title}",
@@ -295,6 +298,7 @@
       "JP": "du Japon",
       "KR": "de Corée du Sud",
       "LI": "du Liechtenstein",
+      "NO": "de Norvège",
       "NZ": "de Nouvelle-Zélande",
       "SE": "de Suède",
       "TW": "de Taïwan",
