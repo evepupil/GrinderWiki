@@ -355,6 +355,7 @@
     "grinder_type"
   ],
   "minimumFacts": 5,
+  "requireMarketEvidence": false,
   "brandSegments": [
     "electric",
     "manual"
