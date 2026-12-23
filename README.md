@@ -7,7 +7,8 @@ English | [简体中文](README.zh-CN.md)
 Under the hood, the repository runs on **Wiki Forge**, a reusable static catalog engine built to launch fast, neutral, spec-driven product databases for any hardware category from a single configuration bundle.
 
 - **Live Website:** <https://grinderwiki.com> (available in English, German, French, Spanish, Japanese, and Simplified Chinese)
-- **Open Data Downloads (CSV & JSON):** <https://grinderwiki.com/data/>
+- **Open Data Downloads (CSV & JSON):** <https://grinderwiki.com/data/> · [GitHub Dataset](https://github.com/evepupil/coffee-grinder-specs) · [Hugging Face Dataset](https://huggingface.co/datasets/evepupil/coffee-grinder-specs) · [Kaggle Dataset](https://www.kaggle.com/datasets/yeton92479/coffee-grinder-specs)
+- **Interactive Explorer & Data Study:** [Hugging Face Space (Coffee Grinder Finder)](https://huggingface.co/spaces/evepupil/coffee-grinder-finder) · [Kaggle 2026 EDA Notebook](https://www.kaggle.com/code/yeton92479/coffee-grinder-specs-2026-eda)
 - **LLM & Agent Indexes:** [`llms.txt`](https://grinderwiki.com/llms.txt) · [`llms-full.txt`](https://grinderwiki.com/llms-full.txt)
 - **Methodology & Sources:** <https://grinderwiki.com/about/>
 

@@ -7,7 +7,8 @@
 底层驱动这套站点的通用框架叫 **Wiki Forge**——只要替换一份品类参数定义和站点配置，就能用同一套静态建站引擎、数据校验管线与发布工具，快速上线任意品类的硬件参数数据库。
 
 - **线上正式站：** <https://grinderwiki.com>（已上线英语、德语、法语、西班牙语、日语、简体中文共 6 种语言）
-- **开放数据下载（CSV / JSON）：** <https://grinderwiki.com/data/>
+- **开放数据下载（CSV / JSON）：** <https://grinderwiki.com/data/> · [GitHub 数据仓](https://github.com/evepupil/coffee-grinder-specs) · [Hugging Face 数据集](https://huggingface.co/datasets/evepupil/coffee-grinder-specs) · [Kaggle 数据集](https://www.kaggle.com/datasets/yeton92479/coffee-grinder-specs)
+- **交互选型与数据报告：** [Hugging Face Space 在线筛选工具](https://huggingface.co/spaces/evepupil/coffee-grinder-finder) · [Kaggle 2026 数据分析笔记](https://www.kaggle.com/code/yeton92479/coffee-grinder-specs-2026-eda)
 - **AI 与程序索引：** [`llms.txt`](https://grinderwiki.com/llms.txt) · [`llms-full.txt`](https://grinderwiki.com/llms-full.txt)
 - **数据来源与核对说明：** <https://grinderwiki.com/about/>
 
